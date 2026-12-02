@@ -6,7 +6,6 @@
 #include "battle/battle_role.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
-#include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_draw.h"
 #include "config/config.h"
 #include "ghost/talisman_ghost.h"
@@ -39,8 +38,7 @@ constexpr i32 kTrustedAttack = 0x51;  // from which a skill of TakeAttackUsed an
 constexpr u32 kRestoreRoll = 10;      // RestoreGhostSpirit: 5..14 percent of the maximum spirit
 constexpr i16 kRestoreBase = 5;
 constexpr u32 kFedSkills = 3;  // ChooseGhostSkill picks one of the first three fed skills
-constexpr u16 kCostMask = 0x7FFF;
-constexpr u32 kHealKind = 4;  // ObjectData::kind bits of the ghost's skills
+constexpr u32 kHealKind = 4;   // ObjectData::kind bits of the ghost's skills
 constexpr u32 kAttackKind = 8;
 constexpr u32 kAttackKinds = 0x18;
 constexpr u32 kSkillKind = 0x1000;
@@ -49,10 +47,9 @@ constexpr u16 kSkillIndex = 0x7FFF;
 constexpr int kFirstFed = 0;  // the fed skills ChooseGhostSkillOf looks at (two of them; mode 1 the third)
 constexpr int kThirdFed = 2;
 constexpr int kLookedFed = 2;
-constexpr int kThirdMode = 1;           // ChooseGhostSkillOf: the third fed skill
-constexpr int kHealMode = 2;            // one of the first two of kind 4
-constexpr int kAttackMode = 3;          // one of the first two of kind 8 or 0x10
-constexpr u16 kHealPercentUse = 0x200;  // ObjectData::useKind: the heals are percentages
+constexpr int kThirdMode = 1;   // ChooseGhostSkillOf: the third fed skill
+constexpr int kHealMode = 2;    // one of the first two of kind 4
+constexpr int kAttackMode = 3;  // one of the first two of kind 8 or 0x10
 constexpr std::size_t kClearedName = 0x10;
 constexpr u16 kGhostHeal = 0x237E;  // the spirit gain number
 constexpr int kSkillCommand = 2;
@@ -251,7 +248,7 @@ int BattleRole::ChooseGhostSkill(BattleServices& services, Database& database)
 
     database.LoadObject(this->loadedObject, static_cast<u16>(skill));
     Database::FreeDescription(this->loadedObject);
-    this->commandCost = static_cast<u16>(this->loadedObject.data.costBits & kCostMask);
+    this->commandCost = static_cast<u16>(this->loadedObject.data.costBits & ObjectData::SpiritCostMask);
 
     if (this->battleRecord->spirit < this->commandCost)
     {
@@ -286,7 +283,7 @@ bool BattleRole::LoadGhostSkill(Database& database, i32 skill)
 {
     database.LoadObject(this->loadedObject, static_cast<u16>(skill));
     Database::FreeDescription(this->loadedObject);
-    this->commandCost = static_cast<u16>(this->loadedObject.data.costBits & kCostMask);
+    this->commandCost = static_cast<u16>(this->loadedObject.data.costBits & ObjectData::SpiritCostMask);
     return this->battleRecord->spirit >= this->commandCost;
 }
 
@@ -490,7 +487,7 @@ int BattleRole::GhostSkillCommand(Database& database, u32& act, u16& kind)
 
     this->healPercent = 0;
 
-    if ((data.useKind & kHealPercentUse) != 0)
+    if ((data.useKind & ObjectData::HealPercent) != 0)
     {
         this->healPercent = 1;
         this->restoreHitPoints = data.hitPointsUp;

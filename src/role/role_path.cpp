@@ -8,7 +8,6 @@
 #include "core/error_box.h"
 #include "core/fault.h"
 #include "core/format.h"
-#include "core/words.h"
 #include "crt/msvc.h"
 #include "game/game.h"
 #include "map/blocking_map.h"

@@ -40,11 +40,7 @@ constexpr u16 kSkillKindA = 0x11;  // ObjectData::category of the skills the pag
 constexpr u16 kSkillKindB = 0x14;
 constexpr u32 kHeadingKind = 0x80;  // ObjectData::kind: a heading across both columns
 constexpr int kOddCell = 1;
-constexpr u32 kEvenCells = 0xFFFE;   // the original clears bit 0 of the cell as a word
-constexpr u16 kSpiritCost = 0x8000;  // ObjectData::costBits: the cost in spirit (bit 15) or stamina (bit 14)
-constexpr u16 kSpiritMask = 0x7FFF;
-constexpr u16 kStaminaCost = 0x4000;
-constexpr u16 kStaminaMask = 0x3FFF;
+constexpr u32 kEvenCells = 0xFFFE;  // the original clears bit 0 of the cell as a word
 constexpr u16 kCostBits = 0xC000;
 constexpr u16 kFieldUse = 2;
 constexpr u16 kBattleOnly = 1;
@@ -64,7 +60,6 @@ constexpr i32 kLeaveBackground = 0x36;
 constexpr int kMessageLines = 3;
 constexpr std::size_t kMessageLineBytes = 0x10;
 
-constexpr u16 kUsedSound = 0x8B;
 constexpr u16 kTownScrollUp = 0x300;
 constexpr u16 kTownScrollDown = 0x3000;
 constexpr u16 kNibble = 0xF;
@@ -207,17 +202,17 @@ bool CanPay(const RoleRecord& role, u16 cost)
     int costs = 0;
     int met = 0;
 
-    if ((cost & kSpiritCost) != 0)
+    if ((cost & ObjectData::SpiritCost) != 0)
     {
         costs = 1;
-        met = role.spirit >= (cost & kSpiritMask) ? 1 : 0;
+        met = role.spirit >= (cost & ObjectData::SpiritCostMask) ? 1 : 0;
     }
 
-    if ((cost & kStaminaCost) != 0)
+    if ((cost & ObjectData::StaminaCost) != 0)
     {
         ++costs;
 
-        if (role.stamina >= (cost & kStaminaMask))
+        if (role.stamina >= (cost & ObjectData::StaminaCostMask))
         {
             ++met;
         }
@@ -233,25 +228,25 @@ bool PayCost(RoleRecord& role, u16 cost)
     int costs = 0;
     int paid = 0;
 
-    if ((cost & kSpiritCost) != 0)
+    if ((cost & ObjectData::SpiritCost) != 0)
     {
         ++costs;
 
-        if (role.spirit >= (cost & kSpiritMask))
+        if (role.spirit >= (cost & ObjectData::SpiritCostMask))
         {
             ++paid;
-            role.spirit = static_cast<i16>(role.spirit - (cost & kSpiritMask));
+            role.spirit = static_cast<i16>(role.spirit - (cost & ObjectData::SpiritCostMask));
         }
     }
 
-    if ((cost & kStaminaCost) != 0)
+    if ((cost & ObjectData::StaminaCost) != 0)
     {
         ++costs;
 
-        if (role.stamina >= (cost & kStaminaMask))
+        if (role.stamina >= (cost & ObjectData::StaminaCostMask))
         {
             ++paid;
-            role.stamina = static_cast<i16>(role.stamina - (cost & kStaminaMask));
+            role.stamina = static_cast<i16>(role.stamina - (cost & ObjectData::StaminaCostMask));
         }
     }
 
@@ -946,7 +941,7 @@ void Menu::SkillsSelect()
                     return;
                 }
 
-                role.spirit = static_cast<i16>(role.spirit - (cost & kSpiritMask));
+                role.spirit = static_cast<i16>(role.spirit - (cost & ObjectData::SpiritCostMask));
                 const std::vector<u8>& maps = owner.databases.mapsData;
                 this->Warp(
                     MapsWord(maps, warp),
@@ -996,17 +991,17 @@ void Menu::SkillsSelect()
                 return;
             }
 
-            if ((cost & kSpiritCost) != 0 && role.spirit >= (cost & kSpiritMask))
+            if ((cost & ObjectData::SpiritCost) != 0 && role.spirit >= (cost & ObjectData::SpiritCostMask))
             {
-                role.spirit = static_cast<i16>(role.spirit - (cost & kSpiritMask));
+                role.spirit = static_cast<i16>(role.spirit - (cost & ObjectData::SpiritCostMask));
             }
 
-            if ((cost & kStaminaCost) != 0 && role.stamina >= (cost & kStaminaMask))
+            if ((cost & ObjectData::StaminaCost) != 0 && role.stamina >= (cost & ObjectData::StaminaCostMask))
             {
-                role.stamina = static_cast<i16>(role.stamina - (cost & kStaminaMask));
+                role.stamina = static_cast<i16>(role.stamina - (cost & ObjectData::StaminaCostMask));
             }
 
-            owner.audio.PlaySound(kUsedSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
 
             for (int member = 0; member < Party::Roles; ++member)
             {
@@ -1040,7 +1035,7 @@ void Menu::SkillsSelect()
             if (owner.state.GameFlag(target + Party::FirstRoleFlag) && target >= 0)
             {
                 ApplyObject(owner.party.roles[static_cast<std::size_t>(target)], chosen->record.data, owner.database);
-                owner.audio.PlaySound(kUsedSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
             }
 
             return;
@@ -1056,7 +1051,8 @@ void Menu::SkillsSelect()
             if (const ItemNode* chosen = ItemAfter(page.top + page.row, page.list); chosen != nullptr)
             {
                 RoleRecord& role = this->SkillsRole();
-                role.spirit = static_cast<i16>(role.spirit - (chosen->record.data.costBits & kSpiritMask));
+                role.spirit =
+                    static_cast<i16>(role.spirit - (chosen->record.data.costBits & ObjectData::SpiritCostMask));
             }
 
             const auto index = static_cast<std::size_t>(this->townTop + this->townRow);
@@ -1506,14 +1502,14 @@ void Menu::SkillsDraw()
             {
                 const u16 costBits = node->record.data.costBits;
 
-                if ((costBits & kSpiritCost) != 0)
+                if ((costBits & ObjectData::SpiritCost) != 0)
                 {
-                    cost = WinFormat(kCostFormat, {static_cast<i32>(costBits & kSpiritMask)});
+                    cost = WinFormat(kCostFormat, {static_cast<i32>(costBits & ObjectData::SpiritCostMask)});
                 }
 
-                if ((costBits & kStaminaCost) != 0)
+                if ((costBits & ObjectData::StaminaCost) != 0)
                 {
-                    cost = WinFormat(kCostFormat, {static_cast<i32>(costBits & kStaminaMask)});
+                    cost = WinFormat(kCostFormat, {static_cast<i32>(costBits & ObjectData::StaminaCostMask)});
                 }
 
                 if ((costBits & kCostBits) != 0)

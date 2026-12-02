@@ -5,8 +5,6 @@
 #include <string>
 
 #include "battle/battle_services.h"
-#include "core/debug_log.h"
-#include "game/direction.h"
 #include "game/game.h"
 #include "talk/script_text.h"
 #include "talk/talk.h"

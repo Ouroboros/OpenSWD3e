@@ -39,7 +39,6 @@ constexpr i32 kInGameFade = -0x78;
 constexpr i32 kTitleFade = -6;
 constexpr i32 kHiddenGlow = -0x10;
 constexpr i32 kNameEntryFlag = GameState::TextBox;
-constexpr int kVolumeSound = 0x2E;
 
 // The title entries, side by side: entry n at x 0x70 * (n + 1), only the chosen one drawn.
 constexpr i32 kNewGameEntry = 0;
@@ -317,7 +316,7 @@ void Menu::SystemFrame()
         if (onBar)
         {
             settings.soundVolume = static_cast<i32>(std::min<u32>(step, Config::MaxVolume));
-            owner.audio.PlaySound(kVolumeSound, settings.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
         }
 
         return;
@@ -442,7 +441,7 @@ void Menu::SettingsMoveSound()
 {
     if (this->systemState == kSettings || this->systemState == kSetupSettings)
     {
-        this->game.audio.PlaySound(kVolumeSound, this->game.config.soundVolume);
+        this->game.audio.PlaySound(SoundEffects::MoveSound, this->game.config.soundVolume);
     }
 }
 
@@ -520,7 +519,7 @@ void Menu::SystemLeft()
                 settings.soundVolume = 0;
             }
 
-            owner.audio.PlaySound(kVolumeSound, volume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, volume);
             break;
         }
 
@@ -615,7 +614,7 @@ void Menu::SystemRight()
                 settings.soundVolume = Config::MaxVolume;
             }
 
-            owner.audio.PlaySound(kVolumeSound, volume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, volume);
             break;
         }
 
@@ -726,7 +725,7 @@ void Menu::SystemSelect()
         this->systemSetup = this->systemRow == kDisplayRow ? Setup::Display : Setup::Battle;
         this->systemState = kSetupSettings;
         this->systemRow = 0;
-        owner.audio.PlaySound(kVolumeSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
         return;
     }
 
@@ -800,7 +799,7 @@ void Menu::SystemCancel()
     {
         this->systemState = kSettings;
         this->systemRow = this->systemSetup == Setup::Display ? kDisplayRow : kBattleRow;
-        owner.audio.PlaySound(kVolumeSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
         return;
     }
 

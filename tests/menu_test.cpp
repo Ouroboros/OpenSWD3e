@@ -9,7 +9,6 @@
 #include "party/party.h"
 #include "platform/display.h"
 #include "platform/surface.h"
-#include "save/save_games.h"
 #include "save/save_slots.h"
 #include "test.h"
 #include "text/big5.h"

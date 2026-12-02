@@ -2,7 +2,6 @@
 
 #include <algorithm>
 
-#include "battle/battle_hit_constants.h"
 #include "battle/smooth/smooth_hit.h"
 #include "core/fault.h"
 #include "core/format.h"

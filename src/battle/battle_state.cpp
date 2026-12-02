@@ -2,7 +2,6 @@
 
 #include <algorithm>
 
-#include "core/words.h"
 #include "crt/msvc.h"
 #include "game/scene.h"
 

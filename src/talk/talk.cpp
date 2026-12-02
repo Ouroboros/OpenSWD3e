@@ -4,10 +4,7 @@
 #include "core/debug_log.h"
 #include "game/direction.h"
 #include "game/game.h"
-#include "talk/script_text.h"
-#include "talk/talk_constants.h"
 #include "talk/talk_event.h"
-#include "ui/ui_draw.h"
 
 namespace swd3e
 {
@@ -20,7 +17,6 @@ constexpr int kDecimalBase = 0xA;
 constexpr int kMaxDigits = 9;  // ParseNumber takes at most this many digits
 
 constexpr u32 kNoIndex = 0xFFFFFFFF;  // no role under the pointer
-constexpr i32 kIdleAction = 0x34;     // the controlled role stands idle (like action 0)
 
 }  // namespace
 
@@ -145,7 +141,7 @@ void Talk::HandlePointer()
     u32 found = kNoIndex;
     bool regionsAllowed = true;
 
-    if (state.leader.id == Role::NoId && (player.act.action == 0 || player.act.action == kIdleAction))
+    if (state.leader.id == Role::NoId && (player.act.action == 0 || player.act.action == Role::IdleAction))
     {
         for (found = 1; found < static_cast<u32>(state.roleCount); ++found)
         {
@@ -187,7 +183,7 @@ void Talk::HandlePointer()
 
     auto standing = [&player]()
     {
-        return player.act.action == kIdleAction || player.act.action == 0;
+        return player.act.action == Role::IdleAction || player.act.action == 0;
     };
 
     if (!state.GameFlag(GameState::NoChoicePointer) && !state.clickRegions.regions.empty() && standing())

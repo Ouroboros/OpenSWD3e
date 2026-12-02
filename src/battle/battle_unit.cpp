@@ -1482,7 +1482,6 @@ constexpr u32 kRefineObjects = 3;
 constexpr u32 kRefineRoll = 100;
 constexpr u16 kRefineChance = 0x3C;
 constexpr u16 kSureRefine = 0x5A;
-constexpr u32 kRefinedKind = 0x8000000;
 
 // StepAccessoryCounters.
 constexpr u16 kCounterFull = 100;          // the percent of a full counter
@@ -6465,7 +6464,7 @@ u16 BattleUnit::FinishProficiency(CounterList& list)
 // `level` with the
 // talisman brush proficiency `proficiency`: below 50 its first object, 50..79 one of the first two, 80..100 one of
 // three at random; a roll of 0..99 below 60 (90 when `level` is at least the enemy's) loads it into `object` and ends
-// the mark. The object's actionKind when it is of kind bit kRefinedKind; 0 otherwise.
+// the mark. The object's actionKind when it is of kind bit ObjectData::UnkKind8000000; 0 otherwise.
 u16 BattleUnit::RefineTalisman(BattleServices& services, Database& database, u16 proficiency, u8 level)
 {
     if ((this->marks & BattleUnit::MissedMark) == 0)
@@ -6504,7 +6503,7 @@ u16 BattleUnit::RefineTalisman(BattleServices& services, Database& database, u16
     database.LoadObject(this->object, item);
     this->marks = static_cast<u16>(this->marks & ~BattleUnit::MissedMark);
 
-    if ((this->object.data.kind & kRefinedKind) == 0)
+    if ((this->object.data.kind & ObjectData::UnkKind8000000) == 0)
     {
         return 0;
     }

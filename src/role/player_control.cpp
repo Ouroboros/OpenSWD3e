@@ -5,7 +5,6 @@
 
 #include "core/debug_log.h"
 #include "core/error_box.h"
-#include "core/words.h"
 #include "game/cheat_dialog.h"
 #include "game/game.h"
 #include "input/input.h"

@@ -10,7 +10,6 @@
 #include "battle/smooth/smooth_hud.h"
 #include "config/config.h"
 #include "core/format.h"
-#include "core/words.h"
 #include "crt/msvc.h"
 #include "draw/painter.h"
 #include "pic/picture.h"

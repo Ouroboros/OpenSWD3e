@@ -180,7 +180,6 @@ constexpr u16 kRetreatRoles = 0x7FFF;
 constexpr i16 kRetreatFrames = 0x1E;
 constexpr std::u8string_view kRetreatFailed = u8"撤退失敗!!";  // 0x004BF37C
 constexpr std::u8string_view kRetreated = u8"撤退成功!!";      // 0x004BF370
-constexpr u16 kRetreatFailedSound = 0x8C;
 constexpr i32 kRetreatedState = 0x68;
 
 }  // namespace
@@ -1305,7 +1304,7 @@ int Game::RetreatCommandFrame(BattleRole& unit, int role)
         {
             this->battleMessages
                 .Add(BattleState::NoticeX, BattleState::NoticeY, kRetreatFrames, kRetreatFailed, kRetreatFlags);
-            this->audio.PlaySound(kRetreatFailedSound, this->config.soundVolume);
+            this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
             return 1;
         }
 
@@ -3060,7 +3059,7 @@ void Game::RoleRetreatFrame(BattleRole& unit, int role)
                 this->battleRoles[static_cast<std::size_t>(battle.turnUnit - BattleState::FirstRoleUnit)].ResetTurn(
                     services
                 );
-                this->audio.PlaySound(kRetreatFailedSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
                 battle.retreat = 0;
                 battle.sweptUnits = 1;
                 battle.levelUpFrames = 0;

@@ -1,8 +1,5 @@
-#include "battle/battle_frame_constants.h"
 #include "battle/smooth/smooth_battle.h"
-#include "crt/msvc.h"
 #include "game/game.h"
-#include "ui/ui_draw.h"
 
 namespace swd3e
 {

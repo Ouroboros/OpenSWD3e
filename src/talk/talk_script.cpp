@@ -1,7 +1,6 @@
 #include <algorithm>
 #include <climits>
 
-#include "core/debug_log.h"
 #include "core/error_box.h"
 #include "core/format.h"
 #include "game/game.h"

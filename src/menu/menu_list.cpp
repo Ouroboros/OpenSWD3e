@@ -1,7 +1,6 @@
 #include "menu/menu_list.h"
 
 #include "config/config.h"
-#include "core/debug_log.h"
 #include "core/error_box.h"
 #include "crt/msvc.h"
 #include "game/databases.h"

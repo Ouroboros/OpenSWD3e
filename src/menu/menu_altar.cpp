@@ -71,7 +71,6 @@ constexpr i32 kLeaveBackground = 0x37;
 constexpr i32 kFaceLeaveAction = 3;
 constexpr i32 kAltarAct = 0x232C;
 constexpr u16 kOpenSound = 0x2BF;
-constexpr u16 kSwitchSound = 0x107;
 constexpr u16 kMorphStartSound = 0x2BD;
 constexpr u16 kDoneSound = 0x208;
 
@@ -783,7 +782,7 @@ void Menu::AltarShift()
         altar.slot = 0;
     }
 
-    owner.audio.PlaySound(kSwitchSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::RoleSound, owner.config.soundVolume);
 }
 
 // swd3e.exe 0x00443990: Space or Enter. On the list (with the altar open; Escape otherwise) the result is offered when

@@ -1,6 +1,5 @@
 #include "ui/act_draw.h"
 
-#include "core/debug_log.h"
 #include "core/error_box.h"
 #include "draw/painter.h"
 #include "pic/picture.h"

@@ -90,7 +90,6 @@ constexpr i32 kRestart = 2;
 
 // The sounds.
 constexpr int kSwapSound = 0xB8;
-constexpr int kKeyRowSound = 0x107;
 
 // The mouse areas.
 constexpr u32 kTabsLeft = 0xD4;
@@ -1685,7 +1684,7 @@ void Menu::OptionsSelect()
             }
             else if (page.keyRow != kDiscardButton)
             {
-                owner.audio.PlaySound(kKeyRowSound, settings.soundVolume);
+                owner.audio.PlaySound(SoundEffects::RoleSound, settings.soundVolume);
                 page.stage = kKeyChosen;
                 return;
             }

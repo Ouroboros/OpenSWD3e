@@ -8,7 +8,6 @@
 #include <vector>
 
 #include "core/byte_reader.h"
-#include "core/debug_log.h"
 #include "core/error_box.h"
 #include "core/format.h"
 #include "core/log.h"
@@ -86,7 +85,6 @@ constexpr i32 kUpPointer = 0;  // Scene::pointerRole actions over the arrows
 constexpr i32 kDownPointer = 1;
 constexpr u8 kArrowFlash = 3;
 
-constexpr u16 kSlotSound = 0x107;
 constexpr u16 kPageSound = 0xC2;
 constexpr u16 kEmptySlotSound = 0xB8;
 
@@ -624,7 +622,7 @@ Game::SlotsStep Game::SlotsMouse()
 
             if (delta != 0)
             {
-                this->audio.PlaySound(kSlotSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::RoleSound, this->config.soundVolume);
                 this->saveSlots.ResetActs();
             }
         }
@@ -781,13 +779,13 @@ Game::SlotsStep Game::SlotsKeys()
 
     if (repeating(Button::Left) || repeating(Button::Up))
     {
-        move(-1, kSlotSound, false, this->downArrowPress);
+        move(-1, SoundEffects::RoleSound, false, this->downArrowPress);
         answer(kOverwriteYes);
     }
 
     if (repeating(Button::Right) || repeating(Button::Down))
     {
-        move(1, kSlotSound, false, this->upArrowPress);
+        move(1, SoundEffects::RoleSound, false, this->upArrowPress);
         answer(kOverwriteNo);
     }
 

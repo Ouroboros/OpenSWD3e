@@ -1,11 +1,9 @@
-#include "core/format.h"
 #include "draw/painter.h"
 #include "game_data.h"
 #include "pic/rle.h"
 #include "platform/display.h"
 #include "platform/surface.h"
 #include "recording_reporter.h"
-#include "res/tsw_archive.h"
 #include "test.h"
 #include "ui/ui_draw.h"
 

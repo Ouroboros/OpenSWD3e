@@ -8,7 +8,6 @@
 #include "game/game_state.h"
 #include "map/blocking_map.h"
 #include "platform/message_box.h"
-#include "text/big5.h"
 
 namespace swd3e
 {

@@ -45,13 +45,11 @@ constexpr u32 kEquipmentBought = 4;
 constexpr u32 kUnkShopFlag1 = 1;
 
 constexpr i32 kPageRows = 0xD;
-constexpr i16 kMaxCount = 0x63;
 constexpr i16 kPressFrames = 2;
 
 constexpr u16 kMoveSound = 0xBF;
 constexpr u16 kCountSound = 0xB9;
 constexpr u16 kStageSound = 0xBB;
-constexpr u16 kPoorSound = 0x8C;
 
 constexpr i32 kShopTitleAction = 0x16;
 constexpr i32 kShopFrameAction = 0x32;
@@ -617,7 +615,7 @@ void Game::ShopMost()
     {
         const int have = CountItemTotal(shop, this->party, this->state, item->id);
 
-        while (item->workCount < kMaxCount - have)
+        while (item->workCount < ItemNode::MaxCount - have)
         {
             ++item->workCount;
 
@@ -684,15 +682,15 @@ void Game::ShopMore()
             {
                 --item->workCount;
                 shop.shopStage = kShopPoor;
-                this->audio.PlaySound(kPoorSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
                 break;
             }
 
             const int have = CountItemTotal(shop, this->party, this->state, item->id);
 
-            if (static_cast<u16>(item->workCount) >= kMaxCount - have)
+            if (static_cast<u16>(item->workCount) >= ItemNode::MaxCount - have)
             {
-                item->workCount = static_cast<i16>(kMaxCount - have);
+                item->workCount = static_cast<i16>(ItemNode::MaxCount - have);
             }
             else
             {
@@ -809,7 +807,7 @@ void Game::ShopOpenList()
 
         for (std::size_t at = 0; at < ids.size() && ids[at] != 0; ++at)
         {
-            if (AddItem(goods, ids[at], kMaxCount, ItemCountMode::Count, this->database) == nullptr)
+            if (AddItem(goods, ids[at], ItemNode::MaxCount, ItemCountMode::Count, this->database) == nullptr)
             {
                 // As the original, the id after the one that failed (0x004BEF0C, 0x004BE870).
                 const u16 next = at + 1 < ids.size() ? ids[at + 1] : u16{0};

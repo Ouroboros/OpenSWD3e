@@ -4,7 +4,6 @@
 #include "battle/battle_turn_constants.h"
 #include "battle/smooth/smooth_turn.h"
 #include "core/fault.h"
-#include "core/format.h"
 #include "core/log.h"
 #include "crt/msvc.h"
 #include "font/text_font.h"
@@ -81,7 +80,6 @@ constexpr i8 kTargetMostAttack = 6;
 constexpr int kNoTurnPointer = 0x2393;
 constexpr int kMarkEffect = 0x23A0;
 constexpr i32 kListPage = 7;  // a back key scrolls a list up by this
-constexpr u16 kBackSound = 0x2E;
 constexpr i32 kListState2 = 2;
 constexpr i32 kListState4 = 4;
 constexpr i32 kListState1B = 0x1B;
@@ -1524,10 +1522,10 @@ void Game::NextRoleTurn()
     battle.choiceReady = 1;
 }
 
-// swd3e.exe 0x0046E630: the back key in a list (kBackSound): battle state 2 scrolls listScroll up by kListPage, states
-// 4, 0x1B, 0x29 and 0x50 roleListScroll (state 4 also keeps roleListRow and the scroll for role listRole, 0x29 and 0x50
-// slide in again from menuSlide 0x50); each first only marks
-// its list (pageListRow, roleListRow) unless pressedScrollPart.
+// swd3e.exe 0x0046E630: the back key in a list (SoundEffects::MoveSound): battle state 2 scrolls listScroll up by
+// kListPage, states 4, 0x1B, 0x29 and 0x50 roleListScroll (state 4 also keeps roleListRow and the scroll for role
+// listRole, 0x29 and 0x50 slide in again from menuSlide 0x50); each first only marks its list (pageListRow,
+// roleListRow) unless pressedScrollPart.
 void Game::ScrollListBack()
 {
     BattleState& battle = this->battleState;
@@ -1545,7 +1543,7 @@ void Game::ScrollListBack()
 
     if (battle.result == kListState2)
     {
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
 
         if (battle.pressedScrollPart == 0 && battle.pageListRow != 1)
         {
@@ -1568,7 +1566,7 @@ void Game::ScrollListBack()
                 return;
             }
 
-            this->audio.PlaySound(kBackSound, this->config.soundVolume);
+            this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
             battle.menuSlide = kMenuSlideStart;
 
             if (battle.pressedScrollPart == 0 && battle.roleListRow != 1)
@@ -1582,7 +1580,7 @@ void Game::ScrollListBack()
             return;
         }
 
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
 
         if (battle.pressedScrollPart == 0 && battle.roleListRow != 1)
         {
@@ -1595,7 +1593,7 @@ void Game::ScrollListBack()
         return;
     }
 
-    this->audio.PlaySound(kBackSound, this->config.soundVolume);
+    this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
 
     if (battle.pressedScrollPart == 0 && battle.roleListRow != 1)
     {
@@ -1610,8 +1608,8 @@ void Game::ScrollListBack()
     battle.roleListScrolls[role] = battle.roleListScroll;
 }
 
-// swd3e.exe 0x0046E820: the forward key in a list (kBackSound): battle state 2 scrolls listScroll down by kListPage
-// within listEntries entries (nothing below a page), states 4, 0x1B, 0x29 and 0x50 roleListScroll within
+// swd3e.exe 0x0046E820: the forward key in a list (SoundEffects::MoveSound): battle state 2 scrolls listScroll down by
+// kListPage within listEntries entries (nothing below a page), states 4, 0x1B, 0x29 and 0x50 roleListScroll within
 // roleListEntries (0x29 and 0x50 sliding in again from menuSlide 0x50, otherwise as 0x1B); each
 // first only marks the last row of its page (pageListRow, roleListRow, at most the entries) unless pressedScrollPart. A
 // list shorter than a page goes back to 0 with the mark on its end. State 4, and the first mark of state 0x1B (the
@@ -1637,7 +1635,7 @@ void Game::ScrollListForward()
 
     if (battle.result == kListState2)
     {
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
 
         if (static_cast<i8>(battle.listEntries) < kListPage)
         {
@@ -1674,7 +1672,7 @@ void Game::ScrollListForward()
         return;
     }
 
-    this->audio.PlaySound(kBackSound, this->config.soundVolume);
+    this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
 
     // swd3e: the lists of states 0x29 and 0x50 slide in again, as state 0x1B otherwise.
     if (slides)
@@ -2050,8 +2048,8 @@ void Game::SelectNextRole()
 // swd3e.exe 0x0046F590: the right key of the battle menu. State 1: the 符鬼 and 煉妖 choices take no key; the elements
 // of 改變 step on (wrapping, without a sound); otherwise (unless on 符鬼 with two listed commands) the role that took
 // 蓄勁 steps between commands 1 and 2, the others step a command on in its row (wrapping), past empty listed commands
-// (MenuKind), with kBackSound. State 2 turns the page of the list (listPage, 0..2) to its top; state 4 goes to the
-// next party role's list (listRole, its kept mark and scroll); state 0x1E raises roleListRow by 5 up to 10.
+// (MenuKind), with SoundEffects::MoveSound. State 2 turns the page of the list (listPage, 0..2) to its top; state 4
+// goes to the next party role's list (listRole, its kept mark and scroll); state 0x1E raises roleListRow by 5 up to 10.
 void Game::MenuRight()
 {
     BattleState& battle = this->battleState;
@@ -2109,7 +2107,7 @@ void Game::MenuRight()
             battle.menuCommand = command;
         }
 
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
         return;
     }
 
@@ -2122,7 +2120,7 @@ void Game::MenuRight()
 
         battle.pageListRow = 1;
         battle.listScroll = 0;
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 
     if (battle.result == kListState4)
@@ -2135,13 +2133,13 @@ void Game::MenuRight()
         const auto role = static_cast<std::size_t>(battle.listRole);
         battle.roleListRow = battle.roleListRows[role];
         battle.roleListScroll = battle.roleListScrolls[role];
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 
     if (battle.result == kWaitState1E)
     {
         battle.roleListRow = std::min(battle.roleListRow + kMenuStep, kMenuStepMost);
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 }
 
@@ -2206,7 +2204,7 @@ void Game::MenuLeft()
             battle.menuCommand = command;
         }
 
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
         return;
     }
 
@@ -2218,7 +2216,7 @@ void Game::MenuLeft()
         }
 
         battle.pageListRow = 1;
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 
     if (battle.result == kListState4)
@@ -2231,13 +2229,13 @@ void Game::MenuLeft()
         const auto role = static_cast<std::size_t>(battle.listRole);
         battle.roleListRow = battle.roleListRows[role];
         battle.roleListScroll = battle.roleListScrolls[role];
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 
     if (battle.result == kWaitState1E)
     {
         battle.roleListRow = std::max(battle.roleListRow - kMenuStep, 1);
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 }
 
@@ -3171,12 +3169,12 @@ void Game::StepWrapped(i32& place, int step, i32 count)
     }
 }
 
-// swd3e.exe 0x0046D180: the up key of the battle menu (kBackSound), by battle state. 1 steps the ghost's orders
-// (wrapping to 8) or the 煉妖 choices (to 2), none with the elements of 改變; otherwise a command a row up (from the
-// first row to the last one listed: the third row, else the second), none for the role that took 蓄勁 (a command below
-// 0 goes to 9). 2, 4, 0x1B, 0x29 and 0x50 move the list cursor up, then scroll (4 keeps the list for role listRole,
-// 0x29 and 0x50 restart the menu slide at 0x50); 5 and 0xA cycle 2..1; 7 and 8 cycle their entries; 0x1E cycles 10..1.
-// 3 (unless unk577284) moves the aim (AimStep), 9 the ghost's target through the standing enemies.
+// swd3e.exe 0x0046D180: the up key of the battle menu (SoundEffects::MoveSound), by battle state. 1 steps the ghost's
+// orders (wrapping to 8) or the 煉妖 choices (to 2), none with the elements of 改變; otherwise a command a row up (from
+// the first row to the last one listed: the third row, else the second), none for the role that took 蓄勁 (a command
+// below 0 goes to 9). 2, 4, 0x1B, 0x29 and 0x50 move the list cursor up, then scroll (4 keeps the list for role
+// listRole, 0x29 and 0x50 restart the menu slide at 0x50); 5 and 0xA cycle 2..1; 7 and 8 cycle their entries; 0x1E
+// cycles 10..1. 3 (unless unk577284) moves the aim (AimStep), 9 the ghost's target through the standing enemies.
 void Game::MenuUp()
 {
     BattleState& battle = this->battleState;
@@ -3184,7 +3182,7 @@ void Game::MenuUp()
 
     auto tick = [this]
     {
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     };
 
     // The list cursor of states 2, 0x1B, 0x29 and 0x50 (inline in the original): false when it stopped at the top.
@@ -3417,7 +3415,7 @@ void Game::MenuDown()
 
     auto tick = [this]
     {
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     };
 
     // The list cursor of states 2, 4, 0x1B, 0x29 and 0x50 (inline in the original): false when it stopped at the end.
@@ -4227,7 +4225,7 @@ int Game::MouseHover()
     {
         if (cursor != row + 1)
         {
-            this->audio.PlaySound(kBackSound, this->config.soundVolume);
+            this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
         }
 
         cursor = row + 1;
@@ -4276,13 +4274,13 @@ int Game::MouseHover()
                 return 0;
             }
 
-            // A choice under the pointer takes its row (kBackSound when it changes); 0 either way, as in the
-            // original.
+            // A choice under the pointer takes its row (SoundEffects::MoveSound when it changes); 0 either way, as in
+            // the original.
             auto choose = [this, &battle](i32& row, int found)
             {
                 if (row != found + 1)
                 {
-                    this->audio.PlaySound(kBackSound, this->config.soundVolume);
+                    this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
                 }
 
                 row = found + 1;
@@ -4349,7 +4347,7 @@ int Game::MouseHover()
 
                     if (battle.menuCommand != index + 1)
                     {
-                        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+                        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
                     }
 
                     battle.menuCommand = std::min(index + 1, battle.listedCommands + kMenuFixedCommands);
@@ -4451,7 +4449,7 @@ int Game::MouseHover()
 
             if (battle.guardCursor != row + 1)
             {
-                this->audio.PlaySound(kBackSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
             }
 
             battle.guardCursor = row + 1;
@@ -4478,7 +4476,7 @@ int Game::MouseHover()
 
             if (battle.specialRow != row + 1)
             {
-                this->audio.PlaySound(kBackSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
             }
 
             battle.specialRow = row + 1;
@@ -4569,7 +4567,7 @@ int Game::HoverRefineCell()
 
         if (battle.roleListRow != cell)
         {
-            this->audio.PlaySound(kBackSound, this->config.soundVolume);
+            this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
         }
 
         battle.roleListRow = std::min(cell, kMenuStepMost);
@@ -5305,7 +5303,7 @@ void Game::ConfirmSpell()
         battle.hoverPageTab = -1;
         battle.pageListRow = 1;
         battle.listScroll = 0;
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
         return;
     }
 
@@ -5609,7 +5607,7 @@ void Game::ConfirmItem()
         battle.hoverRoleTab = -1;
         battle.roleListRow = 1;
         battle.roleListScroll = 0;
-        this->audio.PlaySound(kBackSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
         return;
     }
 

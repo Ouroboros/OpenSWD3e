@@ -57,8 +57,7 @@ constexpr u32 kTileMask = 0xF;
 constexpr u16 kUsableMask = 6;
 constexpr u16 kUsedOnRole = 2;
 constexpr u16 kRedUse = 1;
-constexpr u32 kKeptKind = 0x20;      // ObjectData::kind: cannot be discarded
-constexpr u32 kNotSpentKind = 0x80;  // not used up
+constexpr u32 kKeptKind = 0x20;  // ObjectData::kind: cannot be discarded
 // The kinds of the categories 1..6 (0x004AF904; category 0 lists the pending counts).
 constexpr std::array<u32, 7> kCategoryKinds = {0x8000, 0x1001, 0x1C, 0x08000040, 0x700, 0x800, 0x20};
 constexpr i32 kCategories = 7;
@@ -1319,7 +1318,7 @@ void Menu::ItemsSelect()
                     const int role = this->VisibleRole(page.target);
                     ApplyObject(owner.party.roles[static_cast<std::size_t>(role)], chosen->record.data, owner.database);
 
-                    if ((chosen->record.data.kind & kNotSpentKind) == 0 &&
+                    if ((chosen->record.data.kind & ObjectData::NotSpent) == 0 &&
                         AddItem(this->itemObjects, chosen->id, -1, ItemCountMode::Pending, owner.database) == nullptr)
                     {
                         this->code = kListCode;

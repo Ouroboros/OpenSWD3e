@@ -8,9 +8,7 @@ namespace
 {
 
 constexpr u16 kLastPage = 0x10;             // the main page's titles run from the first role page to here
-constexpr u16 kBestiaryPage = 0x11;         // keeps the background of the page before it
 constexpr i32 kFirstPageBackground = 0x29;  // Menu::background shows page p with action p + this
-constexpr int kTitleSound = 0x8B;
 constexpr int kPageSound = 0xBB;
 constexpr u32 kMouseSuppressed = 0xC;  // Controls::mouseSuppressed after a right click goes back
 
@@ -112,7 +110,7 @@ void Menu::MainLeft()
     this->mode = static_cast<u16>(PageModeStep * page - (PageModeStep * FirstRolePage - FirstPageMode));
     this->lastMode = this->mode;
     this->ShowPageBackground(page);
-    owner.audio.PlaySound(kTitleSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
 }
 
 // swd3e.exe 0x0044DE70: right on the main page: the next title (up to page 0x10)
@@ -131,7 +129,7 @@ void Menu::MainRight()
     this->mode = static_cast<u16>(PageModeStep * page - (PageModeStep * FirstRolePage - FirstPageMode));
     this->lastMode = this->mode;
     this->ShowPageBackground(page);
-    owner.audio.PlaySound(kTitleSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
 }
 
 // swd3e.exe 0x0044DEC0: Enter on the main page: the page of the title opens (its background, its handlers, its opening
@@ -141,7 +139,7 @@ void Menu::MainSelect()
     Game& owner = this->game;
     this->code = PageCode;
 
-    if (this->page != kBestiaryPage)
+    if (this->page != Menu::BestiaryPage)
     {
         this->ShowPageBackground(this->page);
     }

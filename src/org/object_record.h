@@ -21,7 +21,14 @@ struct ObjectData
     static constexpr u16 UseMask = 0xF;          // in `usableBy`: 0 never, 1 battle only, 2 and up also on field
     static constexpr u32 Boss =
         0x20;  // in `kind`: a boss (its reward, Named); scripted acts and absorbs do not affect it
+    static constexpr u32 NotSpent = 0x80;     // in `kind`: an object not spent by a use
     static constexpr u32 Absorbable = 0x800;  // in `kind`: an ordinary monster (蟹精魔機, 黏怪, 吸血殭屍, ...)
+    static constexpr u32 UnkKind8000000 = 0x8000000;
+    static constexpr u16 HealPercent = 0x200;      // in `useKind`: the heals are percentages
+    static constexpr u16 SpiritCost = 0x8000;      // in `costBits`: the low 15 bits are a spirit cost
+    static constexpr u16 SpiritCostMask = 0x7FFF;  // in `costBits`
+    static constexpr u16 StaminaCost = 0x4000;     // in `costBits`: the low 14 bits are a stamina cost
+    static constexpr u16 StaminaCostMask = 0x3FFF;
     // In `category`: the last that may be taken (收化, 誘餌): BattleRole::CanAbsorb, BattleUnit::IsAbsorbable.
     static constexpr u16 LastAbsorbableCategory = 0xA;
 

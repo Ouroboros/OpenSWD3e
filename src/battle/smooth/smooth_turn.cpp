@@ -15,9 +15,7 @@
 #include "game/game.h"
 #include "item/item_list.h"
 #include "org/fame.h"
-#include "pic/picture_ops.h"
 #include "platform/display.h"
-#include "platform/system_info.h"
 #include "text/big5.h"
 #include "ui/ui_draw.h"
 
@@ -169,9 +167,6 @@ constexpr int kDescriptionTextTop = 0x168;
 constexpr int kItemPages = 4;  // the object list
 constexpr int kItemBoxWidth = 0xCC;
 constexpr int kItemFrameRight = 0xC8;
-constexpr u16 kShownItem = 0x8000;
-constexpr u16 kCostlyItem = 0x4000;
-constexpr u16 kMarkedItem = 0x2000;  // swd3e: drawn with a "+" before it
 constexpr std::string_view kMarkText = "+";
 constexpr int kMarkX = 6;
 constexpr u16 kItemScrollBar = 0x232A;  // swd3e: DrawItemList draws its scroll bar
@@ -1540,13 +1535,13 @@ void TurnFrame::DrawItemListAdvance(int x, int y, int cursor, int top, Scene& sc
             break;
         }
 
-        if ((flags & kShownItem) != 0)
+        if ((flags & BattleRole::ShownObject) != 0)
         {
             const std::string number = WinFormat(kCountFormat, {static_cast<i32>(static_cast<i16>(count))});
-            const u16 color = (flags & kCostlyItem) != 0 ? battle.darkColor : battle.lightColor;
+            const u16 color = (flags & BattleRole::CostlyObject) != 0 ? battle.darkColor : battle.lightColor;
             const int rowY = y + kListRowHeight * row;
 
-            if ((flags & kMarkedItem) != 0)
+            if ((flags & BattleRole::MoreCostlyObject) != 0)
             {
                 font.DrawText(
                     game.drawSurface,

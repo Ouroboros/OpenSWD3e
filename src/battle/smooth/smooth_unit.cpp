@@ -18,8 +18,6 @@
 #include "battle/smooth/smooth_projector.h"
 #include "config/config.h"
 #include "core/error_box.h"
-#include "core/format.h"
-#include "core/words.h"
 #include "crt/msvc.h"
 #include "draw/draw_placer.h"
 #include "draw/painter.h"

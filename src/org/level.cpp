@@ -7,7 +7,6 @@
 #include "core/byte_reader.h"
 #include "org/database.h"
 #include "party/party.h"
-#include "text/big5.h"
 
 namespace swd3e
 {
