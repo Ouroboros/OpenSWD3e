@@ -27,6 +27,8 @@ public:
     u32 FindRoleAhead(int index, int stepX, int stepY) const;
     void ControlPlayer();
 
+    static constexpr u32 NoRole = 0xFFFFFFFF;
+
     // 0x004AA38C: the run toggle.
     static constexpr std::array<i32, 3> RunToggle = {1, 0, 0};
     // 0x004AA398 and 0x004AA3B8: the tile in front of a role by its act direction.

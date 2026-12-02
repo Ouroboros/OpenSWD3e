@@ -47,14 +47,12 @@ constexpr u16 kSpiritMask = 0x7FFF;
 constexpr u16 kStaminaCost = 0x4000;
 constexpr u16 kStaminaMask = 0x3FFF;
 constexpr u16 kCostBits = 0xC000;
-constexpr u16 kUseMask = 0xF;  // ObjectData::usableBy's low nibble: 0 never, 1 in battle only, 2 and up also here
 constexpr u16 kFieldUse = 2;
 constexpr u16 kBattleOnly = 1;
 constexpr u16 kExitWarp = 0x17B5;
 constexpr u16 kTownWarp = 0x17B4;
 constexpr int kExitWarpBlocked = GameState::FileNameB;
 constexpr int kTownWarpBlocked = GameState::FileNameA;
-constexpr u32 kWholeParty = 1;  // SkillScript::flags: the skill works on every party role
 constexpr int kTownFlags = 0x1388;
 constexpr u16 kTownNameEnd = 0x5125;  // "%Q"
 constexpr u16 kTableEnd = 0xFFFF;
@@ -930,8 +928,8 @@ void Menu::SkillsSelect()
             RoleRecord& role = this->SkillsRole();
             const u16 cost = chosen->record.data.costBits;
 
-            if ((role.condition & RoleRecord::Defeated) != 0 || (chosen->record.data.usableBy & kUseMask) < kFieldUse ||
-                !CanPay(role, cost))
+            if ((role.condition & RoleRecord::Defeated) != 0 ||
+                (chosen->record.data.usableBy & ObjectData::UseMask) < kFieldUse || !CanPay(role, cost))
             {
                 owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 return;
@@ -992,7 +990,7 @@ void Menu::SkillsSelect()
                 return;
             }
 
-            if ((page.skill.flags & kWholeParty) == 0)
+            if ((page.skill.flags & SkillScript::TargetsAll) == 0)
             {
                 ++page.stage;
                 this->code = static_cast<u16>(page.stage + 1);
@@ -1462,7 +1460,7 @@ void Menu::SkillsDraw()
                 shift = -1;
             }
 
-            const u16 use = node->record.data.usableBy & kUseMask;
+            const u16 use = node->record.data.usableBy & ObjectData::UseMask;
 
             if (use == kBattleOnly)
             {

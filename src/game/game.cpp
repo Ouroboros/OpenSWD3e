@@ -33,7 +33,6 @@ constexpr int kNewGameFadeMode = 1;     // NewGame: the music fade mode a new ga
 constexpr int kNewGameMusicFade = 0xA;  // and the updates the old music fades over
 constexpr Uint64 kSlowIteration = 100;  // milliseconds: a longer message loop iteration is logged
 constexpr u32 kCatchUpFrames = 4;       // a game frame this many intervals late restarts the frame clock
-constexpr u64 kNanosecondsPerMillisecond = 1000000;
 constexpr u64 kNanosecondsPerMicrosecond = 1000;
 constexpr u64 kNanosecondsPerSecond = 1000000000;
 constexpr u32 kLeftButton = 0x1;   // MK_LBUTTON

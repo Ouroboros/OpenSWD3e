@@ -95,12 +95,12 @@ public:
     static constexpr int ValueLimit = 4;
     static constexpr std::u8string_view InsertFailedText = u8"物品插入發生錯誤";  // 0x004B1240
     static constexpr std::u8string_view DeleteFailedText = u8"物品刪除發生錯誤";  // 0x004B1268
+    static constexpr i32 NoValue = -1;                                            // ObjectCounter: row without a value
 
     explicit CheatDialog(Game& game);
 
     // DialogBoxParamA(0x6A): the dialog until it is closed; its result (0 when it could not be shown).
     int Run();
-    // DialogBoxParamA(0x70): the name of the first role asked for; 1 when one was given.
 
     // The value column of a row (part of 0x004107E0 and 0x00410950): "" without a value, the value alone without a
     // maximum (its percent sign written and then overwritten), "value/maximum" over a maximum of 1, the text before it

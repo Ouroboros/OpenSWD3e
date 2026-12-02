@@ -18,6 +18,7 @@ namespace swd3e
 struct ObjectData
 {
     static constexpr u16 FirstRoleBit = 0x8000;  // in `usableBy`: the bit of the first role, the others below it
+    static constexpr u16 UseMask = 0xF;          // in `usableBy`: 0 never, 1 battle only, 2 and up also on field
     static constexpr u32 Boss =
         0x20;  // in `kind`: a boss (its reward, Named); scripted acts and absorbs do not affect it
     static constexpr u32 Absorbable = 0x800;  // in `kind`: an ordinary monster (蟹精魔機, 黏怪, 吸血殭屍, ...)

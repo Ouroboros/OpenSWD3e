@@ -101,8 +101,6 @@ constexpr int kTintStep = 6;
 constexpr int kTintBase = 0x5A;
 constexpr int kWaveRows = 0x7F;  // AltarPage::wave: offsets of -126..126 rows are set
 
-constexpr u16 kRolePagesCode = 2;  // Menu::code on a role page
-
 // The mouse areas.
 constexpr u32 kTabsTop = 0x32;
 constexpr u32 kTabsBottom = 0x49;
@@ -315,7 +313,7 @@ void Menu::AltarEnter()
 
     altar.phase = 0;
     altar.scrollArrows = 0;
-    this->code = kRolePagesCode;
+    this->code = Menu::PageCode;
 }
 
 // swd3e.exe 0x00443150: the altar page left: the backgrounds, the moved objects back in the inventory, the slots and

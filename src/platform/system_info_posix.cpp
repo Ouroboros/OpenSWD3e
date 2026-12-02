@@ -16,7 +16,6 @@ namespace
 {
 
 constexpr u64 kMillisecondsPerSecond = 1000;
-constexpr u64 kNanosecondsPerMillisecond = 1000000;
 constexpr int kTmYearBase = 1900;  // std::tm::tm_year counts from it
 constexpr int kTmMonthBase = 1;    // std::tm::tm_mon counts from 0
 

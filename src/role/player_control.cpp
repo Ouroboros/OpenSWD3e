@@ -20,7 +20,6 @@ namespace swd3e
 namespace
 {
 
-constexpr u32 kNone = 0xFFFFFFFF;
 constexpr int kHalfTile = MapHeader::TileSize / 2;
 constexpr std::size_t kDirectionMask = RolePath::Directions - 1;
 constexpr i32 kRepeatMask = 7;       // a held arrow moves the choice every 8 frames
@@ -543,8 +542,8 @@ void RoleControl::ControlPlayer()
         this->Slide(player, stepX, stepY);
     }
 
-    u32 found = kNone;
-    u32 target = kNone;
+    u32 found = RoleControl::NoRole;
+    u32 target = RoleControl::NoRole;
     u32 event = 0;
 
     if (stepX != 0 || stepY != 0)
@@ -559,7 +558,7 @@ void RoleControl::ControlPlayer()
         target = found;
     }
 
-    if (target != kNone && target < GameState::Roles)
+    if (target != RoleControl::NoRole && target < GameState::Roles)
     {
         event = state.roles[target].event;
     }
@@ -567,15 +566,15 @@ void RoleControl::ControlPlayer()
     if (state.GameFlag(GameState::EventUnderfoot))
     {
         event = player.cell != nullptr ? *player.cell & MapHeader::RegionMask : 0;
-        target = kNone;
-        found = kNone;
+        target = RoleControl::NoRole;
+        found = RoleControl::NoRole;
     }
 
     if (event != 0)
     {
         const MapRegion* region = nullptr;
 
-        if (target == kNone)
+        if (target == RoleControl::NoRole)
         {
             region = owner.field.FindRegion(static_cast<int>(event));
 
@@ -594,7 +593,7 @@ void RoleControl::ControlPlayer()
 
         if (leader.id == Role::NoId)
         {
-            if (target == kNone)
+            if (target == RoleControl::NoRole)
             {
                 if (region != nullptr)
                 {

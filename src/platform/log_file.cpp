@@ -20,7 +20,6 @@ namespace swd3e
 namespace
 {
 
-constexpr int kNanosecondsPerMillisecond = 1000000;
 constexpr int kSdlCategories = SDL_LOG_CATEGORY_CUSTOM;  // SDL's own categories come before the custom ones
 constexpr std::size_t kPrefixBytes = 0x60;
 
@@ -176,7 +175,7 @@ void LogFile::Write(int category, SDL_LogPriority priority, const char* message)
         now.hour,
         now.minute,
         now.second,
-        now.nanosecond / kNanosecondsPerMillisecond,
+        now.nanosecond / static_cast<int>(kNanosecondsPerMillisecond),
         LevelName(priority),
         static_cast<u64>(SDL_GetCurrentThreadID())
     );

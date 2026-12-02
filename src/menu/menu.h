@@ -427,6 +427,8 @@ public:
     static constexpr i32 PictureAction = 0x3B;
     static constexpr i32 FaceAct = 0x232A;
     static constexpr i32 ItemsBackground = 0x43;
+    static constexpr int ItemRows = 0xD;
+    static constexpr u16 SaveItem = 0xC10;
 
     // Menu::clicks bits.
     static constexpr u32 LeftClick = 1;

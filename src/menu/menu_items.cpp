@@ -41,7 +41,6 @@ constexpr i32 kSortedGlow = 0x23;  // InventoryPage::glow counts on from here af
 constexpr i32 kSortedGlowEnd = 0x26;
 
 // The objects with their own use (the cases of 0x0044F190).
-constexpr u16 kSaveItem = 0xC10;
 constexpr u16 kBestiaryItem = 0xC13;
 constexpr u16 kTownWarpItem = 0xBE6;
 constexpr u16 kExitWarpItem = 0xBE5;
@@ -55,13 +54,11 @@ constexpr i32 kTownsShown = 8;
 constexpr u32 kTileMask = 0xF;
 
 // The objects (ObjectData).
-constexpr u16 kUseMask = 0xF;  // the low bits of usableBy: 0 not usable, 1 (red), 2 and up on a role
 constexpr u16 kUsableMask = 6;
 constexpr u16 kUsedOnRole = 2;
 constexpr u16 kRedUse = 1;
 constexpr u32 kKeptKind = 0x20;      // ObjectData::kind: cannot be discarded
 constexpr u32 kNotSpentKind = 0x80;  // not used up
-constexpr u32 kWholeParty = 1;       // SkillScript::flags: the object works on every party role
 // The kinds of the categories 1..6 (0x004AF904; category 0 lists the pending counts).
 constexpr std::array<u32, 7> kCategoryKinds = {0x8000, 0x1001, 0x1C, 0x08000040, 0x700, 0x800, 0x20};
 constexpr i32 kCategories = 7;
@@ -82,7 +79,6 @@ constexpr int kSortSound = 0x2D;
 constexpr int kSpentSound = 0xB8;
 
 // The list.
-constexpr int kItemRows = 0xD;
 constexpr u16 kListDown = 0x30;  // InventoryPage::arrows: frames the list's arrows stay pressed (bits 0..3, 4..7)
 constexpr u16 kListUp = 3;
 constexpr u16 kTownsDown = 0x3000;  // the towns' (bits 8..11, 12..15)
@@ -300,7 +296,7 @@ void Menu::ItemsFit()
 {
     Game& owner = this->game;
     this->description =
-        FitMenuList(this->itemList, this->itemObjects, kItemRows, owner.database, owner.databases.mapsData);
+        FitMenuList(this->itemList, this->itemObjects, Menu::ItemRows, owner.database, owner.databases.mapsData);
 }
 
 // The view moved in the list (the first node and the rows shown again, the arrows pressed, the row described)
@@ -309,7 +305,7 @@ void Menu::ItemsMoved(u16 arrows)
 {
     Game& owner = this->game;
     SkipItems(this->itemList.top, this->itemObjects, this->itemList.first);
-    CountShown(this->itemList.first, this->itemList.shown, kItemRows);
+    CountShown(this->itemList.first, this->itemList.shown, Menu::ItemRows);
     this->itemsPage.arrows |= arrows;
     this->lastMode = static_cast<u16>(this->itemList.row);
     owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
@@ -589,7 +585,9 @@ void Menu::ItemsFrame()
         {
             towns = true;
         }
-        else if (this->itemList.count > kItemRows && static_cast<u32>(x) < kBarRight && static_cast<u32>(x) > kBarLeft)
+        else if (
+            this->itemList.count > Menu::ItemRows && static_cast<u32>(x) < kBarRight && static_cast<u32>(x) > kBarLeft
+        )
         {
             const MenuScrollBar& bar = this->scrollBar;
 
@@ -831,7 +829,13 @@ void Menu::ItemsPageDown()
                 break;
             }
 
-            ListPageDown(this->itemList.count, this->itemList.top, this->itemList.row, this->itemList.shown, kItemRows);
+            ListPageDown(
+                this->itemList.count,
+                this->itemList.top,
+                this->itemList.row,
+                this->itemList.shown,
+                Menu::ItemRows
+            );
             this->ItemsMoved(kListDown);
             break;
 
@@ -891,7 +895,7 @@ void Menu::ItemsPageUp()
                 break;
             }
 
-            ListPageUp(this->itemList.top, this->itemList.row, kItemRows);
+            ListPageUp(this->itemList.top, this->itemList.row, Menu::ItemRows);
             this->ItemsMoved(kListUp);
             break;
 
@@ -1116,7 +1120,7 @@ void Menu::ItemsUse(ItemNode& node)
 
     switch (node.id)
     {
-        case kSaveItem:
+        case Menu::SaveItem:
             // As the original, the save slots are set up by 0x004510F0 and here again.
             this->ItemsSave();
             owner.menuMode = Menu::ItemSaveMode;
@@ -1225,7 +1229,8 @@ void Menu::ItemsUse(ItemNode& node)
     SkillScript& script = this->skills.skill;
     script = SkillScript{};
 
-    if (!owner.database.LoadSkill(script, node.record.data.skillScript) || (script.flags & kWholeParty) == 0)
+    if (!owner.database.LoadSkill(script, node.record.data.skillScript) ||
+        (script.flags & SkillScript::TargetsAll) == 0)
     {
         this->code = kRoleCode;
         owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
@@ -1309,7 +1314,7 @@ void Menu::ItemsSelect()
 
             if (this->mode == kUseMode)
             {
-                if (chosen != nullptr && (chosen->record.data.usableBy & kUseMask) >= kUsedOnRole)
+                if (chosen != nullptr && (chosen->record.data.usableBy & ObjectData::UseMask) >= kUsedOnRole)
                 {
                     const int role = this->VisibleRole(page.target);
                     ApplyObject(owner.party.roles[static_cast<std::size_t>(role)], chosen->record.data, owner.database);
@@ -1883,7 +1888,7 @@ void Menu::ItemsDraw()
             }
 
             Pixel rowColor = color;
-            const u16 use = node->record.data.usableBy & kUseMask;
+            const u16 use = node->record.data.usableBy & ObjectData::UseMask;
 
             if (use == 0)
             {
@@ -1960,7 +1965,7 @@ void Menu::ItemsDraw()
             page.arrows = static_cast<u16>(page.arrows - (1u << 4));
         }
 
-        if (this->itemList.count > kItemRows)
+        if (this->itemList.count > Menu::ItemRows)
         {
             const auto count = static_cast<double>(this->itemList.count);
             const auto to = static_cast<float>(static_cast<double>(this->itemList.top + this->itemList.shown) / count);
@@ -2119,14 +2124,14 @@ void Menu::ItemsCountShown()
 {
     InventoryPage& page = this->itemsPage;
 
-    for (std::size_t row = 0; row < kItemRows; ++row)
+    for (std::size_t row = 0; row < Menu::ItemRows; ++row)
     {
         page.rowNumbers[row] = static_cast<u16>(InventoryPage::FirstRowNumber + row);
     }
 
     this->itemList.shown = 0;
 
-    for (const ItemNode* node = this->itemList.first; node != nullptr && this->itemList.shown < kItemRows;
+    for (const ItemNode* node = this->itemList.first; node != nullptr && this->itemList.shown < Menu::ItemRows;
          node = node->next.get())
     {
         ++this->itemList.shown;
@@ -2373,7 +2378,7 @@ bool Menu::ItemsCallFollower()
 void Menu::ItemsSave()
 {
     Game& owner = this->game;
-    AddItem(this->itemObjects, kSaveItem, -1, ItemCountMode::Pending, owner.database);
+    AddItem(this->itemObjects, Menu::SaveItem, -1, ItemCountMode::Pending, owner.database);
     this->savedInventory = CopyItemList(owner.party.inventory);
     this->savedItems = CopyItemList(this->itemObjects);
     this->ItemsReturn();

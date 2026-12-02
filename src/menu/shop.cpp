@@ -61,7 +61,6 @@ constexpr i32 kFaceAction = 5;
 constexpr i32 kFaceChosenAction = 0xD;
 
 constexpr i32 kShopRepeatDelay = 7;  // ShopKeys: held frames before a key repeats every second frame
-constexpr u32 kKindTopBit = 0x8000;  // CompareEquipment clears it from the match
 constexpr u32 kEquipmentKinds = 0x700;
 constexpr i16 kFaceSlideMost = 0x10;
 constexpr i16 kFaceSlideLeast = 8;
@@ -1265,7 +1264,7 @@ void Game::CompareEquipment(const ItemNode* item)
         for (std::size_t slot = 0; slot < Party::SlotKinds.size(); ++slot)
         {
             const u32 kind = Party::SlotKinds[slot];
-            const u32 fits = item != nullptr ? (kind & item->record.data.kind) & ~kKindTopBit : 0;
+            const u32 fits = item != nullptr ? (kind & item->record.data.kind) & ~ItemNode::PendingKind : 0;
 
             if (item != nullptr && fits == kind)
             {

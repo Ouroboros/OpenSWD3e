@@ -10,6 +10,7 @@ namespace swd3e
 {
 
 constexpr int kMegabyteShift = 20;
+constexpr u64 kNanosecondsPerMillisecond = 1000000;
 
 // GlobalMemoryStatus().dwTotalPhys: the physical memory in bytes, at most 0xFFFFFFFF.
 u32 TotalPhysicalMemory();

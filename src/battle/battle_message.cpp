@@ -26,17 +26,6 @@ namespace swd3e
 namespace
 {
 
-// The shade behind every panel: a blend towards (kShadeRed, kShadeGreen, kShadeBlue), kShadeExtra taller than the
-// grown body; the frames sit kShadeMargin inside it.
-
-// The result panels (loot, defeat, craft): a title frame and a body frame growing below it.
-
-// DrawMastery.
-
-// DrawMessageBox: the text without a position starts this far inside the box.
-
-// The resistance panel: the unit name over one bar per element.
-
 constexpr i32 kRiseSpeed = 1;              // the speed a rising message starts with
 constexpr i32 kStackStep = 0x20;           // a Stacked message sits this much lower per Centered one shown
 constexpr std::size_t kCodeSearch = 0xFF;  // the bytes Add looks through for colour codes

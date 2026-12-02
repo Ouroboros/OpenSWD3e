@@ -17,15 +17,11 @@ namespace swd3e
 namespace
 {
 
-constexpr u32 kPendingKindBit = 0x8000;    // cleared from the kind bits compared with a slot's kind
 constexpr std::size_t kWeaponSlot = 0;     // Party::SlotKinds: the kinds with a percent counter
 constexpr std::size_t kMagicSlot = 7;      // with a proficiency
 constexpr std::size_t kCountedSlot = 9;    // with a capped counter
 constexpr u16 kLastCountedObject = 0x1F4;  // objects 1..0x1F4 also have a capped counter
-constexpr i32 kNoValue = -1;
-// The affection (as the menu's role page reads it): variable 1 (the low byte) of role id place + 1.
-
-constexpr i16 kFullStock = 0x5A;  // the top up and the counts set fill to 90
+constexpr i16 kFullStock = 0x5A;           // the top up and the counts set fill to 90
 constexpr i16 kDeleteAll = -0x400;
 constexpr u16 kFirstSkill = 0x1771;  // the skill tabs take ids 0x1771..0x1963 (swd3e)
 constexpr u16 kSkillsEnd = 0x1964;
@@ -50,7 +46,7 @@ constexpr int kValueColumns = 3;
 // Whether `kind` holds all of `slot`'s kind bits (bit 15 aside).
 bool HasKind(u32 kind, u32 slot)
 {
-    return ((kind & slot) & ~kPendingKindBit) == slot;
+    return ((kind & slot) & ~ItemNode::PendingKind) == slot;
 }
 
 int ParsedNumber(const std::string& text, int fallback)
@@ -154,7 +150,7 @@ std::vector<CheatDialog::Row> CheatDialog::Rows() const
             }
 
             const auto index = static_cast<i32>(variable);
-            rows.push_back(Row{label, this->party.variables[variable], index, kNoValue, 0});
+            rows.push_back(Row{label, this->party.variables[variable], index, CheatDialog::NoValue, 0});
         }
 
         return rows;
@@ -181,8 +177,8 @@ std::vector<CheatDialog::Row> CheatDialog::Rows() const
 
     for (const ItemNode* node = link != nullptr ? link->get() : nullptr; node != nullptr; node = node->next.get())
     {
-        i32 value = kNoValue;
-        i32 maximum = kNoValue;
+        i32 value = CheatDialog::NoValue;
+        i32 maximum = CheatDialog::NoValue;
 
         if (this->tab == CheatDialog::ItemsTab)
         {
@@ -386,7 +382,7 @@ SDL_Window* CheatDialog::Window() const
 
 std::string CheatDialog::ValueText(i32 value, i32 maximum, const std::string& before)
 {
-    if (value == kNoValue)
+    if (value == CheatDialog::NoValue)
     {
         return {};
     }
@@ -408,8 +404,8 @@ void CheatDialog::ObjectCounter(const ItemNode& node, i32& value, i32& maximum) 
 {
     std::array<CounterList, Fame::Lists>& lists = this->party.fame.lists;
     const u32 kind = node.record.data.kind;
-    value = kNoValue;
-    maximum = kNoValue;
+    value = CheatDialog::NoValue;
+    maximum = CheatDialog::NoValue;
 
     if (HasKind(kind, Party::SlotKinds[kWeaponSlot]))
     {
@@ -429,13 +425,13 @@ void CheatDialog::ObjectCounter(const ItemNode& node, i32& value, i32& maximum) 
     if (HasKind(kind, Party::SlotKinds[kCountedSlot]))
     {
         value = static_cast<u16>(FindCounterValue(lists[Fame::FameList], static_cast<i16>(node.id)));
-        maximum = kNoValue;
+        maximum = CheatDialog::NoValue;
     }
 
     if (node.id != 0 && node.id <= kLastCountedObject)
     {
         value = static_cast<u16>(FindCounterValue(lists[Fame::FameList], static_cast<i16>(node.id)));
-        maximum = kNoValue;
+        maximum = CheatDialog::NoValue;
     }
 }
 

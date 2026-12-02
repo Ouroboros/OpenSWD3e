@@ -1314,12 +1314,6 @@ constexpr i64 kThirdMagic = 0x55555555;  // a third, as the compiler divides by 
 constexpr int kHighDword = 32;
 constexpr int kSignShift = 31;
 
-// FlyAct: the steps per frame of a speeding flight double up to kFlightDoubling, then grow by kFlightGrowth.
-
-// DrawAction.
-
-// DrawTrail.
-
 // RunQueuedActions and TrailLastQueuedAction.
 constexpr i8 kQueuedTrailImages = 3;
 
@@ -1474,12 +1468,8 @@ constexpr u16 kFanStep = 5;
 constexpr u16 kFanShare = 0x14;  // the spirit fan guards more by each 20% of proficiency
 constexpr std::array<u16, 5> kFanGuards = {0x1088, 0x10C9, 0x31E9, 0x31FF, 0x37FF};  // swd3e
 
-// RunAway.
-
 // StepOrbCounters.
 constexpr u16 kOrbStep = 0xC;  // the proficiency an element orb gains from a hit of its element
-
-// DrawDamageNumbers.
 
 // RollDrop.
 constexpr u32 kDropRoll = 20;
@@ -1495,8 +1485,7 @@ constexpr u16 kRefineChance = 0x3C;
 constexpr u16 kSureRefine = 0x5A;
 constexpr u32 kRefinedKind = 0x8000000;
 
-// FadeInvisible and StepAccessoryCounters.
-
+// StepAccessoryCounters.
 constexpr u16 kCounterFull = 100;          // the percent of a full counter
 constexpr u16 kTreasureKind = 0x25;        // the dragon treasure's accessory kind (TreasureLevel)
 constexpr i16 kFirstTreasureLevel = 0x32;  // AddTreasureExperience: the experience of each level
@@ -1518,8 +1507,7 @@ constexpr float kCastCountdownPixels = 62.0F;         // 0x004AAE18
 constexpr int kBoostShare = 4;
 constexpr int kInvisibleSlowdown = 4;
 
-// FadeMainOut and Defense.
-
+// Defense.
 constexpr int kBarrierPercent = 70;
 constexpr int kGatherDefenseTenths =
     10;  // Defense: a positive gatheredCharge scales the defence by gatheredCharge * 10 percent (swd3e)

@@ -35,7 +35,6 @@ constexpr int kResistanceSlots = 9;  // the slots whose objects add to the resis
 constexpr i32 kDescriptionStage = 5;
 constexpr i32 kRefusedStage = 0xF;
 constexpr i32 kNoStage = -1;
-constexpr u32 kKindTopBit = 0x8000;
 constexpr int kWordShift = 16;
 constexpr u32 kWordMask = 0xFFFF;
 constexpr i32 kDescriptionSlide = 0x100;
@@ -308,7 +307,7 @@ void Menu::EquipTake(ItemLink& source, int slot)
     {
         const ItemNode& node = **link;
 
-        if ((node.record.data.kind & kind & ~kKindTopBit) != kind || (node.record.data.usableBy & role) == 0)
+        if ((node.record.data.kind & kind & ~ItemNode::PendingKind) != kind || (node.record.data.usableBy & role) == 0)
         {
             link = &(*link)->next;
             continue;

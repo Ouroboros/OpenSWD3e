@@ -23,10 +23,6 @@ constexpr i32 kRightPressMask = 0xF;  // 0x0042B4C0 tests these bits of the righ
 constexpr int kDecimalBase = 0xA;
 constexpr int kMaxDigits = 9;  // ParseNumber takes at most this many digits
 
-// The talk windows open in kOpenSteps frames, or fade in (kOpenStep a frame) and out (kFadeStep a frame).
-
-// The name plate over a window: its frame, the shade under it and its text.
-
 constexpr u32 kNoIndex = 0xFFFFFFFF;  // no role under the pointer
 constexpr i32 kIdleAction = 0x34;     // the controlled role stands idle (like action 0)
 

@@ -128,8 +128,6 @@ constexpr i16 kStatLimit = 0x270F;
 
 constexpr u16 kStruckEvasion = 8;
 
-// AttackFrame.
-
 // StartAbsorb: the particles fly into a point beside the role; a picture of kTallPicture rows or more bursts in half
 // its height, a shorter one in its height less kShortBurstCut.
 constexpr u16 kAbsorbLife = 0x14;
@@ -142,27 +140,11 @@ constexpr u16 kAbsorbDivisor = 0x28;
 
 constexpr u16 kAbsorbFlags = ParticleEffect::WithinRange | ParticleEffect::Mixed;
 
-// ThrowAct.
-
-// GlowAct.
-
-// PoseAtTarget.
-
 // Steal and AttackPose.
 constexpr u16 kNothingToSteal = 25000;  // Steal: the target has no item
 constexpr u16 kStealRoll = 10;          // the roll is 0..9 less one per kStealShare percent of proficiency
 constexpr u16 kStealShare = 25;
 constexpr u16 kSureSteal = 100;  // a proficiency of 100 or more always steals
-
-// BeamSpellFrame: the stages in stage.
-
-// ChargeAttackFrame.
-
-// SwarmSpellFrame.
-
-// BoomerangFrame: the stages in stage.
-
-// LeapSpellFrame: the stages in stage.
 
 // UseSelectedItem: bits of the item's object.
 constexpr u16 kMultiUse = 0x400;  // ObjectData::useKind: the item has uses in the low byte
@@ -264,8 +246,6 @@ constexpr u32 kCloseChance = 70;  // 1..kNearBelow-1 levels below
 constexpr u32 kNearChance = 90;   // kNearBelow..kSureBelow-1 levels below
 constexpr int kNearBelow = 8;
 constexpr int kSureBelow = 13;
-
-// StepBack.
 
 // CanAbsorb.
 constexpr u32 kAbsorbChanceRoll = 10;   // an item's absorbChance is against a 0..9 roll (swd3e)

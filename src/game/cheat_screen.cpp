@@ -108,7 +108,6 @@ constexpr std::array<u32, 3> kRedColor = {0x18, 0xA, 0xB};
 
 constexpr int kNoChoice = -1;
 constexpr int kLastEvent = 0xFFFE;  // the events a role's u16 event takes (0xFFFF none)
-constexpr i32 kNoValue = -1;        // a row without a value (CheatDialog::ObjectCounter)
 constexpr int kBlinkMilliseconds = 500;
 constexpr std::string_view kCaret = "_";
 constexpr char kMinus = '-';
@@ -373,7 +372,8 @@ void CheatScreen::Select(int row)
     this->fields[static_cast<std::size_t>(Field::Id)] = std::to_string(chosen.id);
     this->fields[static_cast<std::size_t>(Field::Count)] = std::to_string(chosen.count);
     this->fields[static_cast<std::size_t>(Field::Value)] =
-        this->FieldEnabled(Field::Value) && chosen.value != kNoValue ? std::to_string(chosen.value) : std::string();
+        this->FieldEnabled(Field::Value) && chosen.value != CheatDialog::NoValue ? std::to_string(chosen.value)
+                                                                                 : std::string();
 }
 
 // The rows shown moved to show row `row`.

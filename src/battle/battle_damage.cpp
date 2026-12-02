@@ -14,14 +14,6 @@ constexpr std::u8string_view kNoRetreat = u8"無法撤退!!";  // 0x004BF540
 constexpr int kRetreatX = 0x118;
 constexpr int kRetreatY = 0xA;
 constexpr i16 kRetreatFrames = 0x32;
-constexpr u16 kNoRetreatSound = 0x8C;
-
-// DrainSpellFrame.
-
-// MagicAttackFrame: a waiting follow-up darkens by kMagicFadeStep a frame down to kMagicFadeEnd.
-
-// EnemyAttackFrame.
-
 }  // namespace
 
 // swd3e.exe 0x00467E50: the drain of `attacker`'s command applied after a hit on `target` of `amount` damage. A life
@@ -156,7 +148,7 @@ void Game::TryRetreat(int role)
     {
         this->battleMessages
             .Add(kRetreatX, kRetreatY, kRetreatFrames, kNoRetreat, BattleMessage::BlackBar | BattleMessage::Centered);
-        this->audio.PlaySound(kNoRetreatSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
         return;
     }
 
