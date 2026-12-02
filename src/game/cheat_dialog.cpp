@@ -24,8 +24,6 @@ constexpr std::size_t kCountedSlot = 9;    // with a capped counter
 constexpr u16 kLastCountedObject = 0x1F4;  // objects 1..0x1F4 also have a capped counter
 constexpr i32 kNoValue = -1;
 // The affection (as the menu's role page reads it): variable 1 (the low byte) of role id place + 1.
-constexpr int kFirstRoleId = 1;
-constexpr int kAffectionVariable = 1;
 
 constexpr i16 kFullStock = 0x5A;  // the top up and the counts set fill to 90
 constexpr i16 kDeleteAll = -0x400;
@@ -84,15 +82,20 @@ CheatDialog::CheatDialog(Game& game)
 i32 CheatDialog::Affection(int role) const
 {
     i32 affection = 0;
-    this->game.talk
-        .RoleVariable(static_cast<u32>(role + kFirstRoleId), kAffectionVariable, affection, Talk::ReadVariable);
+    this->game.talk.RoleVariable(
+        static_cast<u32>(role + Party::FirstRoleId),
+        Talk::AffectionVariable,
+        affection,
+        Talk::ReadVariable
+    );
     return affection;
 }
 
 // The rebuild (deviations.md): the affection of the role at place `role` set (its low byte kept).
 void CheatDialog::SetAffection(int role, i32 value)
 {
-    this->game.talk.RoleVariable(static_cast<u32>(role + kFirstRoleId), kAffectionVariable, value, Talk::WriteVariable);
+    this->game.talk
+        .RoleVariable(static_cast<u32>(role + Party::FirstRoleId), Talk::AffectionVariable, value, Talk::WriteVariable);
 }
 
 std::string CheatDialog::TabLabel(int tab) const

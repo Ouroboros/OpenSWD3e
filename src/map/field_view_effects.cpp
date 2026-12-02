@@ -64,7 +64,7 @@ void BlendLine(const Painter& painter, std::span<u16> screen, i64 at, u32 color,
 
     for (u32 pair = 0; pair < pairs; ++pair)
     {
-        const i64 place = at + static_cast<i64>(kPixelsPerPair) * pair;
+        const i64 place = at + static_cast<i64>(Painter::PixelsPerPair) * pair;
         const auto first = static_cast<std::size_t>(place);
 
         if (place < 0)

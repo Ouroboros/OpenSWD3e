@@ -1292,7 +1292,6 @@ constexpr int kEnragedSharePercent = 40;
 constexpr double kBladeScale = 2.5;    // swd3e.exe 0x004AAE48
 constexpr u32 kSkillRollDivisors = 5;  // a skill rolls 1..(level + unk14) / (5..9)
 constexpr u16 kSkillRollBase = 5;
-constexpr int kHalf = 2;
 // The acts of a scripted battle with a special effect, and the poses they leave.
 constexpr u16 kFallAct = 1;
 constexpr u8 kFallPose = 7;
@@ -3120,7 +3119,7 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
             }
             else if ((this->commandFlags & BattleUnit::CastsMagic) != 0)
             {
-                const auto half = static_cast<i16>(static_cast<i16>(this->weapon.data.attackBonusUp) / kHalf);
+                const auto half = static_cast<i16>(static_cast<i16>(this->weapon.data.attackBonusUp) / 2);
                 roll = half + static_cast<i32>(services.random.Below(static_cast<u16>(half)));
             }
             else
@@ -3133,7 +3132,7 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
 
                 if (target.MagicWarded() == 1)
                 {
-                    attack = static_cast<i16>(attack) / kHalf;
+                    attack = static_cast<i16>(attack) / 2;
                 }
             }
 
@@ -6192,7 +6191,7 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
 
             if (target.DamageTransferred() == 1)
             {
-                damage = static_cast<i16>(damage) / kHalf;
+                damage = static_cast<i16>(damage) / 2;
             }
 
             scaleByElement();

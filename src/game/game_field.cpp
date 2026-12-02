@@ -40,7 +40,6 @@ constexpr int kSceneFadeSteps = 0xF;  // MusicZone: the updates the playing piec
 constexpr int kSceneRepeatMask = 3;   // how the scene tunes repeat (MusicQueue::Switch), in the marks of a map
 constexpr int kLoadingAction = 0x4F;
 constexpr int kLoadingBarWidth = 0x174;
-constexpr std::size_t kScreenBytes = sizeof(Pixel) * Display::Pixels;
 constexpr u16 kPartyLeader = 1;
 
 // The loading screen: the bar shades from (kBarRed, kBarGreen, kBarBlue) by the steps per column in 1/kColorFraction
@@ -134,7 +133,7 @@ void Game::ShowLoading(int percent)
         this->drawSurface = this->painter.LockSurface(*this->offscreen);
         this->painter.SetTarget(this->drawSurface);
         this->painter.UnlockSurface(*this->offscreen);
-        std::memset(this->drawSurface, 0, kScreenBytes);
+        std::memset(this->drawSurface, 0, Display::ScreenBytes);
         const int length = kLoadingBarWidth * shown / kLoadingDone;
         const int pitch = this->offscreen->Width();
         int red = 0;

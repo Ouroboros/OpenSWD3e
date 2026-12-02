@@ -11,6 +11,7 @@
 #include "menu/menu.h"
 #include "menu/menu_text.h"
 #include "menu/settings_constants.h"
+#include "save/save_games.h"
 #include "ui/ui_draw.h"
 
 namespace swd3e
@@ -85,7 +86,6 @@ constexpr i32 kCacheSteps = 2;
 constexpr i32 kMaxCache = kMinCache + kCacheSteps * kCacheStep;
 constexpr i32 kSlowestText = 4;
 constexpr i32 kSampleDelayFactor = 2;
-constexpr i32 kEffectsOffFlag = GameState::PlainScreen;
 constexpr i32 kSaveBlockedFlag = GameState::TimerEvent;
 constexpr i32 kNoSaveMap = 0x16;
 
@@ -175,7 +175,6 @@ constexpr std::array<std::u8string_view, 5> kTabLabels = {u8"存檔", u8"讀取"
 constexpr std::u8string_view kCannotSaveText = u8"目前無法存檔";        // 0x004BEEB4
 constexpr std::u8string_view kKeySetup = u8"按鍵設定";                  // 0x004BEEA8
 constexpr std::string_view kVersion = "v2.03";                          // 0x004BEEA0
-constexpr std::u8string_view kGhostFile = u8"swdghost.dat";             // 0x004AF64C
 constexpr std::u8string_view kEndGameText = u8"結束遊戲";               // 0x004BEE94
 constexpr std::u8string_view kRestartText = u8"重新開始";               // 0x004BEE88
 constexpr std::u8string_view kProgressLost = u8"目前進度將會消失";      // 0x004BEE74
@@ -943,11 +942,11 @@ void Menu::OptionsFrame()
                     break;
 
                 case kEffectsRow:
-                    owner.state.SetGameFlag(kEffectsOffFlag);
+                    owner.state.SetGameFlag(GameState::PlainScreen);
 
                     if (step != 0)
                     {
-                        owner.state.ClearGameFlag(kEffectsOffFlag);
+                        owner.state.ClearGameFlag(GameState::PlainScreen);
                     }
 
                     break;
@@ -1392,7 +1391,7 @@ void Menu::OptionsLeft()
                     return;
 
                 case kEffectsRow:
-                    owner.state.SetGameFlag(kEffectsOffFlag);
+                    owner.state.SetGameFlag(GameState::PlainScreen);
                     return;
 
                 case kTextSpeedRow:
@@ -1532,7 +1531,7 @@ void Menu::OptionsRight()
                     return;
 
                 case kEffectsRow:
-                    owner.state.ClearGameFlag(kEffectsOffFlag);
+                    owner.state.ClearGameFlag(GameState::PlainScreen);
                     return;
 
                 case kTextSpeedRow:
@@ -1904,7 +1903,7 @@ void Menu::OptionsDrawSettings(Pixel color)
         size = static_cast<u16>(size + kCacheStep);
     }
 
-    const int effectsOff = owner.state.GameFlag(kEffectsOffFlag) ? 1 : 0;
+    const int effectsOff = owner.state.GameFlag(GameState::PlainScreen) ? 1 : 0;
 
     for (int step = 0, x = kBarStepsLeft; x < kBarStepsLeft + 2 * kStepWidth; x += kStepWidth, ++step)
     {
@@ -2404,7 +2403,7 @@ void Menu::OptionsDraw()
 
                         if (keepGhost)
                         {
-                            owner.talismanGhost.Save(owner.config.installDirectory, kGhostFile);
+                            owner.talismanGhost.Save(owner.config.installDirectory, SaveGames::GhostFile);
                         }
 
                         return;
@@ -2419,7 +2418,7 @@ void Menu::OptionsDraw()
 
                         if (keepGhost)
                         {
-                            owner.talismanGhost.Save(owner.config.installDirectory, kGhostFile);
+                            owner.talismanGhost.Save(owner.config.installDirectory, SaveGames::GhostFile);
                         }
                     }
                 }

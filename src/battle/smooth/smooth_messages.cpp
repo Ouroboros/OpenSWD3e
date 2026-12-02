@@ -112,7 +112,6 @@ constexpr int kResultRight = 0x178;
 constexpr int kResultTitleBottom = 0xC4;
 constexpr int kResultTitleTop = kResultShadeY + kShadeMargin;
 constexpr double kPercent = static_cast<double>(0.01F);  // swd3e: resistances are in percent (a float 0.01)
-constexpr int kTextStyle = TextFont::BoldOutline;
 constexpr int kWhiteLevel = 0x1F;
 constexpr int kWipedAdvance = 0x11;
 constexpr int kWipedX = 0xFE;
@@ -405,14 +404,16 @@ void MessagesFrame::Frame(Scene& scene)
 void MessagesFrame::DrawPanelTextAdvance(int x, int y, std::string_view text, Scene& scene)
 {
     BattleMessages& messages = this->messages;
-    SceneFont(messages.panelFont, scene).DrawText(messages.painter.Target(), x, y, text, kPanelTextColor, kTextStyle);
+    SceneFont(messages.panelFont, scene)
+        .DrawText(messages.painter.Target(), x, y, text, kPanelTextColor, TextFont::BoldOutline);
 }
 
 // What BattleMessages::DrawMessageText decides of the frame; the draws into `scene`.
 void MessagesFrame::DrawMessageTextAdvance(int x, int y, std::string_view text, Pixel color, Scene& scene)
 {
     BattleMessages& messages = this->messages;
-    SceneFont(messages.messageFont, scene).DrawText(messages.painter.Target(), x, y, text, color, kTextStyle);
+    SceneFont(messages.messageFont, scene)
+        .DrawText(messages.painter.Target(), x, y, text, color, TextFont::BoldOutline);
 }
 
 // What BattleMessages::DrawMessageBox decides of the frame; the draws into `scene`.
@@ -708,7 +709,7 @@ void MessagesFrame::DrawResistancePanelAdvance(Scene& scene)
                 y - kElementNameRise,
                 BattleMessages::ElementNames[element],
                 static_cast<Pixel>(white),
-                kTextStyle
+                TextFont::BoldOutline
             );
         HudFrame(messages.hud).FillColor(kBarX, y, static_cast<i32>(crt::Ftol(length)), kBarHeight, color, scene);
         y += kResistRowHeight;
@@ -763,14 +764,21 @@ void MessagesFrame::DrawMasteryAdvance(Scene& scene)
         const std::string treasure = Big5(BattleMessages::TreasureWord);
         const std::string evolve = Big5(BattleMessages::EvolveWord);
         int x = kMasteryTextX;
-        font.DrawText(messages.painter.Target(), x, kMasteryTextY, treasure, kPanelTextColor, kTextStyle);
+        font.DrawText(messages.painter.Target(), x, kMasteryTextY, treasure, kPanelTextColor, TextFont::BoldOutline);
         x += kMasteryPartStep * (static_cast<int>(treasure.size()) / 2);
         const std::string& name = state.lastLearned.name;
-        font.DrawText(messages.painter.Target(), x, kMasteryTextY, name, kMasteryNameColor, kTextStyle);
+        font.DrawText(messages.painter.Target(), x, kMasteryTextY, name, kMasteryNameColor, TextFont::BoldOutline);
         x += kMasteryPartStep * (static_cast<int>(name.size()) / 2);
-        font.DrawText(messages.painter.Target(), x, kMasteryTextY, evolve, kPanelTextColor, kTextStyle);
+        font.DrawText(messages.painter.Target(), x, kMasteryTextY, evolve, kPanelTextColor, TextFont::BoldOutline);
         x += kMasteryPartStep * (static_cast<int>(evolve.size()) / 2);
-        font.DrawText(messages.painter.Target(), x, kMasteryTextY, state.evolvedName, kMasteryNameColor, kTextStyle);
+        font.DrawText(
+            messages.painter.Target(),
+            x,
+            kMasteryTextY,
+            state.evolvedName,
+            kMasteryNameColor,
+            TextFont::BoldOutline
+        );
     }
 
     if (messages.GrowPanel(kResultBodyTop, kDefeatBodyBottom, kGrowDivisor) != 1)

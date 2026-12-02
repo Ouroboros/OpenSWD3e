@@ -49,14 +49,12 @@ constexpr u16 kFollowerItem = 0xC16;
 constexpr u16 kHomeItem = 0x2DB;  // swd3e keeps the id of swd32
 constexpr int kTownWarpBlocked = GameState::FileNameA;
 constexpr int kExitWarpBlocked = GameState::FileNameB;
-constexpr int kHomeBlocked = GameState::HomeBlocked;
 constexpr int kNoWarpMap = 0x16;
 constexpr i16 kWarpEvent = 0x52;
 constexpr u16 kHomeEvent = 0x51;
 constexpr u16 kWarpLeader = 1;
 constexpr i32 kTownsShown = 8;
 constexpr u32 kTileMask = 0xF;
-constexpr int kTileShift = 4;
 
 // The objects (ObjectData).
 constexpr u16 kUseMask = 0xF;  // the low bits of usableBy: 0 not usable, 1 (red), 2 and up on a role
@@ -235,14 +233,11 @@ constexpr int kHelpFrameLeft = 0xD8;
 constexpr int kHelpFrameTop = 0x1C2;
 constexpr int kHelpFrameRight = 0x258;
 constexpr int kHelpFrameBottom = 0x1D6;
-constexpr int kScreenWidth = Display::Width;
-constexpr int kScreenHeight = Display::Height;
 constexpr int kTabsClipGrowth = 0xB0;
 constexpr int kTabsClipLeft = 0xD8;
 constexpr int kTabX = 0xE0;
 constexpr int kTabY = 0x3E;
 constexpr int kTabStep = 0x3C;
-constexpr i32 kInterfaceAct = Scene::InterfaceAct;
 constexpr i32 kCategoryBarAction = 7;
 constexpr int kCategoryBarX = 0xD4;
 constexpr int kCategoryBarY = 0x64;
@@ -384,7 +379,7 @@ void Menu::ItemsEnter()
     this->roleTab = Menu::NoTab;
     page.openedAt = this->frames - 1;
     ResetPlayback(this->buttonAct);
-    this->buttonAct.id = kInterfaceAct;
+    this->buttonAct.id = Scene::InterfaceAct;
     this->buttonAct.action = kCategoryBarAction;
     this->mode = kUseMode;
     page.category = 0;
@@ -1252,7 +1247,7 @@ void Menu::ItemsUse(ItemNode& node)
 
         case kHomeItem:
         {
-            if (owner.currentMap == kNoWarpMap || owner.state.GameFlag(kHomeBlocked))
+            if (owner.currentMap == kNoWarpMap || owner.state.GameFlag(GameState::HomeBlocked))
             {
                 owner.audio.PlaySound(kRefusedSound, owner.config.soundVolume);
                 return;
@@ -1265,8 +1260,8 @@ void Menu::ItemsUse(ItemNode& node)
             leader.event = kHomeEvent;
             leader.id = kWarpLeader;
             leader.x = player.x;
-            owner.scene.returnColumn = static_cast<i32>(static_cast<u32>(player.x) >> kTileShift);
-            owner.scene.returnRow = static_cast<i32>(static_cast<u32>(player.y) >> kTileShift);
+            owner.scene.returnColumn = static_cast<i32>(static_cast<u32>(player.x) >> MapHeader::TileShift);
+            owner.scene.returnRow = static_cast<i32>(static_cast<u32>(player.y) >> MapHeader::TileShift);
             owner.scene.returnMap = owner.currentMap;
             owner.scene.warpLeaderAct = player.act.id;
             leader.flags = player.flags;
@@ -1843,7 +1838,7 @@ void Menu::ItemsDraw()
         grown = grownParts;
     }
 
-    owner.mediumFont.SetClip(0, 0, kTabsClipGrowth * grown / kGrowParts + kTabsClipLeft, kScreenHeight);
+    owner.mediumFont.SetClip(0, 0, kTabsClipGrowth * grown / kGrowParts + kTabsClipLeft, Display::Height);
 
     for (int tab = 0; tab < static_cast<int>(kModeLabels.size()); ++tab)
     {
@@ -1884,15 +1879,15 @@ void Menu::ItemsDraw()
         }
     }
 
-    owner.mediumFont.SetClip(0, 0, kScreenWidth, kScreenHeight);
-    this->buttonAct.id = kInterfaceAct;
+    owner.mediumFont.SetClip(0, 0, Display::Width, Display::Height);
+    this->buttonAct.id = Scene::InterfaceAct;
     this->buttonAct.action = kCategoryBarAction;
     owner.actDrawer.Draw(this->buttonAct, kCategoryBarX, kCategoryBarY);
-    this->buttonAct.id = kInterfaceAct;
+    this->buttonAct.id = Scene::InterfaceAct;
     this->buttonAct.action = page.category + kFirstCategoryAction;
     owner.actDrawer.Draw(this->buttonAct, kCategoryIconStep * page.category + kCategoryIconX, kCategoryIconY);
     owner.largeFont
-        .SetClip(0, 0, kScreenWidth, kListClipGrowth * std::min(grownParts, kGrowParts) / kGrowParts + kListClipTop);
+        .SetClip(0, 0, Display::Width, kListClipGrowth * std::min(grownParts, kGrowParts) / kGrowParts + kListClipTop);
     std::string line;  // the original's command line buffer, written by the rows and read by the followers
 
     if (this->itemObjects != nullptr)
@@ -1916,8 +1911,8 @@ void Menu::ItemsDraw()
                 owner.mediumFont.SetClip(kHelpClipX, kHelpClipY, kHelpClipWidth, kHelpClipHeight);
                 owner.mediumFont
                     .DrawText(owner.drawSurface, kHelpTextX, kHelpTextY, this->description, color, kPanelStyle);
-                owner.mediumFont.SetClip(0, 0, kScreenWidth, kScreenHeight);
-                this->buttonAct.id = kInterfaceAct;
+                owner.mediumFont.SetClip(0, 0, Display::Width, Display::Height);
+                this->buttonAct.id = Scene::InterfaceAct;
                 this->buttonAct.action = kButtonAction;
                 owner.actDrawer.Draw(this->buttonAct, this->buttonPress + kButtonX, this->buttonPress + kButtonY);
                 shift = -1;
@@ -1983,7 +1978,7 @@ void Menu::ItemsDraw()
         owner.largeFont.DrawText(owner.drawSurface, kNameX, kNameY, line, color, kPanelStyle);
     }
 
-    owner.largeFont.SetClip(0, 0, kScreenWidth, kScreenHeight);
+    owner.largeFont.SetClip(0, 0, Display::Width, Display::Height);
 
     if (elapsed >= kBarFrame)
     {

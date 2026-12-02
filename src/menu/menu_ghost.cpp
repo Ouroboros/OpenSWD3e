@@ -77,7 +77,6 @@ constexpr u32 kArrowsByte = UCHAR_MAX;  // the byte of `arrows` the two counts s
 constexpr i32 kTextRed = 0x19;
 constexpr i32 kTextGreen = 0x17;
 constexpr i32 kTextBlue = 0x11;
-constexpr int kTextStyle = TextFont::BoldShadow;
 
 // The highlight of the list, the options and the slots: lit when the stage is theirs.
 struct Highlight
@@ -793,7 +792,7 @@ void Menu::GhostDraw()
         const int y = kRowHeight * page.row + kMessageTop;
         this->DrawBox(kMessageX, y, width, kMessageHeight, 1, kMessageShade, kMessageShade, kMessageShade);
         const auto color = static_cast<Pixel>(owner.painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
-        owner.largeFont.DrawText(owner.drawSurface, kMessageTextX, y, text, color, kTextStyle);
+        owner.largeFont.DrawText(owner.drawSurface, kMessageTextX, y, text, color, TextFont::BoldShadow);
     };
 
     if (page.stage == GhostPage::TooFull)
@@ -990,7 +989,7 @@ void Menu::GhostDrawList()
     if (page.foods.front().id == 0)
     {
         page.compared = -1;
-        owner.largeFont.DrawText(owner.drawSurface, kNameX, kRowsTop, kNone, color, kTextStyle);
+        owner.largeFont.DrawText(owner.drawSurface, kNameX, kRowsTop, kNone, color, TextFont::BoldShadow);
         FillBox(
             owner.painter,
             kLightX,
@@ -1013,9 +1012,9 @@ void Menu::GhostDrawList()
 
         if (food.id != 0)
         {
-            owner.largeFont.DrawText(owner.drawSurface, kNameX, y, food.name, color, kTextStyle);
+            owner.largeFont.DrawText(owner.drawSurface, kNameX, y, food.name, color, TextFont::BoldShadow);
             const std::string count = WinFormat(kCountFormat, {food.count});
-            owner.smallFont.DrawText(owner.drawSurface, kCountX, y + kCountDown, count, color, kTextStyle);
+            owner.smallFont.DrawText(owner.drawSurface, kCountX, y + kCountDown, count, color, TextFont::BoldShadow);
 
             if (index == page.row)
             {
@@ -1068,7 +1067,8 @@ void Menu::GhostDrawOptions()
         {
             if (food.names[option].has_value())
             {
-                owner.largeFont.DrawText(owner.drawSurface, kTextX, y, *food.names[option], color, kTextStyle);
+                owner.largeFont
+                    .DrawText(owner.drawSurface, kTextX, y, *food.names[option], color, TextFont::BoldShadow);
             }
 
             const i32 icon = food.icons[option];
@@ -1103,7 +1103,7 @@ void Menu::GhostDrawOptions()
         if (food.skills[option] == GhostFood::SkillsEnd)
         {
             const int feedY = kOptionHeight * static_cast<int>(option) + kBoxY;
-            owner.largeFont.DrawText(owner.drawSurface, kTextX, feedY, kFeedDirectly, color, kTextStyle);
+            owner.largeFont.DrawText(owner.drawSurface, kTextX, feedY, kFeedDirectly, color, TextFont::BoldShadow);
 
             if (static_cast<i32>(option) == page.option)
             {
@@ -1156,7 +1156,7 @@ void Menu::GhostDrawSlots()
     {
         const int y = kRowHeight * slot + kBoxY;
         const auto at = static_cast<std::size_t>(slot);
-        owner.largeFont.DrawText(owner.drawSurface, kTextX, y, slots.names[at], color, kTextStyle);
+        owner.largeFont.DrawText(owner.drawSurface, kTextX, y, slots.names[at], color, TextFont::BoldShadow);
         const i32 icon = slots.icons[at];
 
         if (icon >= 0 && static_cast<std::size_t>(icon) < kIconY.size())
@@ -1213,7 +1213,7 @@ void Menu::GhostDrawDescription()
 
     if (page.description.has_value())
     {
-        owner.mediumFont.DrawText(owner.drawSurface, kLineX, kLineY, *page.description, color, kTextStyle);
+        owner.mediumFont.DrawText(owner.drawSurface, kLineX, kLineY, *page.description, color, TextFont::BoldShadow);
     }
 
     FillBox(owner.painter, kShadeX, kShadeY, kShadeWidth, kShadeHeight, 0, 0, 0, FillMode::Eighth);

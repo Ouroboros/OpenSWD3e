@@ -20,8 +20,6 @@ namespace
 {
 
 constexpr std::size_t kDirections = std::tuple_size_v<decltype(swd3e::MoveRecord::directions)>;
-constexpr u8 kUnwritten = 0xEE;
-constexpr int kTwice = 2;
 constexpr int kSide = 10;  // a 10 x 10 map walled in, a wall at kWallX from the top border down to kWallEnd
 constexpr int kWallX = 5;
 constexpr int kWallEnd = 7;

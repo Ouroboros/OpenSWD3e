@@ -49,6 +49,8 @@ public:
     static constexpr int Visible = 3;
     static constexpr int ActsPerSlot = 4;
     static constexpr u32 HeaderBytes = 0xC;
+    static constexpr std::size_t BlockHeaderBytes = 2 * sizeof(u32);
+    static constexpr u16 AbsentRole = 0xFFFF;
     static constexpr u32 ThumbnailPixels = 0x4B00;
     static constexpr u32 LocationBytes = 0x20;
     static constexpr std::string_view DateTemplate = "____/__/__ __:__";     // swd3e.exe 0x004AF6E8

@@ -413,7 +413,7 @@ void ScriptObject::Refractions(const std::function<void(int at, int source)>& ta
 
         while (cell < end)
         {
-            for (int pair = 0; pair < kPixelsPerPair; ++pair)
+            for (int pair = 0; pair < Painter::PixelsPerPair; ++pair)
             {
                 const int here = height(cell);
                 const int source = this->pitch * ((here - height(cell + width)) >> kRefractShift) + at +

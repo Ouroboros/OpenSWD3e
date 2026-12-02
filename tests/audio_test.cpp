@@ -37,7 +37,6 @@ constexpr std::size_t kFormAt = 8;   // a rebuilt RIFF image: "WAVEfmt " after t
 constexpr std::size_t kDataAt = 0x24;
 constexpr int kMixFrames = 256;
 constexpr int kTuneId = 0x1E;
-constexpr int kMusicVolume = 0x60;
 constexpr int kFadeFrames = 3;
 constexpr int kMidiVolume = 100;
 

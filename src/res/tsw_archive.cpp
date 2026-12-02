@@ -5,6 +5,7 @@
 #include <new>
 
 #include "codec/lzo.h"
+#include "core/byte_reader.h"
 #include "core/format.h"
 #include "core/words.h"
 #include "memmgr/heap_block.h"
@@ -18,13 +19,6 @@ namespace
 
 // LoadPictureKept: the pictures kept, enough for the direct pictures of a battle frame and an animation.
 constexpr std::size_t kKeptPictures = 32;
-
-u16 ReadWord(const u8* bytes)
-{
-    u16 value = 0;
-    std::memcpy(&value, bytes, sizeof(value));
-    return value;
-}
 
 // Bucket of the cache chains: by id, map pictures by unit.
 int ChainOf(u32 id, u32 frame)
@@ -315,9 +309,9 @@ bool TswArchive::ReadHeader(File& file, FrameInfo& info, TswFrameEntry& record, 
 {
     u32 bytes = TswArchive::HeaderReadBytes;
     file.Read(this->header.data(), bytes);
-    const u16 format = ReadWord(this->header.data() + TswArchive::FormatAt);
+    const u16 format = ByteReader::ReadWord16(this->header.data() + TswArchive::FormatAt);
 
-    if (ReadWord(this->header.data() + TswArchive::MagicAt) != TswArchive::EntryMagic)
+    if (ByteReader::ReadWord16(this->header.data() + TswArchive::MagicAt) != TswArchive::EntryMagic)
     {
         return false;
     }

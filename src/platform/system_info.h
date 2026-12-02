@@ -9,6 +9,8 @@
 namespace swd3e
 {
 
+constexpr int kMegabyteShift = 20;
+
 // GlobalMemoryStatus().dwTotalPhys: the physical memory in bytes, at most 0xFFFFFFFF.
 u32 TotalPhysicalMemory();
 // timeGetTime(): milliseconds since the system started.

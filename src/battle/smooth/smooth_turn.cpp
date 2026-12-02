@@ -123,7 +123,6 @@ constexpr int kEscortAdvance = 0x12;
 constexpr int kEscortRowTop = 8;
 constexpr int kEscortNameX = 0xC;
 constexpr int kEscortNoneTop = 0x1E;
-constexpr u16 kWhite = 0xFFFF;
 constexpr int kTagMirrorRight = 0x276;  // the name tag of the aimed enemy
 constexpr int kTagCharWidth = 0x14;
 constexpr int kTagMargin = 4;
@@ -986,7 +985,7 @@ void TurnFrame::DrawSpecialListAdvance(int x, int y, int cursor, Scene& scene)
                     kDescriptionCentre - ((kListAdvance * halves) >> 1),
                     kDescriptionTextTop,
                     description,
-                    kWhite,
+                    Painter::WhitePixel,
                     TextFont::BoldOutline
                 );
                 font.SetBackground(TextFont::NoBackground);
@@ -1098,7 +1097,7 @@ void TurnFrame::DrawEscortListAdvance(int x, int y, Scene& scene)
             x + kEscortNameX,
             rowY,
             ObjectName(*escort.Data()),
-            kWhite,
+            Painter::WhitePixel,
             TextFont::BoldOutline
         );
     }
@@ -1191,7 +1190,7 @@ void TurnFrame::DrawTargetTagAdvance(int x, int y, Scene& scene)
         scene
     );
     font.SetAdvance(kTagCharWidth);
-    font.DrawText(game.drawSurface, left + kTagNameX, y + kTagNameY, name, kWhite, TextFont::BoldOutline);
+    font.DrawText(game.drawSurface, left + kTagNameX, y + kTagNameY, name, Painter::WhitePixel, TextFont::BoldOutline);
     font.SetAdvance(kListAdvance);
 
     if (known >= kKnownHitPoints)
@@ -1200,7 +1199,7 @@ void TurnFrame::DrawTargetTagAdvance(int x, int y, Scene& scene)
         i32 maximum = 0;
         enemy.GetHitPoints(hitPoints, maximum);
         const std::string text = WinFormat(kHitPointsFormat, {hitPoints, maximum});
-        font.DrawText(game.drawSurface, side, y - kTagHitPointsUp, text, kWhite, TextFont::BoldOutline);
+        font.DrawText(game.drawSurface, side, y - kTagHitPointsUp, text, Painter::WhitePixel, TextFont::BoldOutline);
     }
 
     if (known < kKnownGauge)
@@ -1232,12 +1231,12 @@ void TurnFrame::DrawControlMenuAdvance(int x, int y, int cursor, Scene& scene)
     auto entry = [&game, &font, x](int top, const std::string& text, bool chosen)
     {
         font.SetBackground(TextFont::NoBackground);
-        font.DrawText(game.drawSurface, x, top, text, kWhite, TextFont::BoldOutline);
+        font.DrawText(game.drawSurface, x, top, text, Painter::WhitePixel, TextFont::BoldOutline);
 
         if (chosen)
         {
             font.SetBackground(kHighlightBackground);
-            font.DrawText(game.drawSurface, x, top, text, kWhite, TextFont::BoldOutline);
+            font.DrawText(game.drawSurface, x, top, text, Painter::WhitePixel, TextFont::BoldOutline);
         }
     };
 
@@ -1256,7 +1255,7 @@ void TurnFrame::DrawControlMenuAdvance(int x, int y, int cursor, Scene& scene)
         x,
         y - kControlTitleTextUp,
         Big5(BattleState::AccessoryCommandNames[kControlCommand - kFirstAccessoryCommand]),
-        kWhite,
+        Painter::WhitePixel,
         TextFont::BoldOutline
     );
     HudFrame(game.battleHud)
@@ -1425,7 +1424,7 @@ void TurnFrame::DrawSpellListAdvance(int x, int y, int cursor, int top, Scene& s
                 kDescriptionCentre - ((kListAdvance * halves) >> 1),
                 kDescriptionTextTop,
                 description,
-                kWhite,
+                Painter::WhitePixel,
                 TextFont::BoldOutline
             );
             font.SetBackground(TextFont::NoBackground);
@@ -1615,7 +1614,7 @@ void TurnFrame::DrawItemListAdvance(int x, int y, int cursor, int top, Scene& sc
                     kDescriptionCentre - ((kListAdvance * halves) >> 1),
                     kDescriptionTextTop,
                     description,
-                    kWhite,
+                    Painter::WhitePixel,
                     TextFont::BoldOutline
                 );
             }
@@ -1983,7 +1982,7 @@ void TurnFrame::DrawEscortFusionListAdvance(int x, int y, Scene& scene)
             continue;
         }
 
-        font.DrawText(game.drawSurface, x + kEscortNameX, rowY, name, kWhite, TextFont::BoldOutline);
+        font.DrawText(game.drawSurface, x + kEscortNameX, rowY, name, Painter::WhitePixel, TextFont::BoldOutline);
 
         if (left == battle.guardCursor)
         {
@@ -2505,7 +2504,7 @@ void TurnFrame::DrawLearnedBoxAdvance(std::u8string_view line, bool sound, Scene
         return;
     }
 
-    font.DrawText(game.drawSurface, kLearnedTextX, kLearnedTextY, text, kWhite, TextFont::BoldOutline);
+    font.DrawText(game.drawSurface, kLearnedTextX, kLearnedTextY, text, Painter::WhitePixel, TextFont::BoldOutline);
     const std::string skill = WinFormat(kBracketFormat, {battle.lastLearned.name});
     const int quarters = static_cast<int>(skill.size()) >> 2;
     const int skillX = ((kListAdvance * halves) >> 1) - kListAdvance * quarters + kLearnedFrameLeft;
@@ -2595,7 +2594,7 @@ void TurnFrame::DrawLevelUpStatsAdvance(Scene& scene)
             kStatsTextX,
             y,
             WinFormat(kStatLabels[line], {old[line]}),
-            kWhite,
+            Painter::WhitePixel,
             TextFont::BoldOutline
         );
     }
@@ -2629,7 +2628,7 @@ void TurnFrame::DrawLevelUpStatsAdvance(Scene& scene)
 
     auto rise = [&game, &font](int y, i32 value)
     {
-        font.DrawText(game.drawSurface, kStatsArrowX, y, kArrow, kWhite, TextFont::BoldOutline);
+        font.DrawText(game.drawSurface, kStatsArrowX, y, kArrow, Painter::WhitePixel, TextFont::BoldOutline);
         font.DrawText(
             game.drawSurface,
             kStatsNewX,
@@ -2745,7 +2744,7 @@ void TurnFrame::DrawBattleDebugAdvance(Scene& scene)
 
     auto text = [&game, &font](int x, int y, const std::string& line)
     {
-        font.DrawText(game.drawSurface, x, y, line, kWhite, TextFont::BoldOutline);
+        font.DrawText(game.drawSurface, x, y, line, Painter::WhitePixel, TextFont::BoldOutline);
     };
 
     if (battle.debugOverlay == 1)

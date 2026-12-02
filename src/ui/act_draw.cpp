@@ -14,7 +14,6 @@ namespace
 {
 
 constexpr u32 kWhitePair = 0xFFFFFFFF;  // the silhouette colour of DrawBordered (two white pixels)
-constexpr u32 kTranslucent = Painter::Translucent;
 constexpr u32 kKeptModeBits = Painter::RleSource | Painter::Mirror | Painter::Flip;  // of the script's mode
 constexpr u32 kDecimal = 10;
 constexpr int kLabelLeft = 0x18;
@@ -81,7 +80,7 @@ void ActDrawer::DrawCounter(int right, int y, u32 value, int alpha)
             x -= digit->width;
             this->painter.SetSource(digit->data.data());
             this->painter.Options().alpha = alpha;
-            this->painter.DrawPicture(x, y + 1, digit->width, digit->height, kTranslucent);
+            this->painter.DrawPicture(x, y + 1, digit->width, digit->height, Painter::Translucent);
         }
 
         value /= kDecimal;
@@ -93,7 +92,7 @@ void ActDrawer::DrawCounter(int right, int y, u32 value, int alpha)
     {
         this->painter.SetSource(label->data.data());
         this->painter.Options().alpha = alpha;
-        this->painter.DrawPicture(x - kLabelLeft, y, label->width, label->height, kTranslucent);
+        this->painter.DrawPicture(x - kLabelLeft, y, label->width, label->height, Painter::Translucent);
     }
 }
 
@@ -128,7 +127,7 @@ void ActDrawer::DrawGhost(ActState& state, int x, int y, int alpha, double alpha
         y - state.y,
         picture->width,
         picture->height,
-        (state.flags & kKeptModeBits) | kTranslucent
+        (state.flags & kKeptModeBits) | Painter::Translucent
     );
 }
 

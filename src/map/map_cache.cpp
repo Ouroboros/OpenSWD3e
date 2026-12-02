@@ -16,6 +16,7 @@
 #include "draw/painter.h"
 #include "file/file.h"
 #include "game/game_state.h"
+#include "platform/system_info.h"
 
 namespace swd3e
 {
@@ -224,7 +225,6 @@ constexpr std::u8string_view kOldFormat = u8"這地圖是舊格式";  // 0x004B2
 constexpr int kSlackShift = 10;                                // a block buffer has 1/1024 to spare for packed data
 constexpr u32 kProgressStart = 15;  // the loading screen runs from 15 to 60 percent while unpacking
 constexpr u32 kProgressSpan = 45;
-constexpr int kMegabyteShift = 20;
 constexpr i32 kAgeShare = 4;  // a slot older than a quarter of the cache size in megabytes goes first
 
 u32 HeaderDword(const std::array<u8, MapCache::HeaderBytes>& header, std::size_t at)

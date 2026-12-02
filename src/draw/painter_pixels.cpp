@@ -26,18 +26,6 @@ constexpr std::size_t kPairPixels = 2;
 constexpr int kPixelBits = 16;            // the bits of a display pixel
 constexpr std::size_t kTintChannels = 3;  // red, green and blue
 
-u32 ReadPair(const u16* pixels)
-{
-    u32 value = 0;
-    std::memcpy(&value, pixels, sizeof(value));
-    return value;
-}
-
-void WritePair(u16* pixels, u32 value)
-{
-    std::memcpy(pixels, &value, sizeof(value));
-}
-
 // One channel of two pixels per step (0x00420600 / 0x004206F0). Only the high pixel's overflow is detected with the
 // inverse mask shifted up, the low pixel's on the low word; going down, a borrow of the low pixel runs into the high
 // pixel's channel. The original steps the count by 2 and stops only at exactly 0, running past the buffer for an odd
@@ -54,7 +42,7 @@ void ShiftChannelPairs(std::span<u16> pixels, int delta, const ColorChannel& cha
 
     for (std::size_t i = 0; i + 1 < pixels.size(); i += kPairPixels)
     {
-        const u32 dest = ReadPair(&pixels[i]);
+        const u32 dest = Painter::ReadPair(&pixels[i]);
         u32 value = 0;
 
         if (delta >= 0)
@@ -87,7 +75,7 @@ void ShiftChannelPairs(std::span<u16> pixels, int delta, const ColorChannel& cha
             }
         }
 
-        WritePair(&pixels[i], (dest & otherBits) | value);
+        Painter::WritePair(&pixels[i], (dest & otherBits) | value);
     }
 }
 
@@ -396,6 +384,12 @@ void Painter::MixPixels(std::span<const u16> other, std::span<u16> pixels)
 
         pixels[i] = static_cast<u16>(sum(this->blue) + sum(this->green) + sum(this->red));
     }
+}
+
+void Painter::MixPixel(u16 source, u16& target)
+{
+    const std::array<u16, 1> added = {source};
+    this->MixPixels(added, std::span<u16>(&target, 1));
 }
 
 // swd3e.exe 0x00422970: every pixel grey ((r + g + b) / 4 in each channel)

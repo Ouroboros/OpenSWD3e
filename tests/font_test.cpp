@@ -26,7 +26,6 @@ namespace
 {
 
 constexpr int kAdvance = 16;  // the pixels a character moves the pen
-constexpr int kDisplayBits = 16;
 
 class NullRasterizer : public swd3e::GlyphRasterizer
 {
@@ -137,7 +136,8 @@ TEST_CASE("text font: matches the golden results of the legacy renderer")
     swd3e::Display display;
     swd3etest::RecordingReporter errors;
     swd3e::Graphics graphics(display, errors);
-    graphics.Init(swd3e::Graphics::FullScreen, swd3e::Display::Width, swd3e::Display::Height, kDisplayBits);
+    graphics
+        .Init(swd3e::Graphics::FullScreen, swd3e::Display::Width, swd3e::Display::Height, swd3e::Display::BitsPerPixel);
     NullRasterizer rasterizer;
     swd3e::TextFont font(rasterizer);
     font.Init(graphics);

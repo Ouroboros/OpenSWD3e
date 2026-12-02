@@ -53,7 +53,6 @@ constexpr int kPastTop = 40;   // a ramp index past the top saturates
 constexpr u16 kBackground = 0x1234;
 constexpr u16 kPixelA = 0xAAAA;
 constexpr u16 kPixelB = 0xBBBB;
-constexpr u16 kWhite = 0xFFFF;
 constexpr int kPictureX = 10;
 constexpr int kPictureY = 10;
 constexpr u32 kUnassignedMode = 0x3C;
@@ -106,8 +105,6 @@ TEST_CASE("painter: the fast tint matches the original tint for every colour")
     constexpr int kFurthest = 40;          // levels past a channel's range saturate alike
     constexpr std::size_t kChannels = 3;   // red, green and blue
     constexpr std::size_t kTintMixes = 3;  // all three channels alike, unlike, one of them still
-    constexpr int kHalf = 2;
-    constexpr int kThird = 3;
     constexpr std::size_t kColors = 0x10000;
     Surface screen(Display::Width, Display::Height);
     Painter painter;
@@ -132,7 +129,7 @@ TEST_CASE("painter: the fast tint matches the original tint for every colour")
     {
         const std::array<std::array<int, kChannels>, kTintMixes> levels = {{
             {level, level, level},
-            {level, -level / kHalf, level / kThird},
+            {level, -level / 2, level / 3},
             {-level, level, 0},
         }};
 
@@ -250,8 +247,9 @@ TEST_CASE("painter: skip runs of the mirrored alpha map leave the destination")
     painter.SetTarget(screen.Pixels());
     // Two white pixels, then a skip run of two; mirrored, the skip comes first.
     constexpr int kWidth = 4;
-    const std::vector<u16> whites = {kWhite, kWhite};
-    const auto picture = RlePicture(kWidth, {{static_cast<u16>(whites.size()), kWhite, kWhite, kSkipTwo}});
+    const std::vector<u16> whites = {Painter::WhitePixel, Painter::WhitePixel};
+    const auto picture =
+        RlePicture(kWidth, {{static_cast<u16>(whites.size()), Painter::WhitePixel, Painter::WhitePixel, kSkipTwo}});
     std::vector<u8> levels(kWidth, kAlphaLevel);
     painter.SetSource(picture.data());
     DrawArgument argument;
@@ -259,7 +257,7 @@ TEST_CASE("painter: skip runs of the mirrored alpha map leave the destination")
     painter.DrawPicture(kAlphaX, kAlphaY, kWidth, 1, Painter::AlphaMap | Painter::Mirror, argument);
     CHECK_EQ(screen.Row(kAlphaY)[kAlphaX], kAlphaBackground);
     CHECK_EQ(screen.Row(kAlphaY)[kAlphaX + 1], kAlphaBackground);
-    CHECK_EQ(screen.Row(kAlphaY)[kAlphaX + kWidth - 1], kWhite);
+    CHECK_EQ(screen.Row(kAlphaY)[kAlphaX + kWidth - 1], Painter::WhitePixel);
 }
 
 TEST_CASE("painter: the alpha map takes a literal run after a drawn literal run as a 0x8000 run")

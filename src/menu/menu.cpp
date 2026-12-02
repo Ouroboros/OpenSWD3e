@@ -23,9 +23,6 @@ namespace
 
 constexpr i32 kRepeatAfter = 7;  // frames a key slot is held before it repeats
 
-constexpr int kFirstRoleFlag = GameState::InParty;
-constexpr int kSwappedPagesFlag = GameState::SwappedPages;
-constexpr int kHiddenPointerFlag = GameState::NoChoicePointer;
 constexpr int kMenuSound = 0xBB;
 constexpr int kSlideMaximum = 0x320;
 constexpr int kTabGlowMaximum = 0x10;
@@ -82,7 +79,6 @@ constexpr int kTitleY = 9;
 constexpr int kTitleStep = 0x46;
 constexpr int kTitleBase = -0x22F;
 constexpr i32 kTitleActions = 5;  // the title of page p is action p + kTitleActions of the interface act
-constexpr i32 kTitleArrowDirection = ActState::Left;
 // The title's offsets by page 0xB..0x10 (a local table of 0x0043F3B0; the other entries are never read).
 constexpr std::array<int, Menu::Pages> kTitleOffsets = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -3, -2, 2, 7, 0xB, 0};
 // 0x004AAC88 by page: the role panel's mode (DrawRoleTabs); the items 1, the equipment 2, the ghost page 3. Only
@@ -173,8 +169,6 @@ constexpr std::array<std::u8string_view, 4> kHiddenLabels = {u8"閃躲", u8"異�
 // The affection below the hidden attributes: the role id of a party role (its place plus this: the story's event
 // commands name 小雪 2) and the role variable (Talk::RoleVariable, the low byte).
 constexpr std::u8string_view kAffectionLabel = u8"好感";
-constexpr int kFirstRoleId = 1;
-constexpr int kAffectionVariable = 1;
 constexpr std::string_view kValueFormat = "%d";
 constexpr std::string_view kPercentFormat = "%d%%";
 constexpr std::string_view kProgressFormat = "%d/%d";
@@ -216,7 +210,6 @@ constexpr int kStatStrength = 0xC;
 constexpr int kStatEssence = 0xD;
 constexpr int kStatWisdom = 0xE;
 constexpr int kStatAgility = 0xF;
-constexpr int kHideHudFlag = GameState::HideHud;
 
 constexpr int kBoxMargin = 8;
 constexpr int kBoxFrameThickness = 8;
@@ -443,7 +436,7 @@ int Menu::ListPartyRoles()
 
     for (int role = 0; role < Party::Roles; ++role)
     {
-        if (this->game.state.GameFlag(role + kFirstRoleFlag))
+        if (this->game.state.GameFlag(role + GameState::InParty))
         {
             this->visibleRoles[static_cast<std::size_t>(this->visibleCount++)] = role;
         }
@@ -832,11 +825,11 @@ bool Menu::PaintPage(bool replay)
     auto doublingSlide = [this, &state]()
     {
         return (this->page == Menu::AltarRolePage && this->code > Menu::MainCode &&
-                state.GameFlag(kSwappedPagesFlag)) ||
+                state.GameFlag(GameState::SwappedPages)) ||
                (this->page == Menu::FirstRolePage && this->code >= Menu::SubpageCodes);
     };
 
-    const bool swapped = state.GameFlag(kSwappedPagesFlag);
+    const bool swapped = state.GameFlag(GameState::SwappedPages);
 
     if (!doublingSlide())
     {
@@ -915,12 +908,12 @@ bool Menu::PaintPage(bool replay)
 
     owner.scene.pointerRole.act.action = Scene::ChoicePointer;
 
-    if (!state.GameFlag(kHiddenPointerFlag))
+    if (!state.GameFlag(GameState::NoChoicePointer))
     {
         owner.RefreshCursor();
     }
 
-    if (!state.GameFlag(kHideHudFlag) && this->code == Menu::MainCode)
+    if (!state.GameFlag(GameState::HideHud) && this->code == Menu::MainCode)
     {
         owner.actDrawer.DrawCounter(
             ActDrawer::GoldX,
@@ -957,7 +950,7 @@ void Menu::DrawPageTitle()
     }
 
     this->Move(TitleGlowValue, this->titleGlow, last, this->titleGlow);
-    this->titleArrowAct.direction = kTitleArrowDirection;
+    this->titleArrowAct.direction = ActState::Left;
     owner.actDrawer.Draw(this->titleArrowAct, 0, kTitleY);
     this->titleArrowAct.flags &= Painter::RleSource | Painter::Mirror | Painter::Flip;
     this->titleAct.id = Scene::InterfaceAct;
@@ -1252,8 +1245,12 @@ void Menu::DrawRoleTabs(int offset, int mode)
         // which decides the ending: the story sets 小雪's and 玉兒's to 100 as they join (event command 0xC5), then
         // adds to and takes from them (0xC6 and 0xC7); the others' stay.
         i32 affection = 0;
-        owner.talk
-            .RoleVariable(static_cast<u32>(role + kFirstRoleId), kAffectionVariable, affection, Talk::ReadVariable);
+        owner.talk.RoleVariable(
+            static_cast<u32>(role + Party::FirstRoleId),
+            Talk::AffectionVariable,
+            affection,
+            Talk::ReadVariable
+        );
         row(hiddenX, hiddenX + kHiddenValueX, y, kAffectionLabel, WinFormat(kValueFormat, {affection}));
 
         painter.SetClipClamped(0, 0, Display::Width, Display::Height);
@@ -1408,7 +1405,7 @@ void Menu::InitActs()
     this->tabsPanelAct.id = Scene::InterfaceAct;
     this->tabsPanelAct.action = kTabsPanelAction;
     this->titleArrowAct.id = Scene::InterfaceAct;
-    this->titleArrowAct.direction = owner.state.GameFlag(kSwappedPagesFlag) ? ActState::Right : ActState::Left;
+    this->titleArrowAct.direction = owner.state.GameFlag(GameState::SwappedPages) ? ActState::Right : ActState::Left;
 
     for (ActState* state :
          {&this->hitPointBar,

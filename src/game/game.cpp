@@ -46,7 +46,6 @@ constexpr Uint64 kSlowLauncherFrame =
     50;  // a launcher frame this long (its messages, drawing and presenting) is logged
 constexpr std::u8string_view kLogSeparator =
     u8"=========================================================================";  // the first line of the error log
-constexpr int kEffectsOffFlag = GameState::PlainScreen;
 constexpr int kMinimumTileCache = 0x400000;
 constexpr int kMaximumTileCache = 0x10000000;  // 256 MB; the original's 16 MB (deviations.md)
 constexpr int kActCache = 0x80000;
@@ -63,12 +62,10 @@ constexpr std::string_view kScreenshotName = "%sScrnShot\\%05d.bmp";  // 0x004B0
 // The defaults of the settings (before Env.dat).
 constexpr i32 kDefaultBattleSpeed = 0xB;
 constexpr u64 kTileCacheShare = 6;  // a sixth of the physical memory
-constexpr int kMegabyteShift = 20;
 constexpr u32 kMegabyte = 1u << kMegabyteShift;
 constexpr int kStartPointerX = 0x140;
 constexpr int kStartPointerY = 0xF0;
 constexpr u32 kInputFailed = 2;  // Game::deviceFlags
-constexpr int kDisplayBits = 16;
 
 // The fonts: MingLiU at three sizes; the advances on the map and in the menus.
 constexpr int kLargeFontSize = 20;
@@ -738,11 +735,11 @@ void Game::InitInstall()
     this->archive.OpenArchives();
     // The act archives open from 0x004C2B94 at their first use (ActArchive::Get, LoadDirect).
     this->acts.SetGameDirectory(settings.installDirectory);
-    this->state.SetGameFlag(kEffectsOffFlag);
+    this->state.SetGameFlag(GameState::PlainScreen);
 
     if (this->effectsOff == 0)
     {
-        this->state.ClearGameFlag(kEffectsOffFlag);
+        this->state.ClearGameFlag(GameState::PlainScreen);
     }
 }
 
@@ -908,7 +905,7 @@ bool Game::InitDevices()
         return false;
     }
 
-    if (!this->graphics.Init(Graphics::FullScreen, Display::Width, Display::Height, kDisplayBits))
+    if (!this->graphics.Init(Graphics::FullScreen, Display::Width, Display::Height, Display::BitsPerPixel))
     {
         this->systemFlags |= Game::QuitRequested;
         this->errors.ShowError(kDirectDrawFailed, kErrorTitle);

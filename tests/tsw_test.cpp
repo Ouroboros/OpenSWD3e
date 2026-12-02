@@ -20,10 +20,8 @@ using swd3e::u64;
 namespace
 {
 
-// all_sys.tsw entry 24, a picture of a single frame.
 constexpr std::size_t kSysFile = 3;
 static_assert(swd3e::TswArchive::FileNames[kSysFile] == "all_sys.tsw");
-constexpr u32 kSingleFrame = kSysFile * swd3e::TswArchive::IndicesPerFile + 24;
 
 }  // namespace
 

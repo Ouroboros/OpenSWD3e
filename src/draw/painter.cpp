@@ -3,6 +3,7 @@
 #include <array>
 #include <cstring>
 
+#include "core/byte_reader.h"
 #include "core/words.h"
 #include "draw/draw_placer.h"
 #include "pic/picture.h"
@@ -34,13 +35,6 @@ constexpr std::size_t kChannels = 3;
 constexpr int kChannelBits = 5;
 constexpr u32 kChannelMask = (1u << kChannelBits) - 1;
 constexpr int kDitherOffset = Display::Height;  // the dither phase counts from the screen height
-
-u16 ReadPixel(const u8* bytes)
-{
-    u16 value = 0;
-    std::memcpy(&value, bytes, sizeof(value));
-    return value;
-}
 
 // swd3e.exe 0x004276C0: RGB555 to R5 G5 B5 A1
 void ConvertTo5551(std::span<u16> pixels)
@@ -603,7 +597,7 @@ int Painter::DrawPicture(int x, int y, int width, int height, u32 mode, const Dr
     {
         if (this->source != nullptr)
         {
-            const bool rle = ReadPixel(this->source) == this->rleColors.magic && this->palette == nullptr;
+            const bool rle = ByteReader::ReadWord16(this->source) == this->rleColors.magic && this->palette == nullptr;
             this->recorder->Record(
                 DrawCommand{
                     .source = this->source,
@@ -653,7 +647,7 @@ int Painter::DrawPicture(int x, int y, int width, int height, u32 mode, const Dr
     int destX = x;
     bool visible = true;
 
-    if (ReadPixel(this->source) == this->rleColors.magic && this->palette == nullptr)
+    if (ByteReader::ReadWord16(this->source) == this->rleColors.magic && this->palette == nullptr)
     {
         mode |= Painter::RleSource;
     }
@@ -887,7 +881,7 @@ void Painter::DrawTile16(int x, int y)
         y,
         [tile](u16& dest, int index)
         {
-            dest = ReadPixel(tile + sizeof(u16) * static_cast<std::size_t>(index));
+            dest = ByteReader::ReadWord16(tile + sizeof(u16) * static_cast<std::size_t>(index));
         }
     );
 }
@@ -903,7 +897,7 @@ void Painter::DrawTile16Keyed(int x, int y)
         y,
         [tile, key](u16& dest, int index)
         {
-            const u16 pixel = ReadPixel(tile + sizeof(u16) * static_cast<std::size_t>(index));
+            const u16 pixel = ByteReader::ReadWord16(tile + sizeof(u16) * static_cast<std::size_t>(index));
 
             if (pixel != key)
             {

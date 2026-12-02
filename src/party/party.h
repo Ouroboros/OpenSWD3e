@@ -103,6 +103,7 @@ public:
     static constexpr std::array<u32, 11> SlotKinds =
         {0x100, 0x10000200, 0x40000200, 0x20000200, 0x80000200, 0x400, 0x400, 0x40, 0x40, 0x800, 0x800};
     static constexpr int Roles = 4;
+    static constexpr int FirstRoleId = 1;
     // The names ResetNames gives the roles (0x004B2188..0x004B213C) and those the talk texts write for them (the
     // second set of 0x00429790; Talk::ExpandText puts the roles' names in their place).
     static constexpr std::array<RoleName::Parts, Roles> DefaultNames = {{

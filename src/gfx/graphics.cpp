@@ -18,7 +18,6 @@ constexpr u32 kGenericError = 0x80004005u;
 constexpr u32 kUnsupportedMode = 0x8876024Eu;
 // The video memory the device reports (the original asks the driver for texture memory).
 constexpr u32 kVideoMemory = 64u << 20;
-constexpr int kDisplayBits = 16;
 constexpr u32 kGreen6 = 0x7E0;  // the channel masks with six bits: green, blue, red
 constexpr u32 kBlue6 = 0x3F;
 constexpr u32 kRed6 = 0xFC00;
@@ -200,7 +199,7 @@ bool Graphics::SetCooperativeLevel(u32 flags)
 // swd3e.exe 0x0043C190: the game window shows 16-bit pixels only; any other depth fails like an unsupported mode
 bool Graphics::SetDisplayMode(int width, int height, int bitsPerPixel)
 {
-    if (bitsPerPixel != kDisplayBits)
+    if (bitsPerPixel != Display::BitsPerPixel)
     {
         ShowDeviceError(this->errors, u8"DirectDraw SetDisplayMode Error!!", kUnsupportedMode);
         this->device = false;
@@ -329,7 +328,7 @@ void Graphics::SetClearColor(u32 color)
 // swd3e.exe 0x0043C840: the depth of the display mode
 u32 Graphics::BitDepth() const
 {
-    return kDisplayBits;
+    return Display::BitsPerPixel;
 }
 
 // swd3e.exe 0x0043C880

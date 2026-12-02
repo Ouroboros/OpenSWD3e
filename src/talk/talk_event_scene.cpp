@@ -22,7 +22,6 @@ namespace swd3e
 namespace
 {
 
-constexpr u16 kListEnd = 0xFF00;
 constexpr double kFadeLimit = 31.0;  // FadeColors (swd3e): the levels and targets are kept within these
 constexpr i32 kFadeTargetLimit = 0x1F;
 constexpr std::u8string_view kCaptionTitle = u8"對話系統(Caption2)";  // 0x004B26F0
@@ -837,7 +836,7 @@ bool Talk::RunSceneCommand(EventRun& run)
             const u16 frames = this->Word(run, kFirstOperand);
             std::size_t count = 0;
 
-            while (this->Word(run, kShakesAt + count) != kListEnd &&
+            while (this->Word(run, kShakesAt + count) != Talk::ListEnd &&
                    run.cursor + kWordBytes * (kShakesAt + count) + 1 < owner.databases.script.size())
             {
                 ++count;

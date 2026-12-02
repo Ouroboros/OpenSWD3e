@@ -34,8 +34,7 @@ constexpr int kAllHitLeftX = 0xA0;  // HitAllFrame: the place of a picture witho
 constexpr int kAllHitRightX = 0x1E0;
 constexpr int kAllHitY = 0xEB;
 
-constexpr u16 kWhitePixel = 0xFFFF;  // HitFrame: the frame flashed white on a defeat
-constexpr u16 kEnemyAttack = 1;      // EnemyActionFrame: the command A of the acting enemy
+constexpr u16 kEnemyAttack = 1;  // EnemyActionFrame: the command A of the acting enemy
 constexpr u16 kEnemySpell = 2;
 constexpr u16 kEnemyDrain = 6;
 constexpr u16 kEnemySkill = 4;       // swd3e: the enemy's skill act (EnemySkillFrame)
@@ -996,7 +995,7 @@ int Game::HitFrame()
 void Game::FlashFrameWhite()
 {
     smooth::Scene scene;
-    smooth::FillScreen(kWhitePixel, static_cast<std::size_t>(Display::Width) * Display::Height, scene);
+    smooth::FillScreen(Painter::WhitePixel, static_cast<std::size_t>(Display::Width) * Display::Height, scene);
     scene.Show(this->battleServices);
 }
 

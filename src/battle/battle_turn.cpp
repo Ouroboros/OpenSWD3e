@@ -73,7 +73,6 @@ constexpr u16 kGrayBandCloses = 2;   // BattleState::grayBandState
 constexpr u16 kYinYangHitPicture = 0x2389;
 constexpr i32 kYinYangMost = 0x270F;  // the number shown is at most 9999
 constexpr u8 kYinYangDefeatPose = 6;
-constexpr u16 kWhitePixel = 0xFFFF;       // the frame whitened by a defeat (0xFF bytes)
 constexpr i8 kTargetFewestHitPoints = 1;  // PickRoleTarget (swd3e): the criteria
 constexpr i8 kTargetMostSpirit = 2;
 constexpr i8 kTargetMostStamina = 3;
@@ -1211,7 +1210,11 @@ int Game::YinYangAttack(int role)
             battle.felledUnits[index] = static_cast<i32>(index);
             battle.flashing = 1;
             enemy.SetDefeatPose(kYinYangDefeatPose);
-            std::fill_n(this->drawSurface, static_cast<std::size_t>(Display::Width) * Display::Height, kWhitePixel);
+            std::fill_n(
+                this->drawSurface,
+                static_cast<std::size_t>(Display::Width) * Display::Height,
+                Painter::WhitePixel
+            );
         }
     }
 

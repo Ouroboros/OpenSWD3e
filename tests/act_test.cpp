@@ -17,14 +17,6 @@ using swd3e::i32;
 using swd3e::u16;
 using swd3e::u64;
 
-namespace
-{
-
-constexpr std::size_t kLeadWords = 2;  // the first words of a script go into the snapshot
-constexpr std::size_t kStates = 8;
-
-}  // namespace
-
 TEST_CASE("act: the archives of swd3e give the same scripts cached and direct, and Run steps them")
 {
     if (swd3etest::ReadGameFile("all_sys.act").empty())

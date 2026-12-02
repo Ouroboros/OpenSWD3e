@@ -23,7 +23,6 @@ constexpr double kNanosecondsPerSecond = 1e9;
 // show no fringe.
 constexpr u16 kKey = 0x0001;
 constexpr u16 kBlack = 0x0000;
-constexpr u16 kWhite = 0xFFFF;
 constexpr u16 kYellow = 0xFFE0;
 constexpr int kTextRows = 32;  // a line of text is drawn in a strip this high, then cut to what it drew
 constexpr int kTextInset = 4;
@@ -134,7 +133,7 @@ bool MapOverview::TryOpen()
     this->MakeExits();
     this->MakePlayer();
     this->title = this->MakeText(owner.largeFont, std::string(state.map.name.data()), kYellow);
-    this->hint = this->MakeText(owner.mediumFont, Big5(kHint), kWhite);
+    this->hint = this->MakeText(owner.mediumFont, Big5(kHint), Painter::WhitePixel);
     // Opened at the zoom it was closed at (within this map's least and most), the first time at kOpenZoom.
     this->zoom = this->keptZoom.has_value()
                      ? std::clamp(
@@ -496,7 +495,7 @@ void MapOverview::MakeExits()
 
         if (!names.empty())
         {
-            this->exits.push_back(Exit{this->MakeText(owner.mediumFont, names, kWhite), exit.at});
+            this->exits.push_back(Exit{this->MakeText(owner.mediumFont, names, Painter::WhitePixel), exit.at});
         }
     }
 
@@ -508,7 +507,7 @@ void MapOverview::MakeExits()
         for (int x = 0; x < kMarkerPixels; ++x)
         {
             const double distance = std::hypot(x + 0.5 - radius, y + 0.5 - radius) / radius;
-            dot.Row(y)[x] = distance > 1.0 ? kKey : distance > 1.0 - kMarkerEdge ? kBlack : kWhite;
+            dot.Row(y)[x] = distance > 1.0 ? kKey : distance > 1.0 - kMarkerEdge ? kBlack : Painter::WhitePixel;
         }
     }
 

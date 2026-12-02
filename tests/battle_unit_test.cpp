@@ -114,8 +114,7 @@ struct Services
     swd3e::BattleServices services;
 };
 
-constexpr int kOtherCommand = 9;  // a command that goes to commandA
-constexpr int kHalf = 2;
+constexpr int kOtherCommand = 9;             // a command that goes to commandA
 constexpr int kGaugePixels = 62;             // the length of a full gauge bar
 constexpr swd3e::u16 kResetClearsGuard = 8;  // the ResetTurn mode bit that ends the guard
 constexpr swd3e::i32 kSlotAct = 5;
@@ -209,8 +208,8 @@ TEST_CASE("battle unit: construction, commands, turns and hits")
     unit.SetCommand(BattleUnit::AbsorbCommand);
     CHECK_EQ(unit.commandA, 0);
     CHECK_EQ(unit.commandFlags, BattleUnit::UsesObject | BattleUnit::AbsorbPose);
-    unit.gauge = static_cast<swd3e::u16>(all.state.gaugeFull / kHalf);
-    CHECK_EQ(unit.GaugeLength(all.services), kGaugePixels / kHalf);
+    unit.gauge = static_cast<swd3e::u16>(all.state.gaugeFull / 2);
+    CHECK_EQ(unit.GaugeLength(all.services), kGaugePixels / 2);
     CHECK_EQ(unit.ResetGauge(all.services), all.state.gaugeFull);
     unit.flashFall = BattleUnit::FlashPeak;
     unit.command.flags = kResetClearsGuard;
@@ -788,10 +787,9 @@ TEST_CASE("battle state: the acting unit is drawn right after its target")
     constexpr swd3e::i32 kActingY = 150;
     constexpr swd3e::i32 kTargetY = 200;
     constexpr swd3e::i32 kBottom = 250;
-    constexpr swd3e::u32 kTwo = 2;
     swd3e::BattleState state;
-    state.enemyCount = kTwo;
-    state.roleCount = kTwo;
+    state.enemyCount = 2;
+    state.roleCount = 2;
     state.unitY[kFirstEnemy] = kTop;
     state.unitY[kTargetEnemy] = kTargetY;
     state.unitY[kActingRole] = kActingY;
@@ -1332,7 +1330,6 @@ TEST_CASE("battle role: the object and skill lists of the battle menu")
     constexpr swd3e::u32 kThrowKind = 0x8000000;
     constexpr swd3e::u16 kThrownObject = 0x300;
     constexpr swd3e::u16 kUsable = 1;
-    constexpr swd3e::i16 kTwo = 2;
     constexpr swd3e::u16 kListedBit = 0x2000;
     constexpr int kCategory4 = 4;
     constexpr swd3e::u16 kCostly = 0x4000 | 50;
@@ -1348,14 +1345,14 @@ TEST_CASE("battle role: the object and skill lists of the battle menu")
     herb.record.data.kind = kHerbKind;
     herb.record.data.usableBy = kUsable;
     herb.record.data.costBits = kCostly;
-    herb.count = kTwo;
+    herb.count = 2;
     herb.next = std::make_unique<swd3e::ItemNode>();
     swd3e::ItemNode& spent = *herb.next;
     spent.record.data.kind = kHerbKind;
     spent.record.data.usableBy = kUsable;
     spent.record.data.costBits = kListedBit;
-    spent.count = kTwo;
-    spent.workCount = kTwo;
+    spent.count = 2;
+    spent.workCount = 2;
     spent.next = std::make_unique<swd3e::ItemNode>();
     swd3e::ItemNode& thrown = *spent.next;
     thrown.id = kThrownObject;
@@ -1381,7 +1378,7 @@ TEST_CASE("battle role: the object and skill lists of the battle menu")
     swd3e::u16 flags = 0;
     CHECK_EQ(role.ListObject(battle, 0, 1, name, flags, count), 1);
     CHECK_EQ(flags, kShownCostly);
-    CHECK_EQ(count, kTwo);
+    CHECK_EQ(count, 2);
     record.stamina = static_cast<swd3e::i16>(kCostly);
     role.ListObject(battle, 0, 1, name, flags, count);
     CHECK_EQ(flags, kShown);

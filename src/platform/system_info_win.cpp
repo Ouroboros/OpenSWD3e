@@ -26,13 +26,6 @@
 namespace swd3e
 {
 
-namespace
-{
-
-constexpr int kMegabyteShift = 20;  // SDL_GetSystemRAM counts MiB
-
-}  // namespace
-
 u32 TotalPhysicalMemory()
 {
     const u64 bytes = static_cast<u64>(SDL_GetSystemRAM()) << kMegabyteShift;

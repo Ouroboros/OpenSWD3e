@@ -57,8 +57,9 @@ void FieldView::FillCellMark(int x, int y, int width, int height, int color)
 
     for (int pair = 0; pair < pairs; ++pair)
     {
-        const std::ptrdiff_t top = x + static_cast<std::ptrdiff_t>(pitch) * y + kPixelsPerPair * pair;
-        const std::ptrdiff_t bottom = x + static_cast<std::ptrdiff_t>(pitch) * (y + height) + kPixelsPerPair * pair;
+        const std::ptrdiff_t top = x + static_cast<std::ptrdiff_t>(pitch) * y + Painter::PixelsPerPair * pair;
+        const std::ptrdiff_t bottom =
+            x + static_cast<std::ptrdiff_t>(pitch) * (y + height) + Painter::PixelsPerPair * pair;
         put(top, value);
         put(top + 1, second);
         put(bottom, value);
@@ -69,7 +70,7 @@ void FieldView::FillCellMark(int x, int y, int width, int height, int color)
     {
         const std::ptrdiff_t left = x + static_cast<std::ptrdiff_t>(pitch) * (y + line);
         put(left, value);
-        put(left + kPixelsPerPair * pairs, value);
+        put(left + Painter::PixelsPerPair * pairs, value);
     }
 }
 

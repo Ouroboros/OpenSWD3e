@@ -11,7 +11,6 @@ using swd3e::i32;
 namespace
 {
 
-constexpr int kDisplayBits = 16;
 constexpr int kIndexedBits = 8;
 constexpr int kWindowWidth = 320;  // a window size the game passes; the back buffer stays the screen size
 constexpr int kWindowHeight = 200;
@@ -30,7 +29,9 @@ TEST_CASE("graphics: full screen setup as the game requests it")
     swd3e::Display display;
     swd3etest::RecordingReporter errors;
     Graphics graphics(display, errors);
-    CHECK(graphics.Init(Graphics::FullScreen, swd3e::Display::Width, swd3e::Display::Height, kDisplayBits));
+    CHECK(
+        graphics.Init(Graphics::FullScreen, swd3e::Display::Width, swd3e::Display::Height, swd3e::Display::BitsPerPixel)
+    );
     swd3e::Surface* primary = graphics.GetSurface(Graphics::SurfaceId::Primary);
     CHECK(primary != nullptr);
     CHECK(graphics.GetSurface(Graphics::SurfaceId::Back) == nullptr);
@@ -39,7 +40,7 @@ TEST_CASE("graphics: full screen setup as the game requests it")
     i32 height = 0;
     CHECK_EQ(graphics.BackSize(pitch, height), swd3e::Display::Height);
     CHECK_EQ(pitch, swd3e::Display::Width * static_cast<i32>(sizeof(swd3e::Pixel)));
-    CHECK_EQ(graphics.BitDepth(), static_cast<swd3e::u32>(kDisplayBits));
+    CHECK_EQ(graphics.BitDepth(), static_cast<swd3e::u32>(swd3e::Display::BitsPerPixel));
     CHECK_EQ(graphics.DetectPixelFormat(), swd3e::Surface::GreenMask);
     CHECK(graphics.Present());
     CHECK(errors.messages.empty());
@@ -60,7 +61,7 @@ TEST_CASE("graphics: windowed mode presents the back buffer")
     swd3e::Display display;
     swd3etest::RecordingReporter errors;
     Graphics graphics(display, errors);
-    CHECK(graphics.Init(Graphics::Windowed, kWindowWidth, kWindowHeight, kDisplayBits));
+    CHECK(graphics.Init(Graphics::Windowed, kWindowWidth, kWindowHeight, swd3e::Display::BitsPerPixel));
     swd3e::Surface* back = graphics.GetSurface(Graphics::SurfaceId::Back);
     CHECK(back != nullptr);
     CHECK_EQ(back->Width(), swd3e::Display::Width);

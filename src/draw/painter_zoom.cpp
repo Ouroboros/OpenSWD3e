@@ -1,5 +1,6 @@
 #include <cstring>
 
+#include "core/byte_reader.h"
 #include "draw/draw_placer.h"
 #include "draw/painter.h"
 #include "pic/rle.h"
@@ -15,13 +16,6 @@ constexpr std::ptrdiff_t kRleLines = 8;                // the lines of an RLE pi
 constexpr u16 kRunCount = 0x3FFF;                      // a run code: its count of pixels (or a line: its bytes)
 constexpr u16 kRunSkip = 0xC000;                       // a run code with these bits skips its pixels
 constexpr int kPastTable = 0x7FFFFFFF;                 // a zoom table entry read past its end
-
-u16 Word(const u8* bytes, std::ptrdiff_t index = 0)
-{
-    u16 value = 0;
-    std::memcpy(&value, bytes + sizeof(value) * index, sizeof(value));
-    return value;
-}
 
 }  // namespace
 
@@ -60,7 +54,7 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
     const u8* line = this->source + RleHeader::HeaderBytes;
     int rowFraction = 0;
 
-    if (Word(line) != 0)
+    if (ByteReader::ReadWord16(line) != 0)
     {
         bool reached = false;
 
@@ -88,9 +82,9 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
                 break;
             }
 
-            line += Word(line) & RleHeader::CountMask;
+            line += ByteReader::ReadWord16(line) & RleHeader::CountMask;
 
-            if (Word(line) == 0)
+            if (ByteReader::ReadWord16(line) == 0)
             {
                 break;
             }
@@ -99,7 +93,7 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
 
     rowFraction %= kZoomUnit;
 
-    if (Word(line) == 0)
+    if (ByteReader::ReadWord16(line) == 0)
     {
         return;
     }
@@ -121,7 +115,7 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
             const u8* code = line + sizeof(u16);
             int columnFraction = 0;
 
-            for (u16 value = Word(code); value != 0; value = Word(code))
+            for (u16 value = ByteReader::ReadWord16(code); value != 0; value = ByteReader::ReadWord16(code))
             {
                 const int count = value & RleHeader::CountMask;
                 const bool literal = (value & RleHeader::KindMask) == 0;
@@ -190,7 +184,7 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
 
                                 if (out >= lower)
                                 {
-                                    this->target[out] = Word(pixels, i);
+                                    this->target[out] = ByteReader::ReadWord16(pixels, i);
                                 }
 
                                 ++out;
@@ -209,9 +203,9 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
             rowDest += pitch;
         }
 
-        line += Word(line) & RleHeader::CountMask;
+        line += ByteReader::ReadWord16(line) & RleHeader::CountMask;
 
-        if (Word(line) == 0)
+        if (ByteReader::ReadWord16(line) == 0)
         {
             return;
         }
@@ -253,7 +247,7 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
     const u8* line = this->source + RleHeader::HeaderBytes;
     int rowFraction = 0;
 
-    if (Word(line) != 0)
+    if (ByteReader::ReadWord16(line) != 0)
     {
         bool reached = false;
 
@@ -281,9 +275,9 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
                 break;
             }
 
-            line += Word(line) & RleHeader::CountMask;
+            line += ByteReader::ReadWord16(line) & RleHeader::CountMask;
 
-            if (Word(line) == 0)
+            if (ByteReader::ReadWord16(line) == 0)
             {
                 break;
             }
@@ -292,7 +286,7 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
 
     rowFraction %= kZoomUnit;
 
-    if (Word(line) == 0)
+    if (ByteReader::ReadWord16(line) == 0)
     {
         return;
     }
@@ -314,7 +308,7 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
             const u8* code = line + sizeof(u16);
             int columnFraction = 0;
 
-            for (u16 value = Word(code); value != 0; value = Word(code))
+            for (u16 value = ByteReader::ReadWord16(code); value != 0; value = ByteReader::ReadWord16(code))
             {
                 const int count = value & RleHeader::CountMask;
                 const bool literal = (value & RleHeader::KindMask) == 0;
@@ -384,7 +378,7 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
 
                                 if (out <= upper)
                                 {
-                                    this->target[out] = Word(pixels, i);
+                                    this->target[out] = ByteReader::ReadWord16(pixels, i);
                                 }
 
                                 --out;
@@ -403,9 +397,9 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
             rowDest += pitch;
         }
 
-        line += Word(line) & RleHeader::CountMask;
+        line += ByteReader::ReadWord16(line) & RleHeader::CountMask;
 
-        if (Word(line) == 0)
+        if (ByteReader::ReadWord16(line) == 0)
         {
             return;
         }
@@ -591,12 +585,12 @@ int Painter::BlitZoomed(int x, int y, int width, int height, u32 mode, bool keep
     int sourceLine = 0;
 
     // The original's tables start at line 0; one built at a phase (SetZoomPhase, the rebuild) may start further on.
-    for (; sourceLine != this->zoomRows[0] && Word(line) != 0; ++sourceLine)
+    for (; sourceLine != this->zoomRows[0] && ByteReader::ReadWord16(line) != 0; ++sourceLine)
     {
-        line += Word(line) & kRunCount;
+        line += ByteReader::ReadWord16(line) & kRunCount;
     }
 
-    while (Word(line) != 0)
+    while (ByteReader::ReadWord16(line) != 0)
     {
         const u8* runs = line + sizeof(u16);
 
@@ -612,7 +606,7 @@ int Painter::BlitZoomed(int x, int y, int width, int height, u32 mode, bool keep
             std::size_t index = 0;
             int position = 0;
 
-            for (u16 code = Word(runs); code != 0; code = Word(runs))
+            for (u16 code = ByteReader::ReadWord16(runs); code != 0; code = ByteReader::ReadWord16(runs))
             {
                 const int end = position + (code & kRunCount);
 
@@ -653,7 +647,7 @@ int Painter::BlitZoomed(int x, int y, int width, int height, u32 mode, bool keep
 
         for (; sourceLine != this->zoomRows[lineIndex]; ++sourceLine)
         {
-            line += Word(line) & kRunCount;
+            line += ByteReader::ReadWord16(line) & kRunCount;
         }
 
         shearLine += flipped ? -1 : 1;
@@ -677,7 +671,7 @@ int Painter::BlitZoomCopy(int x, int y, int width, int height, u32 mode)
         true,
         [](u16& dest, const u8* literal, int column)
         {
-            dest = Word(literal, column);
+            dest = ByteReader::ReadWord16(literal, column);
         }
     );
 }
@@ -696,7 +690,7 @@ int Painter::BlitZoomAddTinted(int x, int y, int width, int height, u32 mode)
         false,
         [this, &tint](u16& dest, const u8* literal, int column)
         {
-            dest = this->TintPixel(tint, this->Add(Word(literal, column), dest));
+            dest = this->TintPixel(tint, this->Add(ByteReader::ReadWord16(literal, column), dest));
         }
     );
 }
@@ -738,7 +732,7 @@ int Painter::BlitZoomTranslucent(int x, int y, int width, int height, u32 mode)
                 return;
             }
 
-            const u16 source = Word(literal, column);
+            const u16 source = ByteReader::ReadWord16(literal, column);
             dest = level > 0 && level < Painter::MaxAlpha ? this->BlendFine(dest, source, level) : source;
         }
     );
@@ -791,7 +785,7 @@ int Painter::BlitZoomSubtractTinted(int x, int y, int width, int height, u32 mod
         false,
         [this, &tint](u16& dest, const u8* literal, int column)
         {
-            dest = this->SubtractTintedSource(tint, Word(literal, column), dest);
+            dest = this->SubtractTintedSource(tint, ByteReader::ReadWord16(literal, column), dest);
         }
     );
 }
@@ -830,7 +824,8 @@ int Painter::BlitPaletteCopy(int x, int y, int width, int height, u32 mode)
     const std::ptrdiff_t clipBottomAt = clipTopAt + this->RowOffset(this->clipHeight - 1);
     const auto pixels = static_cast<std::ptrdiff_t>(this->screenPitch) * this->screenHeight;
 
-    for (const u8* line = this->source + kRleLines; Word(line) != 0; line += Word(line) & kRunCount)
+    for (const u8* line = this->source + kRleLines; ByteReader::ReadWord16(line) != 0;
+         line += ByteReader::ReadWord16(line) & kRunCount)
     {
         const u8* runs = line + sizeof(u16);
 
@@ -838,11 +833,11 @@ int Painter::BlitPaletteCopy(int x, int y, int width, int height, u32 mode)
         {
             std::ptrdiff_t at = lineStart;
 
-            while (Word(runs) != 0)
+            while (ByteReader::ReadWord16(runs) != 0)
             {
-                const int count = Word(runs) & kRunCount;
+                const int count = ByteReader::ReadWord16(runs) & kRunCount;
 
-                if ((Word(runs) & kRunSkip) != 0)
+                if ((ByteReader::ReadWord16(runs) & kRunSkip) != 0)
                 {
                     at += count;
                     runs += sizeof(u16);
