@@ -12,7 +12,6 @@
 #include "battle/battle_role.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
-#include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_draw.h"
 #include "battle/smooth/smooth_unit.h"
 #include "config/config.h"
@@ -41,6 +40,19 @@ namespace swd3e
 
 namespace
 {
+
+constexpr u16 kDefeatedShadowAction = 0x27;
+constexpr u32 kFlag2BC0Damage = 0x2000;       // set with BattleUnit::StaggeringFlag when damage is pending (swd3e)
+constexpr u32 kFlag2BC0Spell = 0x8000000;     // a hit under DamageTransfer outside a cast spell (swd3e)
+constexpr u32 kFlag2BC0Bit17 = 0x20000;       // swd3e (0x004875E0)
+constexpr u32 kFlag2BC0Tinted = 0x80000;      // swd3e: the unit is drawn tinted (SetTinted 0x0049C310, DrawTint)
+constexpr u32 kFlag2BC0Ripple = 0x100000;     // swd3e: the unit's ripple runs (StartRipple)
+constexpr u32 kFlag2BC0MagicWard = 0x800000;  // swd3e: enrage 0x3F2: no element scaling, spells halved (HitDamage)
+constexpr u32 kFlag2BC0Bit28 = 0x10000000;    // swd3e (0x0049B980)
+constexpr u16 kStaggerBlockingEffect = 2;     // an effect with this bit keeps the unit from staggering (swd3e)
+constexpr int kHurtFlash = 0x10;              // the red flash over the picture
+constexpr u16 kRising = 2;                    // lifts to the top
+constexpr u16 kDropping = 3;                  // drops back to its saved place
 
 constexpr double kGaugePixels = 62.0;
 constexpr int kSlotActsPerTurn = 8;
@@ -270,8 +282,8 @@ void BattleUnit::GetOrigin(u16& x, u16& y) const
 
         if (this->HasFixedOrigin() == 1)
         {
-            x = static_cast<u16>(kFixedOriginX - slot.x);
-            y = static_cast<u16>(kFixedOriginY - slot.y);
+            x = static_cast<u16>(BattleUnit::FixedOriginX - slot.x);
+            y = static_cast<u16>(BattleUnit::FixedOriginY - slot.y);
         }
         else
         {
@@ -302,7 +314,7 @@ void BattleUnit::GetShadowRect(BattleServices& services, UnitRect& rect)
     }
 
     ActState state;
-    state.action = kShadowAction;
+    state.action = BattleUnit::ShadowAction;
     state.id = this->actId;
 
     if (this->mainAct.action != 0)
@@ -457,7 +469,7 @@ int BattleUnit::SetCommand(int command)
 // swd3e.exe 0x0048B680
 void BattleUnit::ClearStagger()
 {
-    this->stateFlags &= ~kStaggering;
+    this->stateFlags &= ~BattleUnit::StaggeringFlag;
 }
 
 // swd3e.exe 0x0048B690: a hit staggers the unit unless status bit 25 or 2 is set, an effect with bit 1 runs or flag
@@ -470,7 +482,7 @@ void BattleUnit::Stagger(const BattleState& battle)
         return;
     }
 
-    if ((this->status & BattleUnit::Stone) != 0 || (this->stateFlags & kFlag2BC0Blocked) != 0)
+    if ((this->status & BattleUnit::Stone) != 0 || (this->stateFlags & BattleUnit::Flag2BC0Blocked) != 0)
     {
         return;
     }
@@ -487,13 +499,13 @@ void BattleUnit::Stagger(const BattleState& battle)
     }
 
     this->hurtStep = 0;
-    this->stateFlags |= kStaggering;
+    this->stateFlags |= BattleUnit::StaggeringFlag;
 }
 
 // swd3e.exe 0x0048B720
 int BattleUnit::Staggering() const
 {
-    return (this->stateFlags & kStaggering) != 0 ? 1 : 0;
+    return (this->stateFlags & BattleUnit::StaggeringFlag) != 0 ? 1 : 0;
 }
 
 // swd3e.exe 0x0048B730: stores at the current count without advancing it
@@ -751,7 +763,7 @@ int BattleUnit::SetUnk3014(int value)
 // never right after a success. A party role is forced through after 26 failures in a row and rolls from the 13th; an
 // enemy of skill 3 or less likewise after 31 and from the 21st, a better one rolls by its own count (evadeCounter) at
 // skill + 2 from the 6th, at skill from the 3rd to the 5th, at half its skill at the 1st and 2nd. A success marks
-// the unit (mark 1, flag kFlag2BC0Blocked).
+// the unit (mark 1, flag BattleUnit::Flag2BC0Blocked).
 int BattleUnit::RollEvade(BattleServices& services, u16 chance)
 {
     BattleState& state = services.state;
@@ -760,7 +772,7 @@ int BattleUnit::RollEvade(BattleServices& services, u16 chance)
     {
         state.evadeJustSucceeded = 1;
         this->marks = static_cast<u16>(this->marks | BattleUnit::EvadedMark);
-        this->stateFlags |= kFlag2BC0Blocked;
+        this->stateFlags |= BattleUnit::Flag2BC0Blocked;
         return 1;
     };
 
@@ -2923,7 +2935,8 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
             raise += static_cast<i16>(attack) * this->attackShift / BattleUnit::Percent;
         }
 
-        if ((this->status & BattleUnit::AttackDown) != 0 && (this->accessoryCommands & kAttackDownIgnored) == 0)
+        if ((this->status & BattleUnit::AttackDown) != 0 &&
+            (this->accessoryCommands & BattleUnit::AttackDownIgnored) == 0)
         {
             cut = static_cast<i16>(attack) * this->attackShift / BattleUnit::Percent;
         }
@@ -3302,7 +3315,10 @@ void BattleUnit::AimAction(BattleServices& services, BattleUnit& target, ActStat
 
     this->ClearMoveAxes(this->aimX, this->aimY);
     services.audio.PlaySound(act.view, services.config.soundVolume);
-    services.audio.SetSoundPan(act.view, static_cast<i16>(targetX) >= kPanCentre ? kFadePan : -kFadePan);
+    services.audio.SetSoundPan(
+        act.view,
+        static_cast<i16>(targetX) >= BattleUnit::PanCentre ? BattleUnit::FadePan : -BattleUnit::FadePan
+    );
     act.view = 0;
 
     if ((act.target & ActState::Quakes) != 0)
@@ -3592,7 +3608,7 @@ int BattleUnit::StepGauge(BattleServices& services, int boost)
 {
     if ((this->marks & BattleUnit::Held) != 0 || (this->marks & BattleUnit::GaugeStopped) != 0 || this->defeated == 1 ||
         this->standingAside == 1 || this->gaugeFilled == 1 || (this->ghostFlags & BattleUnit::GhostGuards) != 0 ||
-        (this->stateFlags & kStaggering) != 0)
+        (this->stateFlags & BattleUnit::StaggeringFlag) != 0)
     {
         return 0;
     }
@@ -3836,7 +3852,7 @@ int BattleUnit::DefeatFrame(BattleServices& services)
         case kRisingPose:
             return this->DefeatRising(services, picture, x, y);
 
-        case kBurstPose:
+        case BattleUnit::BurstPose:
         case kSweepPose:
             return this->DefeatBurst(services, picture, x, y);
 
@@ -3847,7 +3863,7 @@ int BattleUnit::DefeatFrame(BattleServices& services)
             return this->DefeatSplitColumns(services, picture, x, y);
 
         case kFillPose:
-        case kBlueFillPose:
+        case BattleUnit::BlueFillPose:
             return this->DefeatFill(services, picture, x, y);
 
         case kFadePose:
@@ -3921,7 +3937,7 @@ void BattleUnit::StartDefeatDraw(BattleServices& services, const Picture& pictur
 {
     if (this->glowLevel == 0)
     {
-        services.audio.PlaySound(kDefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
     }
 
     services.painter.SetSource(picture.data.data());
@@ -4086,7 +4102,7 @@ int BattleUnit::DefeatSlide(BattleServices& services, const Picture& picture)
 }
 
 // Pose 50: the picture hops (BattleUnit::HopHeights) upside down, more transparent each frame, for 15 frames; the
-// cast act's sound plays first (the stand act's sound set to kDefeatSound).
+// cast act's sound plays first (the stand act's sound set to BattleUnit::DefeatSound).
 int BattleUnit::DefeatHop(BattleServices& services, const Picture& picture, int x, int y)
 {
     smooth::Scene scene;
@@ -4105,8 +4121,8 @@ int BattleUnit::DefeatProjected(BattleServices& services, const Picture& picture
     return result;
 }
 
-// Pose 100: the unit wobbles (recoilTint, flickering up by 4 and down by 1, kWobbleSound at its top) six times, then
-// shakes while it breaks into particles that fly off a strip across the field.
+// Pose 100: the unit wobbles (recoilTint, flickering up by 4 and down by 1, BattleUnit::WobbleSound at its top) six
+// times, then shakes while it breaks into particles that fly off a strip across the field.
 int BattleUnit::DefeatParticles(BattleServices& services, const Picture& picture, int x, int y)
 {
     smooth::Scene scene;
@@ -4134,7 +4150,7 @@ int BattleUnit::DefeatZoom(BattleServices& services, const Picture& picture)
     painter.SetZoom(
         this->mainAct.x,
         this->mainAct.y,
-        kZoomWiden * this->glowLevel + kZoomUnit,
+        kZoomWiden * this->glowLevel + BattleUnit::ZoomUnit,
         (kZoomFrames - this->glowLevel) << kZoomFlatten
     );
     const u32 mode = (this->drawFlags & Painter::Mirror) != 0 ? this->drawFlags | Painter::ZoomCopy : Painter::ZoomCopy;
@@ -4221,9 +4237,9 @@ int BattleUnit::DefeatBoss(BattleServices& services, const Picture& picture)
 
     if (this->glowLevel == 0)
     {
-        if (this->throwSteps >= kWobbles)
+        if (this->throwSteps >= BattleUnit::Wobbles)
         {
-            services.audio.PlaySound(kDefeatSound, services.config.soundVolume);
+            services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
             this->recoilTint = 0;
             this->glowLevel = 1;
             this->throwSteps = 0;
@@ -4316,9 +4332,9 @@ int BattleUnit::DefeatBoss(BattleServices& services, const Picture& picture)
 // ends at the top or the bottom.
 void BattleUnit::DrawWobble(BattleServices& services, const Picture& picture, smooth::Scene& scene)
 {
-    if (this->recoilTint == kWobbleTop)
+    if (this->recoilTint == BattleUnit::WobbleTop)
     {
-        services.audio.PlaySound(kWobbleSound, services.config.soundVolume);
+        services.audio.PlaySound(BattleUnit::WobbleSound, services.config.soundVolume);
     }
 
     smooth::ScenePainter painter(services, scene);
@@ -4342,10 +4358,10 @@ void BattleUnit::DrawWobble(BattleServices& services, const Picture& picture, sm
     }
     else
     {
-        this->recoilTint = static_cast<i16>(this->recoilTint + kWobbleRise);
+        this->recoilTint = static_cast<i16>(this->recoilTint + BattleUnit::WobbleRise);
     }
 
-    if (this->recoilTint >= kWobbleTop || this->recoilTint <= kWobbleBottom)
+    if (this->recoilTint >= BattleUnit::WobbleTop || this->recoilTint <= BattleUnit::WobbleBottom)
     {
         this->throwSteps = wobble + 1;
     }
@@ -4441,10 +4457,10 @@ void BattleUnit::StartDrainEffect(BattleServices& services, int slot, BattleUnit
     effect.lifeBase = kDrainLife;
     effect.bursts = static_cast<u16>(this->absorbSource->height >> 1);
     effect.divisor = kDrainDivisor;
-    effect.tintRed = kDrainTint;
-    effect.tintGreen = kDrainTint;
-    effect.tintBlue = kDrainTint;
-    effect.flags = kStripFlags;
+    effect.tintRed = BattleUnit::DrainTint;
+    effect.tintGreen = BattleUnit::DrainTint;
+    effect.tintBlue = BattleUnit::DrainTint;
+    effect.flags = BattleUnit::StripFlags;
 
     if (source.Mirrored() == 1)
     {
@@ -4588,7 +4604,7 @@ int BattleUnit::HurtFrame(BattleServices& services)
         if (this->Regressed() != 0)
         {
             act.id = BattleUnit::StillAct;
-            act.action = kShadowAction;
+            act.action = BattleUnit::ShadowAction;
         }
         else
         {
@@ -4613,7 +4629,7 @@ int BattleUnit::HurtFrame(BattleServices& services)
 
     if (this->nudged == 1)
     {
-        act.action = kShadowAction;
+        act.action = BattleUnit::ShadowAction;
     }
 
     if (services.acts.Run(act) == 0 || this->guarding == 1)
@@ -4631,7 +4647,7 @@ int BattleUnit::HurtFrame(BattleServices& services)
 
     if (act.view != 0)
     {
-        services.audio.SetSoundPan(act.view, this->kind != 0 ? kFadePan : -kFadePan);
+        services.audio.SetSoundPan(act.view, this->kind != 0 ? BattleUnit::FadePan : -BattleUnit::FadePan);
         act.view = 0;
     }
 
@@ -4723,10 +4739,10 @@ int BattleUnit::HurtFrame(BattleServices& services)
         }
     }
 
-    const int shadowHeight = picture.height / kShadowShare;
+    const int shadowHeight = picture.height / BattleUnit::ShadowShare;
     options.scaleHeight = shadowHeight;
-    options.shear = picture.height >> kShadowShearShift;
-    const int shadowTint = this->autoControl == 1 ? kInvisibleShadowTint : kShadowTint;
+    options.shear = picture.height >> BattleUnit::ShadowShearShift;
+    const int shadowTint = this->autoControl == 1 ? BattleUnit::InvisibleShadowTint : BattleUnit::ShadowTint;
     options.tintRed = shadowTint;
     options.tintGreen = shadowTint;
     options.tintBlue = shadowTint;
@@ -4911,7 +4927,7 @@ void BattleUnit::IdleFrameBody(BattleServices& services, smooth::Scene& scene)
 {
     ActState& act = this->mainAct;
 
-    if ((this->stateFlags & kStaggering) != 0)
+    if ((this->stateFlags & BattleUnit::StaggeringFlag) != 0)
     {
         if (this->HurtFrame(services) == 1)
         {
@@ -4936,7 +4952,7 @@ void BattleUnit::IdleFrameBody(BattleServices& services, smooth::Scene& scene)
         return;
     }
 
-    if ((this->stateFlags & kFlag2BC0Blocked) != 0)
+    if ((this->stateFlags & BattleUnit::Flag2BC0Blocked) != 0)
     {
         this->KnockBackFrame(services);
         return;
@@ -4948,7 +4964,7 @@ void BattleUnit::IdleFrameBody(BattleServices& services, smooth::Scene& scene)
     }
 
     act.id = this->actId;
-    act.action = kShadowAction;
+    act.action = BattleUnit::ShadowAction;
 
     if ((this->ghostFlags & BattleUnit::WeakStand) != 0)
     {
@@ -4958,12 +4974,12 @@ void BattleUnit::IdleFrameBody(BattleServices& services, smooth::Scene& scene)
     if (this->Regressed() == 1)
     {
         act.id = BattleUnit::StillAct;
-        act.action = kShadowAction;
+        act.action = BattleUnit::ShadowAction;
     }
 
     if ((this->stateFlags & kFlag2BC0Bit30) != 0)
     {
-        act.action = kShadowAction;
+        act.action = BattleUnit::ShadowAction;
     }
 
     this->restAction = static_cast<u16>(act.action);
@@ -5241,12 +5257,12 @@ void BattleUnit::IdleFrameBody(BattleServices& services, smooth::Scene& scene)
             (this->status & BattleUnit::Invisible) == 0 && this->autoControl == 0)
         {
             // An invisible unit would take tint -1 here, but it has no shadow.
-            const int shadowHeight = picture.height / kShadowShare;
+            const int shadowHeight = picture.height / BattleUnit::ShadowShare;
             options.scaleHeight = shadowHeight;
-            options.shear = picture.height >> kShadowShearShift;
-            options.tintRed = kShadowTint;
-            options.tintGreen = kShadowTint;
-            options.tintBlue = kShadowTint;
+            options.shear = picture.height >> BattleUnit::ShadowShearShift;
+            options.tintRed = BattleUnit::ShadowTint;
+            options.tintGreen = BattleUnit::ShadowTint;
+            options.tintBlue = BattleUnit::ShadowTint;
             this->shadowMode = (this->drawFlags & kPictureBits) | Painter::Shadow;
             painter
                 .DrawPicture(left, this->placement.y - shadowHeight, picture.width, picture.height, this->shadowMode);
@@ -5358,7 +5374,10 @@ void BattleUnit::IdleFrameBody(BattleServices& services, smooth::Scene& scene)
 
         if (act.view != 0)
         {
-            services.audio.SetSoundPan(act.view, this->placement.x >= kPanCentre ? kFadePan : -kFadePan);
+            services.audio.SetSoundPan(
+                act.view,
+                this->placement.x >= BattleUnit::PanCentre ? BattleUnit::FadePan : -BattleUnit::FadePan
+            );
         }
 
         act.view = 0;
@@ -6599,7 +6618,7 @@ void BattleUnit::ClearHitCancel()
 // swd3e.exe 0x0049B7E0: a lasting poison held more than three turns
 bool BattleUnit::PoisonLasted() const
 {
-    return (this->stateFlags & kFlag2BC0Poison) != 0 && this->poisonTurns > kLastedTurns;
+    return (this->stateFlags & BattleUnit::Flag2BC0Poison) != 0 && this->poisonTurns > kLastedTurns;
 }
 
 // swd3e.exe 0x0049B800
@@ -6611,7 +6630,7 @@ i16 BattleUnit::PoisonBase() const
 // swd3e.exe 0x0049B960: a turn of a lasting poison counted
 void BattleUnit::CountPoisonTurn()
 {
-    if ((this->stateFlags & kFlag2BC0Poison) != 0)
+    if ((this->stateFlags & BattleUnit::Flag2BC0Poison) != 0)
     {
         ++this->poisonTurns;
     }
@@ -6662,7 +6681,8 @@ void BattleUnit::StartRipple(BattleServices& services)
         BattleState::RippleGrid,
         BattleState::RippleGrid
     );
-    services.state.ripple->Splash(kRippleSplashX, kRippleSplashY, kRippleRadius, kRippleDepth, services.crtRandom);
+    services.state.ripple
+        ->Splash(BattleUnit::RippleSplashX, BattleUnit::RippleSplashY, kRippleRadius, kRippleDepth, services.crtRandom);
     services.state.ripple->MoveTo(this->placement.x - kRippleLeft, this->placement.y - kRippleUp);
     this->slotActs[kRippleSlot].id = kRippleAct;
     this->rippleFrames = 0;
@@ -6741,7 +6761,7 @@ void BattleUnit::DrawEffects(BattleServices& services, int x, int y, smooth::Sce
         this->picture = services.archive.GetPicture(act.frame, act.picture);
 
         // A missing picture is read through a null pointer in the original.
-        if (this->picture != nullptr && (this->stateFlags & kStaggering) == 0)
+        if (this->picture != nullptr && (this->stateFlags & BattleUnit::StaggeringFlag) == 0)
         {
             const Picture& picture = *this->picture;
             painter.SetSource(picture.data.data());
@@ -6789,7 +6809,8 @@ void BattleUnit::DrawEffects(BattleServices& services, int x, int y, smooth::Sce
 
     ActState& slot = this->slotActs[kRippleSlot];
 
-    if ((this->status & BattleUnit::StatsScaled) != 0 && (this->stateFlags & kStaggering) == 0 && slot.id != 0)
+    if ((this->status & BattleUnit::StatsScaled) != 0 && (this->stateFlags & BattleUnit::StaggeringFlag) == 0 &&
+        slot.id != 0)
     {
         if (!drawAct(slot))
         {
@@ -6900,7 +6921,7 @@ void BattleUnit::DrawEffects(BattleServices& services, int x, int y, smooth::Sce
         options.tintGreen = 0;
         options.tintBlue = kPoisonTint;
 
-        if ((this->stateFlags & kFlag2BC0Poison) != 0)
+        if ((this->stateFlags & BattleUnit::Flag2BC0Poison) != 0)
         {
             options.tintGreen = kLastingPoisonGreen;
             options.tintRed = kLastingPoisonTint;
@@ -7594,11 +7615,11 @@ int BattleUnit::CastPoseFrame(BattleServices& services, i32 slotAct)
 
     smooth::Scene scene;
     smooth::ScenePainter painter(services, scene);
-    const int shadowHeight = picture.height / kShadowShare;
+    const int shadowHeight = picture.height / BattleUnit::ShadowShare;
     DrawOptions& options = painter.Options();
     options.scaleHeight = shadowHeight;
-    options.shear = picture.height >> kShadowShearShift;
-    const int tint = this->autoControl == 1 ? kAutoShadowTint : kShadowTint;
+    options.shear = picture.height >> BattleUnit::ShadowShearShift;
+    const int tint = this->autoControl == 1 ? kAutoShadowTint : BattleUnit::ShadowTint;
     options.tintRed = tint;
     options.tintGreen = tint;
     options.tintBlue = tint;

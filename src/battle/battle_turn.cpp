@@ -1,7 +1,6 @@
 #include <algorithm>
 #include <array>
 
-#include "battle/battle_turn_constants.h"
 #include "battle/smooth/smooth_turn.h"
 #include "core/fault.h"
 #include "core/log.h"
@@ -57,9 +56,9 @@ void Game::RandomRoleAct(int unit)
 
     if (choice == kRandomGuard)
     {
-        battle.menuCommand = kGuardCommand;
-        battle.menuGrow = kMenuOpened;
-        battle.result = kMenuState;
+        battle.menuCommand = BattleState::GuardCommand;
+        battle.menuGrow = BattleState::MenuOpened;
+        battle.result = BattleState::MenuState;
         battle.choiceReady = 1;
         this->MenuConfirm();
         return;
@@ -67,11 +66,11 @@ void Game::RandomRoleAct(int unit)
 
     if (choice == kRandomLeave)
     {
-        takeTurn(kLeaveCommand);
+        takeTurn(BattleState::LeaveCommand);
         return;
     }
 
-    takeTurn(kAttackCommand);
+    takeTurn(BattleState::AttackCommand);
 
     if (battle.enemiesGone >= static_cast<i32>(battle.enemyCount))
     {
@@ -213,7 +212,7 @@ int Game::RemoveDefeated(int index, int role)
             return 0;
         }
 
-        if (battle.result == kEndVictory)
+        if (battle.result == BattleState::EndVictory)
         {
             return 1;
         }
@@ -261,8 +260,8 @@ int Game::RemoveDefeated(int index, int role)
             {
                 this->audio.PlaySound(kItemsBackSound, this->config.soundVolume);
                 this->battleMessages.Add(
-                    kRefusalMessageX,
-                    kRefusalMessageY,
+                    BattleState::NoticeX,
+                    BattleState::NoticeY,
                     kItemsBackFrames,
                     kItemsBackText,
                     BattleMessage::Frame | BattleMessage::Centered
@@ -302,7 +301,7 @@ int Game::RemoveDefeated(int index, int role)
 
         if (battle.enemiesGone - battle.unk5771EA >= count)
         {
-            battle.result = kBattleWon;
+            battle.result = BattleState::BattleWon;
             battle.autoBattle = 0;
             battle.turnPending = 1;
             battle.battleBusy = 1;
@@ -478,7 +477,7 @@ int Game::RemoveDefeated(int index, int role)
     }
     else
     {
-        battle.result = kBattleLost;
+        battle.result = BattleState::BattleLost;
     }
 
     return 1;
@@ -578,7 +577,7 @@ void Game::CheckBattleEnd()
             this->ReturnBattleItems();
             battle.frameResult = kLostEnd;
 
-            if (battle.result == kLostQuietly)
+            if (battle.result == BattleState::LostQuietly)
             {
                 queue.Switch(battle.musicBeforeBattle, MusicQueue::RepeatList, 0);
                 battle.frameResult = 0;
@@ -608,9 +607,9 @@ void Game::CheckBattleEnd()
 
 // swd3e.exe 0x00469410: the pointer prompt of the battle state for its first 300 frames (always while timerAttack is
 // negative): kWaitPointer in states 1, 2, 4, 5, 8, 0x1B, 0x1E, 0x29 and 0x50; in states 3 and 9 (with mouseMode)
-// kTurnPointer or kNoTurnPointer by turnPointer; otherwise kUnitPointer with a current unit, else kNoUnitPointer, or
-// with a negative timerAttack the effect kMarkEffect at (timerMarkX, timerMarkY) (timerMarkRunning cleared once it
-// ends).
+// BattleState::TurnPointer or BattleState::NoTurnPointer by turnPointer; otherwise kUnitPointer with a current unit,
+// else kNoUnitPointer, or with a negative timerAttack the effect kMarkEffect at (timerMarkX, timerMarkY)
+// (timerMarkRunning cleared once it ends).
 void Game::DrawBattlePrompt()
 {
     constexpr i32 kPromptFrames = 0x12C;
@@ -640,12 +639,12 @@ void Game::DrawBattlePrompt()
         case kWaitState1:
         case kWaitState2:
         case kWaitState4:
-        case kWaitState5:
+        case BattleState::WaitState5:
         case kWaitState8:
         case kWaitState1B:
-        case kWaitState1E:
-        case kWaitState29:
-        case kWaitState50:
+        case BattleState::WaitState1E:
+        case BattleState::WaitState29:
+        case BattleState::WaitState50:
         {
             const smooth::Scene::Pointer following(this->battleServices);
             hud.DrawEffectAt(kWaitPointer, 0, x, y, 0);
@@ -653,11 +652,17 @@ void Game::DrawBattlePrompt()
         }
 
         case kTurnState:
-        case kTurnState9:
+        case BattleState::TurnState9:
             if (battle.mouseMode == 1)
             {
                 const smooth::Scene::Pointer following(this->battleServices);
-                hud.DrawEffectAt(battle.turnPointer != 0 ? kTurnPointer : kNoTurnPointer, 0, x, y, 0);
+                hud.DrawEffectAt(
+                    battle.turnPointer != 0 ? BattleState::TurnPointer : BattleState::NoTurnPointer,
+                    0,
+                    x,
+                    y,
+                    0
+                );
             }
 
             break;
@@ -695,16 +700,16 @@ void Game::FieldFadeFrame(int counting)
     scene.Show(this->battleServices);
 }
 
-// swd3e.exe 0x00469BC0: while no unit acts and the battle is not kLostQuietly, a side that is all down or turned to
-// stone (Stone) loses: the party (auto, guest and ghost units and the defeated left out; the count against the
-// roles less ghostCount, the escorts and the guests, in 8 bits) unless endFade, the stone roles counted as defeated and
-// the battle state 0x67; then, unless standingCounted, the standing enemies, counted as defeated, standingCounted set,
-// the auto battle off and the battle state 0x63. 1 when a side lost.
+// swd3e.exe 0x00469BC0: while no unit acts and the battle is not BattleState::LostQuietly, a side that is all down or
+// turned to stone (Stone) loses: the party (auto, guest and ghost units and the defeated left out; the count against
+// the roles less ghostCount, the escorts and the guests, in 8 bits) unless endFade, the stone roles counted as defeated
+// and the battle state 0x67; then, unless standingCounted, the standing enemies, counted as defeated, standingCounted
+// set, the auto battle off and the battle state 0x63. 1 when a side lost.
 int Game::CheckStoneSides()
 {
     BattleState& battle = this->battleState;
 
-    if (battle.actingUnit != -1 || battle.result == kLostQuietly)
+    if (battle.actingUnit != -1 || battle.result == BattleState::LostQuietly)
     {
         return 0;
     }
@@ -730,7 +735,7 @@ int Game::CheckStoneSides()
     if (stoneRoles != 0 && battle.defeatedRoles + stoneRoles >= partyRoles && battle.endFade == 0)
     {
         battle.defeatedRoles = static_cast<u8>(battle.defeatedRoles + stoneRoles);
-        battle.result = kBattleLost;
+        battle.result = BattleState::BattleLost;
         return 1;
     }
 
@@ -760,7 +765,7 @@ int Game::CheckStoneSides()
     battle.enemiesGone = static_cast<u8>(battle.enemiesGone + stoneEnemies);
     battle.standingCounted = 1;
     battle.autoBattle = 0;
-    battle.result = kBattleWon;
+    battle.result = BattleState::BattleWon;
     return 1;
 }
 
@@ -1288,15 +1293,15 @@ i32 Game::AutoAttackCommand(i32 unit)
 {
     if (this->AutoCombo(unit))
     {
-        return kAimedCommand15;
+        return BattleState::AimedCommand15;
     }
 
     if (this->AutoGroupAttack(unit))
     {
-        return kGroupAttackCommand;
+        return BattleState::GroupAttackCommand;
     }
 
-    return kAttackCommand;
+    return BattleState::AttackCommand;
 }
 
 // swd3e.exe 0x00467CF0: the auto battle takes the current role's turn (unless in battle state 3): with no remembered
@@ -1322,14 +1327,14 @@ void Game::AutoBattleTurn()
     {
         // The rebuild's auto combo (deviations.md): the attack aimed now with 連擊 or 群攻 (the whole side, as the
         // menu's 群攻 aims) when it can (the aim taken in battle state 3 takes the menu's command).
-        if (command != kAttackCommand)
+        if (command != BattleState::AttackCommand)
         {
             battle.turnCommand = command;
             battle.turnTaken[static_cast<std::size_t>(battle.currentUnit)] = command;
             battle.menuCommand = command;
         }
 
-        if (command == kGroupAttackCommand)
+        if (command == BattleState::GroupAttackCommand)
         {
             battle.unk577284 = 1;
         }
@@ -1341,7 +1346,7 @@ void Game::AutoBattleTurn()
 
     // The rebuild's auto combo (deviations.md): 群攻 takes the whole side as the menu's 群攻 confirmed does
     // (ConfirmTarget: its order on every standing enemy), aimed at the remembered enemy.
-    if (command == kGroupAttackCommand)
+    if (command == BattleState::GroupAttackCommand)
     {
         battle.menuCommand = command;
         battle.unk577284 = 1;
@@ -1362,10 +1367,10 @@ void Game::AutoBattleTurn()
     battle.mouseMode = 0;
     battle.choiceReady = 0;
 
-    if (command == kAimedCommand15)
+    if (command == BattleState::AimedCommand15)
     {
-        battle.turnCommand = kAimedCommand15;
-        battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = kAimedCommand15;
+        battle.turnCommand = BattleState::AimedCommand15;
+        battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = BattleState::AimedCommand15;
     }
 
     if (!this->battleEnemies[static_cast<std::size_t>(battle.aimTarget - 1)].IsDefeated())
@@ -1433,7 +1438,7 @@ void Game::AnnounceMastery()
         const auto first =
             static_cast<std::size_t>(battle.partyRoles[index]) * Party::SlotsPerRole + BattleRole::FirstAccessorySlot;
 
-        for (std::size_t slot = 0; slot < kAccessorySlots; ++slot)
+        for (std::size_t slot = 0; slot < BattleState::AccessorySlots; ++slot)
         {
             const std::unique_ptr<ItemNode>& node = this->party.equipment[first + slot];
 
@@ -1463,14 +1468,14 @@ void Game::AnnounceMastery()
 }
 
 // swd3e.exe 0x00476200: the 戰鬥勝利 panel. The first time (the gold not yet given, bit 15 of battleGold): the meter is
-// reset, the music and the sounds stop, kVictorySound plays; unless allDefeatedByCast each enemy's drop is added to the
-// inventory as pending and to the loot list (a new object at the end, at most LootSlots of them); the roulette's
-// experienceBonus raises the experience and moneyTimes multiplies the gold; each party role (not auto, guest, ghost or
-// defeated) below the level cap (levelCap) and not turned to stone gains battleExperience experience, and unless
-// allDefeatedByCast every worn accessory battleProficiency proficiency (accessoryGained when one counts) and, with a
-// next special, its battle count 1 (2 against three enemies or more); its main act restarts and its effects end; then
-// the gold is given and the bonuses cleared. Once the panel has grown, the experience, the gold and the proficiency are
-// shown.
+// reset, the music and the sounds stop, BattleState::VictorySound plays; unless allDefeatedByCast each enemy's drop is
+// added to the inventory as pending and to the loot list (a new object at the end, at most LootSlots of them); the
+// roulette's experienceBonus raises the experience and moneyTimes multiplies the gold; each party role (not auto,
+// guest, ghost or defeated) below the level cap (levelCap) and not turned to stone gains battleExperience experience,
+// and unless allDefeatedByCast every worn accessory battleProficiency proficiency (accessoryGained when one counts)
+// and, with a next special, its battle count 1 (2 against three enemies or more); its main act restarts and its effects
+// end; then the gold is given and the bonuses cleared. Once the panel has grown, the experience, the gold and the
+// proficiency are shown.
 void Game::DrawVictoryPanel()
 {
     smooth::Scene scene;
@@ -1491,7 +1496,7 @@ void Game::DrawLevelUpPanel()
 // the level cap) levels up: the record is kept in levelUpBefore, the next level's maxima and attributes (LevelUp of
 // both levels; a skill learned sets learnedPending) are added to it as the difference, hit points, spirit and stamina
 // refilled, its level and experience mark taken; levelUpRole becomes the role and the level-up sound plays. Otherwise
-// levelUpRole is kNoLevelUp. unk577A70 is set either way.
+// levelUpRole is BattleState::NoLevelUp. unk577A70 is set either way.
 void Game::CheckLevelUps()
 {
     constexpr u16 kLevelUpSound = 0x12B;
@@ -1515,7 +1520,7 @@ void Game::CheckLevelUps()
         if (record.level >= battle.levelCap ||
             (this->database.LoadLevelEntry(role + 1, next, needed), record.totalExperience < static_cast<i32>(needed)))
         {
-            battle.levelUpRole = kNoLevelUp;
+            battle.levelUpRole = BattleState::NoLevelUp;
             continue;
         }
 
@@ -1559,7 +1564,7 @@ void Game::CheckLevelUps()
         record.ailmentChance = static_cast<i16>(record.ailmentChance + after.ailmentChance - before.ailmentChance);
         record.evasion = static_cast<i16>(record.evasion + after.evasion - before.evasion);
         battle.levelUpRole = static_cast<u8>(index);
-        this->audio.StopSound(kVictorySound);
+        this->audio.StopSound(BattleState::VictorySound);
         this->audio.PlaySound(kLevelUpSound, this->config.soundVolume);
         break;
     }
@@ -1630,7 +1635,7 @@ void Game::DrawNewSpell()
     this->DrawLearnedBox(kNewSpellLine, false);
 }
 
-// swd3e.exe 0x00477850: the box of a new special skill (%s學到新絕技), with kLearnedSound as it opens
+// swd3e.exe 0x00477850: the box of a new special skill (%s學到新絕技), with BattleState::LearnedSound as it opens
 void Game::DrawNewSpecial()
 {
     static constexpr std::u8string_view kNewSpecialLine = u8"%s學到新絕技";  // 0x004BF840
@@ -1689,7 +1694,7 @@ void Game::LearnSpecials()
                 static_cast<i32>(battle.lastObject.data.masteryValue | RoleBattleBlock::SpecialMark);
         }
 
-        if (block.values[kBattlesFought] < block.values[kNeededBattles] ||
+        if (block.values[BattleState::BattlesFought] < block.values[kNeededBattles] ||
             (static_cast<u32>(block.values[RoleBattleBlock::NextSpecial]) & RoleBattleBlock::SpecialIdMask) == 0)
         {
             continue;
@@ -1712,7 +1717,7 @@ void Game::LearnSpecials()
         battle.learnedPending = 1;
         battle.lastLearned.name = ObjectName(learned.record);
         battle.levelUpRole = static_cast<u8>(index);
-        block.values[kBattlesFought] = 0;
+        block.values[BattleState::BattlesFought] = 0;
         block.values[kNeededBattles] = battle.lastObject.data.counterMax;
         block.values[RoleBattleBlock::NextSpecial] =
             static_cast<i32>(battle.lastObject.data.masteryValue | RoleBattleBlock::SpecialMark);
@@ -1727,10 +1732,10 @@ void Game::LearnSpecials()
 }
 
 // swd3e.exe 0x00476CB0: the stats of the role that levelled up (levelUpRole): its name over a frame of the seven
-// values before the level-up (levelUpBefore); once grown, after kRollStart frames (levelUpFrames, kShowNow shows at
-// once) each value that rose shows " ==> " and the new value less a roll that counts down a point a frame (kRollSound
-// each point), one after another: the maxima first, then the attributes (strength does not wait for the maxima, as in
-// the original).
+// values before the level-up (levelUpBefore); once grown, after BattleState::RollStart frames (levelUpFrames,
+// BattleState::ShowNow shows at once) each value that rose shows " ==> " and the new value less a roll that counts down
+// a point a frame (kRollSound each point), one after another: the maxima first, then the attributes (strength does not
+// wait for the maxima, as in the original).
 void Game::DrawLevelUpStats()
 {
     smooth::Scene scene;
@@ -1975,7 +1980,7 @@ int Game::BattleDebugKeys()
                 battle.roleOrder = {};
                 std::fill_n(battle.turnTaken.begin() + kClearedTurnFirst, BattleState::ClearedTurnUnits, 0);
                 battle.slotRecords.fill(BattleSlotRecord{});
-                battle.lastFelled = kNoTalkRole;
+                battle.lastFelled = BattleState::NoTalkRole;
                 battle.unk57727C = 1;
                 battle.sweepStep = 0;
                 battle.roleActing = 0;
@@ -2058,9 +2063,10 @@ void Game::DrawCastCountdowns()
 // swd3e.exe 0x00475CB0: the frame of the battle end states (not while a talk window or a battle message shows):
 // 0x60 back to state 0; 0x61 the glow of the unit after the roles (a level-up role 1 once over); 0x62 the 煉符 result;
 // 0x63 the end checked (every enemy down, unless the talk or standingCounted ended it), then 0x64; 0x64 the victory
-// panel (without it the fade after kEndMessageFrames frames); 0x65 the level-ups one role at a time (0x70 once none is
-// left); 0x66 the loot; 0x67 the defeat; 0x68 a pause; 0x6E the level-up stats; 0x6F the new spell; 0x70 the new
-// special skills (0x71 after); 0x71 the masteries (0x66 after). The panels confirm themselves after kEndPanelFrames.
+// panel (without it the fade after BattleState::EndMessageFrames frames); 0x65 the level-ups one role at a time (0x70
+// once none is left); 0x66 the loot; 0x67 the defeat; 0x68 a pause; 0x6E the level-up stats; 0x6F the new spell; 0x70
+// the new special skills (0x71 after); 0x71 the masteries (0x66 after). The panels confirm themselves after
+// kEndPanelFrames.
 void Game::BattleEndFrame()
 {
     constexpr i32 kEndBack = 0x60;  // BattleEndFrame
@@ -2085,7 +2091,7 @@ void Game::BattleEndFrame()
 
     auto noLevelRole = [&battle]
     {
-        return battle.levelUpRole == kNoLevelUp;
+        return battle.levelUpRole == BattleState::NoLevelUp;
     };
 
     switch (battle.result)
@@ -2114,7 +2120,7 @@ void Game::BattleEndFrame()
             return;
         }
 
-        case kEndCraft:
+        case BattleState::EndCraft:
             battle.battleBusy = 1;
             messages.DrawCraftResultPanel();
             return;
@@ -2123,10 +2129,10 @@ void Game::BattleEndFrame()
             this->EndCheckFrame();
             return;
 
-        case kEndVictory:
+        case BattleState::EndVictory:
             if (battle.victoryWithoutPanel == 1)
             {
-                if (++battle.endFrames >= kEndMessageFrames)
+                if (++battle.endFrames >= BattleState::EndMessageFrames)
                 {
                     battle.endFrames = 0;
                     battle.endFade = 1;
@@ -2149,7 +2155,7 @@ void Game::BattleEndFrame()
 
             return;
 
-        case kEndLevelUps:
+        case BattleState::EndLevelUps:
             if (noLevelRole())
             {
                 this->CheckLevelUps();
@@ -2157,7 +2163,7 @@ void Game::BattleEndFrame()
                 if (noLevelRole())
                 {
                     battle.endFrames = 0;
-                    battle.result = kEndSpecials;
+                    battle.result = BattleState::EndSpecials;
                     return;
                 }
             }
@@ -2178,7 +2184,7 @@ void Game::BattleEndFrame()
             if (noLevelRole())
             {
                 battle.endFrames = 0;
-                battle.result = kEndSpecials;
+                battle.result = BattleState::EndSpecials;
             }
             else
             {
@@ -2188,7 +2194,7 @@ void Game::BattleEndFrame()
 
             return;
 
-        case kEndLoot:
+        case BattleState::EndLoot:
             if (messages.lootCount == 0)
             {
                 battle.endFade = 1;
@@ -2203,7 +2209,7 @@ void Game::BattleEndFrame()
             messages.DrawLootPanel();
             return;
 
-        case kBattleLost:
+        case BattleState::BattleLost:
             battle.battleBusy = 1;
             battle.turnPending = 1;
 
@@ -2227,45 +2233,45 @@ void Game::BattleEndFrame()
 
             return;
 
-        case kLostQuietly:
+        case BattleState::LostQuietly:
             battle.battleBusy = 1;
             battle.turnPending = 1;
 
-            if (++battle.endFrames > kEndMessageFrames)
+            if (++battle.endFrames > BattleState::EndMessageFrames)
             {
                 this->ConfirmKey();
             }
 
             return;
 
-        case kEndStats:
+        case BattleState::EndStats:
             this->DrawLevelUpStats();
             return;
 
-        case kEndNewSpell:
+        case BattleState::EndNewSpell:
             this->DrawNewSpell();
             ++battle.endFrames;
             return;
 
-        case kEndSpecials:
+        case BattleState::EndSpecials:
             if (noLevelRole())
             {
                 this->LearnSpecials();
 
                 if (!noLevelRole())
                 {
-                    this->audio.PlaySound(kLearnedSound, this->config.soundVolume);
+                    this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
 
                     if (!levelRole().IsDefeated())
                     {
-                        levelRole().RestartMainAct(kLearnedPose, 1);
+                        levelRole().RestartMainAct(BattleState::LearnedPose, 1);
                     }
                 }
 
                 if (noLevelRole())
                 {
                     battle.endFrames = 0;
-                    battle.result = kEndMastery;
+                    battle.result = BattleState::EndMastery;
                     return;
                 }
             }
@@ -2274,29 +2280,29 @@ void Game::BattleEndFrame()
             ++battle.endFrames;
             return;
 
-        case kEndMastery:
+        case BattleState::EndMastery:
             if (noLevelRole())
             {
                 this->AnnounceMastery();
 
                 if (!noLevelRole())
                 {
-                    this->audio.PlaySound(kLearnedSound, this->config.soundVolume);
+                    this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
 
                     if (!levelRole().IsDefeated())
                     {
-                        levelRole().RestartMainAct(kLearnedPose, 1);
+                        levelRole().RestartMainAct(BattleState::LearnedPose, 1);
                     }
                 }
 
                 if (noLevelRole())
                 {
-                    battle.result = kEndLoot;
+                    battle.result = BattleState::EndLoot;
                     battle.endFrames = 0;
 
                     if (messages.lootCount != 0)
                     {
-                        this->audio.PlaySound(kLearnedSound, this->config.soundVolume);
+                        this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
                     }
 
                     return;
@@ -2351,7 +2357,7 @@ void Game::EndCheckFrame()
         role.ExpireEffects(this->battleServices, 1);
     }
 
-    battle.result = kEndVictory;
+    battle.result = BattleState::EndVictory;
 }
 
 }  // namespace swd3e

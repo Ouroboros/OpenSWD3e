@@ -9,6 +9,7 @@
 
 #include "battle/battle_file.h"
 #include "battle/battle_hud.h"
+#include "battle/battle_message.h"
 #include "battle/battle_unit.h"
 #include "core/types.h"
 #include "game/color_fade.h"
@@ -110,6 +111,89 @@ public:
     static constexpr i32 SlideBack = 2;
     static constexpr int Guests = 8;
     static constexpr std::size_t LootSlots = 10;  // as BattleMessages::LootSlots
+    static constexpr i32 MenuColumns = 3;         // swd3e: the menu is a grid of three commands a row
+    static constexpr i32 GhostMenuEntry = 7;      // swd3e: the menu entry of 符鬼 (kept while the ghost's orders show)
+    static constexpr i32 ListPages = 3;
+    static constexpr std::size_t FixedCommands = 5;     // the commands of the menu before the accessory ones
+    static constexpr u16 FirstAccessoryCommand = 0x15;  // the accessory kinds that add a command
+    static constexpr int MenuRowHeight = 0x18;
+    static constexpr int MenuColumnWidth = 0x30;
+    static constexpr int TabWidth = 0x2A;
+    static constexpr int ThrowCategory = 4;
+    static constexpr int ListRowsShown = 7;
+    static constexpr int ListRowHeight = 0x14;
+    static constexpr int ListBarHeight = 0x18;
+    static constexpr int RefineRows = 5;
+    static constexpr int RefineColumnWidth = 0x70;
+    static constexpr int SpecialRowHeight = 0x16;
+    static constexpr u16 ControlCommand = 0x19;
+    static constexpr int ControlObjects = 3;
+    static constexpr int ControlSkills = 2;
+    static constexpr u16 VictorySound = 0x12C;
+    static constexpr std::size_t BattlesFought = 1;  // RoleBattleBlock::unk00 [1] (inferred: battles fought)
+    static constexpr u8 NoLevelUp = 0xFF;            // the 升級 panel
+    static constexpr u16 LearnedSound = 0x160;
+    static constexpr u16 ShowNow = 0x64;  // BattleState::levelUpFrames: the new values show at once
+    static constexpr u16 RollStart = 0x1E;
+    static constexpr i32 MenuOpened = 6;  // the confirm key of the menu
+    static constexpr i32 BattleWon = 0x63;
+    static constexpr i32 BattleLost = 0x67;
+    static constexpr i32 LostQuietly = 0x68;  // a battle state that ends with frameResult 0
+    static constexpr i32 WaitState5 = 5;
+    static constexpr i32 WaitState1E = 0x1E;
+    static constexpr i32 WaitState29 = 0x29;  // swd3e
+    static constexpr i32 WaitState50 = 0x50;  // swd3e
+    static constexpr i32 WaitStateA = 0xA;    // swd3e: 融合 places its escort (the keys as state 5)
+    static constexpr i32 TurnState9 = 9;      // swd3e: prompts as kTurnState
+    static constexpr int TurnPointer = 0x238F;
+    static constexpr int NoTurnPointer = 0x2393;
+    static constexpr i32 ListState2 = 2;
+    static constexpr i32 ListState4 = 4;
+    static constexpr i32 ListState1B = 0x1B;
+    static constexpr u16 NoPanelRole = 0xFFFF;
+    static constexpr i32 MenuState = 1;          // the command menu
+    static constexpr i32 MenuFixedCommands = 5;  // before the accessory commands
+    static constexpr i32 MenuStepMost = 10;
+    static constexpr i32 GatheringCommands = 2;  // the role that took 蓄勁 has commands 1 and 2
+    static constexpr std::size_t AccessorySlots = 2;
+    static constexpr u16 GatherCommand = 0x27;      // 蓄勁: below kGatherLeast percent the command is off
+    static constexpr u16 StrikeBackCommand = 0x28;  // 逆攻 (釋放 while the meter shows)
+    static constexpr u16 FuseCommand = 0x29;        // 融合: off without escorts
+    static constexpr i32 TargetState = 3;           // battle states of the menu
+    static constexpr i32 TalkState = 7;
+    static constexpr i32 SkillListState = 8;
+    static constexpr i32 SpellCommand = 2;  // the menu commands that open a list
+    static constexpr i32 ItemCommand = 3;
+    static constexpr i32 SkillCommand = 4;
+    static constexpr u16 NoTalkRole = 0xFFFF;
+    static constexpr i32 ListRows = 5;
+    static constexpr i32 ListSlideStart = 0x50;    // the lists of states 0x29 and 0x50 slide in again from this
+    static constexpr u8 RefineOptionTaken = 0x80;  // refineOptionsOpen once a 煉妖 choice was taken (MenuConfirm)
+    static constexpr i32 EscortRows = 2;
+    static constexpr i32 RefineMenuCommand = 6;
+    static constexpr i32 OpenListRows = 4;
+    static constexpr i32 AttackCommand = 1;
+    static constexpr i32 GuardCommand = 5;
+    static constexpr i32 AimedCommand15 = 0x15;
+    static constexpr i32 BaitOption = 2;    // 誘餌: state 0x50
+    static constexpr int FuseCategory = 3;  // the object categories of SelectObject for 融合 and 誘餌
+    static constexpr int BaitCategory = 6;
+    static constexpr i32 LeaveCommand = 0x11;
+    static constexpr i32 LeaveState = 6;
+    static constexpr i32 GroupAttackCommand = 0x18;  // 群攻 (AccessoryKind::GroupAttack): aims at the whole enemy side
+    static constexpr int RefusalMessageFlags = BattleMessage::BlackBar | BattleMessage::Centered;
+    static constexpr i32 TalkOrder = 0x63;
+    static constexpr i32 EndCraft = 0x62;  // battle states of the end
+    static constexpr i32 EndVictory = 0x64;
+    static constexpr i32 EndLevelUps = 0x65;
+    static constexpr i32 EndLoot = 0x66;
+    static constexpr i32 EndStats = 0x6E;
+    static constexpr i32 EndNewSpell = 0x6F;
+    static constexpr i32 EndSpecials = 0x70;
+    static constexpr i32 EndMastery = 0x71;
+    static constexpr i32 EndMessageFrames = 0x14;
+    static constexpr i16 LearnedPose = 4;  // the pose of a learned skill (0x00471B93, 0x00475FAC, 0x0047606C)
+    static constexpr u16 RetreatMark = 0x4000;
     static constexpr std::size_t TextBytes = 64;
     static constexpr u16 DefaultLevelCap = 0x3C;
     static constexpr int FieldHeight = 0x180;  // the rows of the battle field above the panels

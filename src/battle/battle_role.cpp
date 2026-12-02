@@ -9,7 +9,6 @@
 #include "audio/audio_manager.h"
 #include "audio/sound_effects.h"
 #include "battle/battle_message.h"
-#include "battle/battle_role_constants.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
 #include "battle/smooth/smooth_draw.h"
@@ -158,7 +157,7 @@ constexpr u16 kFurySound = 0x2FD;
 // Regenerate: the gains show 6 frames apart.
 constexpr u16 kRegenerateDelay = 6;
 
-// UseAccessorySkill: the accessoryCommands bit of each accessory kind (RepeatAttack is kRepeatAttack).
+// UseAccessorySkill: the accessoryCommands bit of each accessory kind (RepeatAttack is BattleRole::RepeatAttackBit).
 constexpr u32 kAccessoryBit16 = 0x2;
 constexpr u32 kAccessoryBit17 = 0x4;
 constexpr u32 kAccessoryBit18 = 0x8;
@@ -766,8 +765,8 @@ void BattleRole::TakeMagicCommand()
 
 // swd3e.exe 0x00485F30: a strike of the role on `target`: the weapon's proficiency takes a step unless the talisman
 // ghost strikes (its bonus adds to a hit that does damage), an evadable strike may be evaded (8 in 10 under
-// Blind) unless the role struck already this turn, and the damage (at most kMaxDamage) adds to the hit's damage
-// and shows on the target, which then staggers
+// Blind) unless the role struck already this turn, and the damage (at most BattleUnit::MaxHitDamage) adds to the hit's
+// damage and shows on the target, which then staggers
 void BattleRole::Strike(BattleServices& services, BattleUnit& target, int evadable)
 {
     BattleState& battle = services.state;
@@ -804,9 +803,9 @@ void BattleRole::Strike(BattleServices& services, BattleUnit& target, int evadab
         battle.lastDamage = damage;
     }
 
-    if (damage >= kMaxDamage)
+    if (damage >= BattleUnit::MaxHitDamage)
     {
-        damage = kMaxDamage;
+        damage = BattleUnit::MaxHitDamage;
         battle.lastDamage = damage;
     }
 
@@ -901,9 +900,9 @@ void BattleRole::StartAbsorb(BattleServices& services, BattleUnit& source)
     const u16 height = this->absorbSource->height;
     effect.bursts = height >= kTallPicture ? static_cast<u16>(height >> 1) : static_cast<u16>(height - kShortBurstCut);
     effect.divisor = kAbsorbDivisor;
-    effect.tintRed = kAbsorbTint;
-    effect.tintGreen = kAbsorbTint;
-    effect.tintBlue = kAbsorbTint;
+    effect.tintRed = BattleRole::AbsorbTint;
+    effect.tintGreen = BattleRole::AbsorbTint;
+    effect.tintBlue = BattleRole::AbsorbTint;
     effect.flags = kAbsorbFlags;
 
     if (source.Mirrored() == 1)
@@ -1122,9 +1121,9 @@ int BattleRole::CanAbsorb(BattleServices& services, const BattleUnit& target) co
 
 // swd3e.exe 0x004834A0: one frame of the role's direct attack (pose kDirectAttackAction in the stand act) at its
 // place, the shadow at the target's height. When the act strikes or follows up, the hit lands at once: its damage
-// (at most kMaxDamage, without the proficiency bonus and counted even when no number shows) adds to the hit's damage
-// and shows on the target, and the follow-up act (act 0x1C9A) is placed on the target and drawn each frame; 1 (the
-// acts cleared) once the stand act waits after it.
+// (at most BattleUnit::MaxHitDamage, without the proficiency bonus and counted even when no number shows) adds to the
+// hit's damage and shows on the target, and the follow-up act (act 0x1C9A) is placed on the target and drawn each
+// frame; 1 (the acts cleared) once the stand act waits after it.
 int BattleRole::DirectAttack(BattleServices& services, BattleUnit& target)
 {
     smooth::Scene scene;
@@ -1161,8 +1160,8 @@ int BattleRole::MagicFrame(BattleServices& services, BattleUnit& target)
 // the magic act (slot act 8) over its shadow until it follows up; then it glows away (stage bit 1: additive, glowLevel
 // down to kBeamGlowEnd) while the rising act kRiseAct (slot act 9) brightens from slotTint -0x1F above the role
 // (stage bit 2). Stage 4 sends kRiseAct flying (speeding) into the target; on arrival the hit lands (at most
-// kMaxDamage, counted even when no number shows), and stage 0x4000 draws the impact act kImpactAct on the target until
-// it waits. Stage 0x2000 fades the last picture back in with the magic act's flags, 2 a frame up to 0.
+// BattleUnit::MaxHitDamage, counted even when no number shows), and stage 0x4000 draws the impact act kImpactAct on the
+// target until it waits. Stage 0x2000 fades the last picture back in with the magic act's flags, 2 a frame up to 0.
 int BattleRole::BeamSpellFrame(BattleServices& services, BattleUnit& target)
 {
     smooth::Scene scene;
@@ -1526,7 +1525,7 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
     switch (static_cast<AccessoryKind>(kind))
     {
         case AccessoryKind::RepeatAttack:
-            this->accessoryCommands |= kRepeatAttack;
+            this->accessoryCommands |= BattleRole::RepeatAttackBit;
             this->commandA = 1;
             this->AccessoryProficiency(kind, proficiency);
             this->StepAccessoryCounters(proficiency, kind, kAccessoryStep);
@@ -2205,13 +2204,13 @@ int BattleRole::Pose36Frame(BattleServices& services)
     pose.view = 0;
     smooth::Scene scene;
     smooth::ScenePainter painter(services, scene);
-    const int shadowHeight = picture.height / kShadowShare;
+    const int shadowHeight = picture.height / BattleUnit::ShadowShare;
     DrawOptions& options = painter.Options();
     options.scaleHeight = shadowHeight;
-    options.tintRed = kShadowTint;
-    options.tintGreen = kShadowTint;
-    options.tintBlue = kShadowTint;
-    options.shear = picture.height >> kShadowShearShift;
+    options.tintRed = BattleUnit::ShadowTint;
+    options.tintGreen = BattleUnit::ShadowTint;
+    options.tintBlue = BattleUnit::ShadowTint;
+    options.shear = picture.height >> BattleUnit::ShadowShearShift;
     this->shadowMode = (flags & (Painter::RleSource | Painter::Mirror | Painter::Flip)) | Painter::Shadow;
     painter.SetSource(picture.data.data());
     painter.DrawPicture(left, this->placement.y - shadowHeight, picture.width, picture.height, this->shadowMode);

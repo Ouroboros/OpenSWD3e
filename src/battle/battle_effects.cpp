@@ -9,7 +9,6 @@
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
 #include "battle/battle_unit.h"
-#include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_draw.h"
 #include "config/config.h"
 #include "core/format.h"
@@ -353,7 +352,7 @@ int BattleUnit::CanTakeEffect(BattleServices& services, const SkillScript& skill
         }
 
         if ((ailment & SkillScript::StoneAilment) != 0 || (buffs & SkillScript::Invisible) != 0 ||
-            (this->stateFlags & kFlag2BC0Poison) != 0)
+            (this->stateFlags & BattleUnit::Flag2BC0Poison) != 0)
         {
             return 0;
         }
@@ -408,7 +407,7 @@ int BattleUnit::CanTakeEffect(BattleServices& services, const SkillScript& skill
     if ((status & BattleUnit::StatsScaled) != 0)
     {
         if ((ailment & kStatsScaledOpen) == 0 && (ailment & kStatsScaledOpen2) == 0 &&
-            (this->stateFlags & kFlag2BC0Poison) == 0)
+            (this->stateFlags & BattleUnit::Flag2BC0Poison) == 0)
         {
             return 0;
         }
@@ -438,7 +437,8 @@ int BattleUnit::CanTakeEffect(BattleServices& services, const SkillScript& skill
         return 0;
     }
 
-    if ((this->stateFlags & kFlag2BC0Poison) != 0 && (HighByte(ailment) & HighByte(SkillScript::PoisonAilment)) != 0)
+    if ((this->stateFlags & BattleUnit::Flag2BC0Poison) != 0 &&
+        (HighByte(ailment) & HighByte(SkillScript::PoisonAilment)) != 0)
     {
         return 0;
     }
@@ -725,7 +725,7 @@ void BattleUnit::StartAilment(BattleServices& services, EffectNode& node)
             break;
 
         case SkillScript::LastingPoisonAilment:
-            this->stateFlags |= kFlag2BC0Poison;
+            this->stateFlags |= BattleUnit::Flag2BC0Poison;
             this->poisonBase = static_cast<i16>(node.value);
             this->poisonLevel = 0;
             node.bits = SkillScript::PoisonAilment;
@@ -746,7 +746,7 @@ void BattleUnit::StartAilment(BattleServices& services, EffectNode& node)
 // ten turns. The tail of the effects is walked first, for nothing.
 int BattleUnit::AddPoison(BattleServices& services, i16 base, u8 level)
 {
-    if ((this->stateFlags & kFlag2BC0Poison) != 0)
+    if ((this->stateFlags & BattleUnit::Flag2BC0Poison) != 0)
     {
         return 0;
     }
@@ -776,7 +776,7 @@ int BattleUnit::AddPoison(BattleServices& services, i16 base, u8 level)
         node.turns = kNamedPoisonTurns;
     }
 
-    this->stateFlags |= kFlag2BC0Poison;
+    this->stateFlags |= BattleUnit::Flag2BC0Poison;
     this->status |= BattleUnit::Poisoned;
     node.icon = LastingPoisonIcon;
     return 1;
@@ -1512,7 +1512,7 @@ void BattleUnit::ExpireEffects(BattleServices& services, int clearAll)
 
                 case SkillScript::PoisonAilment:
                     this->status &= ~BattleUnit::Poisoned;
-                    this->stateFlags &= ~kFlag2BC0Poison;
+                    this->stateFlags &= ~BattleUnit::Flag2BC0Poison;
                     this->poisonTurns = 0;
                     break;
 
@@ -1568,7 +1568,7 @@ void BattleUnit::ExpireEffects(BattleServices& services, int clearAll)
                 case SkillScript::AttackDown:
                     end(kAttackDownEnd, kEndFlags);
                     this->status &= ~BattleUnit::AttackDown;
-                    this->accessoryCommands &= ~kAttackDownIgnored;
+                    this->accessoryCommands &= ~BattleUnit::AttackDownIgnored;
                     this->attackShift = 0;
                     break;
 
@@ -1896,7 +1896,7 @@ int BattleUnit::EnrageFrame(BattleServices& services)
     }
 
     services.audio.PlaySound(act.view, services.config.soundVolume);
-    services.audio.SetSoundPan(act.view, -kFadePan);
+    services.audio.SetSoundPan(act.view, -BattleUnit::FadePan);
     act.view = 0;
     this->picture = services.archive.GetPicture(act.frame, act.picture);
 

@@ -84,6 +84,14 @@ public:
     }};
 
     // The texts of the battle (Big5 in the executable; UTF-8 here, converted where drawn).
+    static constexpr int FrameThickness = 8;
+    static constexpr int FrameBorder = BattleMessage::Frame | FrameThickness;
+    static constexpr int ShadeMargin = 4;
+    static constexpr i32 RiseStart = -0x20;  // a rising message starts here and is gone above it
+    static constexpr int ShadeBlue = 4;
+    static constexpr int ShadeGreen = 4;
+    static constexpr int ShadeRed = 0;
+    static constexpr char ColorCode = '$';
     // 0x004BF884
     static constexpr std::string_view LootLine = "%-12s X %2d";
     static constexpr std::u8string_view LootTitle = u8"戰利品";                  // 0x004BF890

@@ -1,7 +1,6 @@
 #include "audio/audio_manager.h"
 #include "battle/battle_services.h"
 #include "battle/battle_unit.h"
-#include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_draw.h"
 #include "config/config.h"
 #include "draw/painter.h"
@@ -168,7 +167,10 @@ int BattleUnit::KnockBackFrame(BattleServices& services)
     if (this->hurtStep == 0)
     {
         services.audio.PlaySound(kKnockBackSound, services.config.soundVolume);
-        services.audio.SetSoundPan(kKnockBackSound, this->kind == BattleUnit::PartyRole ? kFadePan : -kFadePan);
+        services.audio.SetSoundPan(
+            kKnockBackSound,
+            this->kind == BattleUnit::PartyRole ? BattleUnit::FadePan : -BattleUnit::FadePan
+        );
     }
 
     const int y = this->placement.y - act.y;
@@ -203,13 +205,13 @@ int BattleUnit::KnockBackFrame(BattleServices& services)
         smooth::Scene scene;
         smooth::ScenePainter painter(services, scene);
         painter.SetSource(picture.data.data());
-        const int shadowHeight = picture.height / kShadowShare;
+        const int shadowHeight = picture.height / BattleUnit::ShadowShare;
         DrawOptions& options = painter.Options();
         options.scaleHeight = shadowHeight;
-        options.shear = picture.height >> kShadowShearShift;
-        options.tintRed = kShadowTint;
-        options.tintGreen = kShadowTint;
-        options.tintBlue = kShadowTint;
+        options.shear = picture.height >> BattleUnit::ShadowShearShift;
+        options.tintRed = BattleUnit::ShadowTint;
+        options.tintGreen = BattleUnit::ShadowTint;
+        options.tintBlue = BattleUnit::ShadowTint;
         this->shadowMode = (this->drawFlags & (Painter::RleSource | Painter::Mirror | Painter::Flip)) | Painter::Shadow;
         painter.DrawPicture(x, this->placement.y - shadowHeight, picture.width, picture.height, this->shadowMode);
 
@@ -237,7 +239,7 @@ int BattleUnit::KnockBackFrame(BattleServices& services)
     this->hurtStep = 0;
     this->trails[kKnockBackTrail].started = 0;
     this->inAction = 0;
-    this->stateFlags &= ~kFlag2BC0Blocked;
+    this->stateFlags &= ~BattleUnit::Flag2BC0Blocked;
     act = ActState{};
     return 1;
 }

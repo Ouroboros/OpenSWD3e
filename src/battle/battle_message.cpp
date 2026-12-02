@@ -1,7 +1,6 @@
 #include "battle/battle_message.h"
 
 #include "battle/battle_hud.h"
-#include "battle/battle_message_constants.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
 #include "battle/smooth/smooth_draw.h"
@@ -17,6 +16,18 @@ namespace swd3e
 
 namespace
 {
+
+constexpr int kSmallPanelSide = 0x34;  // DrawSmallPanel, DrawTallPanel, DrawWidePanel: the boxes and their frames
+constexpr int kSmallFrameRight = 0x30;
+constexpr int kSmallFrameBottom = 0x32;
+constexpr int kTallPanelWidth = 0x64;
+constexpr int kTallPanelHeight = 0xC8;
+constexpr int kTallFrameRight = 0x60;
+constexpr int kTallFrameBottom = 0xC4;
+constexpr int kWidePanelWidth = 0x82;
+constexpr int kWidePanelHeight = 0x1E;
+constexpr int kWideFrameRight = 0x7A;
+constexpr int kWideFrameBottom = 0x18;
 
 constexpr i32 kRiseSpeed = 1;              // the speed a rising message starts with
 constexpr i32 kStackStep = 0x20;           // a Stacked message sits this much lower per Centered one shown
@@ -161,17 +172,28 @@ int BattleMessages::DrawSlidPanel(
     }
 
     const int left = x - battle.menuSlide;
-    smooth::Box(this->painter, left, y, width, height, kShadeRed, kShadeGreen, kShadeBlue, FillMode::Quarter, scene);
+    smooth::Box(
+        this->painter,
+        left,
+        y,
+        width,
+        height,
+        BattleMessages::ShadeRed,
+        BattleMessages::ShadeGreen,
+        BattleMessages::ShadeBlue,
+        FillMode::Quarter,
+        scene
+    );
     smooth::WindowFrame(
         this->painter,
         this->archive,
         this->panelAct.frame,
-        left + kShadeMargin,
-        y + kShadeMargin,
+        left + BattleMessages::ShadeMargin,
+        y + BattleMessages::ShadeMargin,
         left + frameRight,
         y + frameBottom,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
     return left;
@@ -198,9 +220,9 @@ bool BattleMessages::DrawWidePanel(int x, int y, smooth::Scene& scene)
         top,
         kWidePanelWidth,
         kWidePanelHeight,
-        kShadeRed,
-        kShadeGreen,
-        kShadeBlue,
+        BattleMessages::ShadeRed,
+        BattleMessages::ShadeGreen,
+        BattleMessages::ShadeBlue,
         FillMode::Quarter,
         scene
     );
@@ -208,12 +230,12 @@ bool BattleMessages::DrawWidePanel(int x, int y, smooth::Scene& scene)
         this->painter,
         this->archive,
         this->panelAct.frame,
-        x + kShadeMargin,
-        top + kShadeMargin,
+        x + BattleMessages::ShadeMargin,
+        top + BattleMessages::ShadeMargin,
         x + kWideFrameRight,
         top + kWideFrameBottom,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
     return battle.menuSlide <= 0;
@@ -277,7 +299,7 @@ void BattleMessages::Append(std::unique_ptr<BattleMessage> message, int x, int y
     if ((flags & BattleMessage::Rise) != 0)
     {
         message->y = kRiseSpeed;
-        message->slideY = kRiseStart;
+        message->slideY = BattleMessages::RiseStart;
     }
 
     if ((message->flags & BattleMessage::Stacked) != 0)
@@ -299,7 +321,7 @@ void BattleMessages::Append(std::unique_ptr<BattleMessage> message, int x, int y
 
     for (std::size_t at = 0; at < kCodeSearch && at < text.size(); ++at)
     {
-        if (text[at] == kColorCode)
+        if (text[at] == BattleMessages::ColorCode)
         {
             message->colored = 1;
             message->length -= kCodeBytes;

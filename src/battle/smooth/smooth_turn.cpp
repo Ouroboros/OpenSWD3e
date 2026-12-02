@@ -5,7 +5,6 @@
 #include <span>
 #include <string>
 
-#include "battle/battle_turn_constants.h"
 #include "battle/smooth/smooth_hud.h"
 #include "battle/smooth/smooth_messages.h"
 #include "core/fault.h"
@@ -23,6 +22,8 @@ namespace swd3e::smooth
 
 namespace
 {
+
+constexpr u16 kGaugePixel = 0xEEEE;
 
 constexpr u32 kDebugGaugeGreen = 0x18;
 
@@ -168,8 +169,10 @@ void TurnFrame::DrawCommandMenuAdvance(int x, int y, int cursor, Scene& scene)
     auto entry = [&game, &battle, &font, &highlight, x, y, cursor](std::size_t at, std::u8string_view name)
     {
         const u16 color = battle.commandEnabled[at] == 1 ? battle.lightColor : battle.darkColor;
-        const int left = x + kMenuColumnWidth * static_cast<int>(at % static_cast<std::size_t>(kMenuColumns));
-        const int top = y + kMenuRowHeight * static_cast<int>(at / static_cast<std::size_t>(kMenuColumns));
+        const int left = x + BattleState::MenuColumnWidth *
+                                 static_cast<int>(at % static_cast<std::size_t>(BattleState::MenuColumns));
+        const int top =
+            y + BattleState::MenuRowHeight * static_cast<int>(at / static_cast<std::size_t>(BattleState::MenuColumns));
         font.DrawText(game.drawSurface, left, top, name, color, TextFont::BoldShadow);
 
         if (static_cast<int>(at) + 1 == cursor)
@@ -192,14 +195,14 @@ void TurnFrame::DrawCommandMenuAdvance(int x, int y, int cursor, Scene& scene)
             continue;
         }
 
-        u8& enabled = battle.commandEnabled[kFixedCommands + listed];
+        u8& enabled = battle.commandEnabled[BattleState::FixedCommands + listed];
 
         if (role.CanUseAccessory(battle.commandKinds[listed]) != 1 || enabled != 1)
         {
             enabled = 0;
         }
 
-        entry(kFixedCommands + listed, name);
+        entry(BattleState::FixedCommands + listed, name);
     }
 
     // A choice of a listed command covers the menu.
@@ -213,7 +216,7 @@ void TurnFrame::DrawCommandMenuAdvance(int x, int y, int cursor, Scene& scene)
     {
         for (std::size_t at = 0; at < names.size(); ++at)
         {
-            const int rowTop = top + kMenuRowHeight * static_cast<int>(at);
+            const int rowTop = top + BattleState::MenuRowHeight * static_cast<int>(at);
             font.DrawText(game.drawSurface, left + 4, rowTop + 1, names[at], battle.lightColor, TextFont::BoldShadow);
 
             if (static_cast<i32>(at) + 1 == row)
@@ -225,7 +228,7 @@ void TurnFrame::DrawCommandMenuAdvance(int x, int y, int cursor, Scene& scene)
 
     if (battle.ghostOrdersOpen == 1)
     {
-        battle.menuCommand = kGhostMenuEntry;
+        battle.menuCommand = BattleState::GhostMenuEntry;
         cover();
         const int left = game.battleMessages.DrawTallPanel(kGhostOrdersX, kGhostOrdersY, scene);
         column(std::span(BattleState::GhostOrderNames), left, kGhostOrdersTop, battle.ghostOrderRow);
@@ -246,7 +249,7 @@ void TurnFrame::DrawCommandMenuAdvance(int x, int y, int cursor, Scene& scene)
         {
             for (std::size_t at = 0; at < BattleMessages::ElementNames.size(); ++at)
             {
-                const int left = kElementsLeft + kMenuRowHeight * static_cast<int>(at);
+                const int left = kElementsLeft + BattleState::MenuRowHeight * static_cast<int>(at);
                 const std::u8string_view name = BattleMessages::ElementNames[at];
                 font.DrawText(
                     game.drawSurface,
@@ -432,7 +435,7 @@ void TurnFrame::DrawControlMenuAdvance(int x, int y, int cursor, Scene& scene)
         game.drawSurface,
         x,
         y - kControlTitleTextUp,
-        Big5(BattleState::AccessoryCommandNames[kControlCommand - kFirstAccessoryCommand]),
+        Big5(BattleState::AccessoryCommandNames[BattleState::ControlCommand - BattleState::FirstAccessoryCommand]),
         Painter::WhitePixel,
         TextFont::BoldOutline
     );
@@ -452,7 +455,7 @@ void TurnFrame::DrawControlMenuAdvance(int x, int y, int cursor, Scene& scene)
     int number = 1;
     int top = y;
 
-    for (int choice = 0; choice < kControlObjects; ++choice)
+    for (int choice = 0; choice < BattleState::ControlObjects; ++choice)
     {
         std::string name;
         u32 id = 0;
@@ -464,7 +467,7 @@ void TurnFrame::DrawControlMenuAdvance(int x, int y, int cursor, Scene& scene)
 
         ++shown;
         ++number;
-        top += kListRowHeight;
+        top += BattleState::ListRowHeight;
         entry(top, name, cursor == number);
 
         if (cursor == number)
@@ -475,9 +478,9 @@ void TurnFrame::DrawControlMenuAdvance(int x, int y, int cursor, Scene& scene)
     }
 
     number = shown + 1;
-    top = y + kListRowHeight * shown;
+    top = y + BattleState::ListRowHeight * shown;
 
-    for (int choice = 0; choice < kControlSkills; ++choice)
+    for (int choice = 0; choice < BattleState::ControlSkills; ++choice)
     {
         std::string name;
 
@@ -488,7 +491,7 @@ void TurnFrame::DrawControlMenuAdvance(int x, int y, int cursor, Scene& scene)
 
         ++shown;
         ++number;
-        top += kListRowHeight;
+        top += BattleState::ListRowHeight;
         entry(top, WinFormat(kSpecialFormat, {choice + 1}), cursor == number);
 
         if (cursor == number)
@@ -499,7 +502,7 @@ void TurnFrame::DrawControlMenuAdvance(int x, int y, int cursor, Scene& scene)
     }
 
     const int last = shown + 1;
-    entry(y + kListRowHeight * last, Big5(kReleaseName), cursor == last + 1);
+    entry(y + BattleState::ListRowHeight * last, Big5(kReleaseName), cursor == last + 1);
     font.SetBackground(TextFont::NoBackground);
 }
 
@@ -607,7 +610,7 @@ void TurnFrame::DrawBattleDebugAdvance(Scene& scene)
                     {hitPoints, static_cast<i32>(enemy.CaughtCount()), static_cast<i32>(enemy.GetCommandA()), level}
                 )
             );
-            y += kListRowHeight;
+            y += BattleState::ListRowHeight;
         }
 
         y = kDebugTop;
@@ -620,42 +623,42 @@ void TurnFrame::DrawBattleDebugAdvance(Scene& scene)
                 y,
                 WinFormat(kRoleDebugLine, {static_cast<i32>(role.CaughtCount()), static_cast<i32>(role.GetCommandA())})
             );
-            y += kListRowHeight;
+            y += BattleState::ListRowHeight;
         }
 
         const auto enemies = static_cast<int>(battle.enemyCount);
         const auto units = static_cast<int>(battle.enemyCount + battle.roleCount);
-        const int recordsY = kListRowHeight * enemies + kDebugTop;
+        const int recordsY = BattleState::ListRowHeight * enemies + kDebugTop;
         text(kDebugTop, recordsY, Big5(kAttackOrder));
 
         for (int at = 0; at < units; ++at)
         {
             text(
-                kDebugListX + kListRowHeight * at,
+                kDebugListX + BattleState::ListRowHeight * at,
                 recordsY,
                 WinFormat(kDebugNumber, {battle.slotRecords[static_cast<std::size_t>(at)].unit})
             );
         }
 
-        const int partyY = kListRowHeight * enemies + kDebugPartyRow;
+        const int partyY = BattleState::ListRowHeight * enemies + kDebugPartyRow;
         text(kDebugTop, partyY, Big5(kPartyOrder));
 
         for (u32 at = 0; at < battle.roleCount; ++at)
         {
             text(
-                kDebugPartyX + kListRowHeight * static_cast<int>(at),
+                kDebugPartyX + BattleState::ListRowHeight * static_cast<int>(at),
                 partyY,
                 WinFormat(kDebugNumber, {battle.roleOrder[at]})
             );
         }
 
-        const int drawY = kListRowHeight * enemies + kDebugDrawRow;
+        const int drawY = BattleState::ListRowHeight * enemies + kDebugDrawRow;
         text(kDebugTop, drawY, Big5(kDrawOrder));
 
         for (int at = 0; at < units; ++at)
         {
             text(
-                kDebugListX + kListRowHeight * at,
+                kDebugListX + BattleState::ListRowHeight * at,
                 drawY,
                 WinFormat(kDebugNumber, {battle.drawOrder[static_cast<std::size_t>(at)]})
             );
@@ -784,7 +787,7 @@ void TurnFrame::DrawCommandPanelAdvance(i32 nameIndex, Scene& scene)
     i32 grown = battle.menuGrow;
 
     // swd3e: the menu opens at its place.
-    if (grown != kMenuOpened)
+    if (grown != BattleState::MenuOpened)
     {
         if (battle.unk5772AC == 0)
         {
@@ -795,10 +798,10 @@ void TurnFrame::DrawCommandPanelAdvance(i32 nameIndex, Scene& scene)
         battle.menuY = BattleState::MenuHomeY;
     }
 
-    if (grown >= kMenuOpened)
+    if (grown >= BattleState::MenuOpened)
     {
-        grown = kMenuOpened;
-        battle.menuGrow = kMenuOpened;
+        grown = BattleState::MenuOpened;
+        battle.menuGrow = BattleState::MenuOpened;
     }
 
     if (battle.listRows < 0)
@@ -810,7 +813,7 @@ void TurnFrame::DrawCommandPanelAdvance(i32 nameIndex, Scene& scene)
     const int levels = battle.listedCommands < kShortGaugeCommands ? kShortGaugeLevels : kFullGaugeLevels;
     HudFrame(game.battleHud).DrawTallGaugeAdvance(battle.menuX, battle.menuY, grown, levels, scene);
 
-    if (battle.menuGrow < kMenuOpened)
+    if (battle.menuGrow < BattleState::MenuOpened)
     {
         ++battle.menuGrow;
         --battle.listRows;

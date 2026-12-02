@@ -4,7 +4,6 @@
 #include <array>
 #include <string>
 
-#include "battle/battle_turn_constants.h"
 #include "battle/smooth/smooth_hud.h"
 #include "battle/smooth/smooth_messages.h"
 #include "core/format.h"
@@ -20,6 +19,9 @@ namespace swd3e::smooth
 
 namespace
 {
+
+constexpr std::size_t kStatLines = 7;
+constexpr u16 kRollSound = 0x125;
 
 constexpr int kVictoryShadeExtra = 0x28;  // the 戰鬥勝利 panel
 
@@ -108,7 +110,7 @@ void TurnFrame::DrawVictoryPanelAdvance(Scene& scene)
         game.battleHud.ResetMeter();
         game.audio.Queue().Switch(MusicQueue::Silence, MusicQueue::RepeatList, 0);
         game.audio.StopAllSounds();
-        game.audio.PlaySound(kVictorySound, game.config.soundVolume);
+        game.audio.PlaySound(BattleState::VictorySound, game.config.soundVolume);
 
         for (u32 index = 0; index < battle.enemyCount && battle.allDefeatedByCast == 0; ++index)
         {
@@ -190,7 +192,7 @@ void TurnFrame::DrawVictoryPanelAdvance(Scene& scene)
 
                 if (block.values[RoleBattleBlock::NextSpecial] != RoleBattleBlock::NoSpecial)
                 {
-                    i32& battles = block.values[kBattlesFought];
+                    i32& battles = block.values[BattleState::BattlesFought];
                     ++battles;
 
                     if (battle.enemyCount >= kManyEnemies)
@@ -259,7 +261,7 @@ void TurnFrame::DrawLevelUpPanelAdvance(Scene& scene)
     BattleMessages& messages = game.battleMessages;
     SceneFont font(game.mediumFont, scene);
 
-    if (battle.levelUpRole != kNoLevelUp || battle.learnedPending == 1)
+    if (battle.levelUpRole != BattleState::NoLevelUp || battle.learnedPending == 1)
     {
         messages.panelAct.id = BattleMessages::PanelAct;
         messages.panelAct.action = 0;
@@ -309,7 +311,7 @@ void TurnFrame::DrawLevelUpPanelAdvance(Scene& scene)
     }
 
     if (messages.GrowPanel(TurnFrame::PanelBodyTop, kLevelUpBodyBottom, kLevelUpGrowDivisor) != 1 ||
-        battle.levelUpRole == kNoLevelUp)
+        battle.levelUpRole == BattleState::NoLevelUp)
     {
         return;
     }
@@ -346,7 +348,7 @@ void TurnFrame::DrawLearnedBoxAdvance(std::u8string_view line, bool sound, Scene
 
     if (sound && messages.panelHeight == 0)
     {
-        game.audio.PlaySound(kLearnedSound, game.config.soundVolume);
+        game.audio.PlaySound(BattleState::LearnedSound, game.config.soundVolume);
     }
 
     const auto role = static_cast<std::size_t>(battle.partyRoles[battle.levelUpRole]);
@@ -429,7 +431,7 @@ void TurnFrame::DrawLevelUpStatsAdvance(Scene& scene)
     BattleMessages& messages = game.battleMessages;
     SceneFont font(game.mediumFont, scene);
 
-    if (battle.levelUpRole == kNoLevelUp)
+    if (battle.levelUpRole == BattleState::NoLevelUp)
     {
         return;
     }
@@ -514,7 +516,7 @@ void TurnFrame::DrawLevelUpStatsAdvance(Scene& scene)
         );
     }
 
-    const bool showNow = battle.levelUpFrames == kShowNow;
+    const bool showNow = battle.levelUpFrames == BattleState::ShowNow;
 
     if (showNow)
     {
@@ -522,7 +524,7 @@ void TurnFrame::DrawLevelUpStatsAdvance(Scene& scene)
     }
     else
     {
-        if (battle.levelUpFrames == kRollStart - 1)
+        if (battle.levelUpFrames == BattleState::RollStart - 1)
         {
             rolls[0] = static_cast<i16>(now.maxHitPoints - before.maxHitPoints);
             rolls[1] = static_cast<i16>(now.maxSpirit - before.maxSpirit);
@@ -535,7 +537,7 @@ void TurnFrame::DrawLevelUpStatsAdvance(Scene& scene)
             rolls[8] = static_cast<i16>(now.reaction - before.reaction);
         }
 
-        if (battle.levelUpFrames < kRollStart && ++battle.levelUpFrames < kRollStart)
+        if (battle.levelUpFrames < BattleState::RollStart && ++battle.levelUpFrames < BattleState::RollStart)
         {
             return;
         }

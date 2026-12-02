@@ -1,7 +1,6 @@
 #include <algorithm>
 #include <array>
 
-#include "battle/battle_turn_constants.h"
 #include "battle/smooth/smooth_turn.h"
 #include "core/fault.h"
 #include "game/game.h"
@@ -38,7 +37,7 @@ constexpr int kTargetTagY = 0xE;
 // kinds past the table read the menu variables after it as pointers in the original (deviations.md): no name here.
 std::u8string_view CommandKindName(u16 kind)
 {
-    const auto at = static_cast<std::size_t>(kind - kFirstAccessoryCommand);
+    const auto at = static_cast<std::size_t>(kind - BattleState::FirstAccessoryCommand);
 
     if (at < BattleState::AccessoryCommandNames.size())
     {
@@ -70,7 +69,7 @@ void Game::ScrollListBack()
         }
     };
 
-    if (battle.result == kListState2)
+    if (battle.result == BattleState::ListState2)
     {
         this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
 
@@ -85,12 +84,12 @@ void Game::ScrollListBack()
         return;
     }
 
-    if (battle.result != kListState4)
+    if (battle.result != BattleState::ListState4)
     {
-        if (battle.result != kListState1B)
+        if (battle.result != BattleState::ListState1B)
         {
             // swd3e: the lists of states 0x29 and 0x50 slide in again.
-            if (battle.result != kWaitState29 && battle.result != kWaitState50)
+            if (battle.result != BattleState::WaitState29 && battle.result != BattleState::WaitState50)
             {
                 return;
             }
@@ -162,7 +161,7 @@ void Game::ScrollListForward()
         keepForRole(battle.roleListRow);
     };
 
-    if (battle.result == kListState2)
+    if (battle.result == BattleState::ListState2)
     {
         this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
 
@@ -194,9 +193,9 @@ void Game::ScrollListForward()
         return;
     }
 
-    const bool slides = battle.result == kWaitState29 || battle.result == kWaitState50;
+    const bool slides = battle.result == BattleState::WaitState29 || battle.result == BattleState::WaitState50;
 
-    if (battle.result != kListState4 && battle.result != kListState1B && !slides)
+    if (battle.result != BattleState::ListState4 && battle.result != BattleState::ListState1B && !slides)
     {
         return;
     }
@@ -228,7 +227,7 @@ void Game::ScrollListForward()
         battle.roleListRow = battle.roleListEntries;
     }
 
-    if (battle.result == kListState1B || slides)
+    if (battle.result == BattleState::ListState1B || slides)
     {
         battle.choiceReady = 1;
         return;
@@ -354,7 +353,7 @@ void Game::SelectRoleUnit(int unit)
 {
     BattleState& battle = this->battleState;
 
-    if (battle.result != 0 && battle.anyStateRole == kNoPanelRole)
+    if (battle.result != 0 && battle.anyStateRole == BattleState::NoPanelRole)
     {
         return;
     }
@@ -429,7 +428,7 @@ void Game::MenuRight()
     BattleState& battle = this->battleState;
     battle.mouseMode = 0;
 
-    if (battle.result == kMenuState)
+    if (battle.result == BattleState::MenuState)
     {
         if (battle.ghostOrdersOpen == 1 || battle.refineOptionsOpen == 1)
         {
@@ -446,14 +445,14 @@ void Game::MenuRight()
             return;
         }
 
-        if (battle.menuCommand == kGhostMenuEntry && battle.listedCommands == kGhostListed)
+        if (battle.menuCommand == BattleState::GhostMenuEntry && battle.listedCommands == kGhostListed)
         {
             return;
         }
 
         if (battle.chargingRole == battle.currentUnit)
         {
-            if (++battle.menuCommand > kGatheringCommands)
+            if (++battle.menuCommand > BattleState::GatheringCommands)
             {
                 battle.menuCommand = 1;
             }
@@ -462,18 +461,18 @@ void Game::MenuRight()
         {
             i32 command = battle.menuCommand + 1;
 
-            if (command % kMenuColumns == 1)
+            if (command % BattleState::MenuColumns == 1)
             {
-                command -= kMenuColumns;
+                command -= BattleState::MenuColumns;
             }
 
-            if (command > kMenuFixedCommands)
+            if (command > BattleState::MenuFixedCommands)
             {
                 while (battle.MenuKind(command) == 0)
                 {
-                    if (++command % kMenuColumns == 1)
+                    if (++command % BattleState::MenuColumns == 1)
                     {
-                        command -= kMenuColumns;
+                        command -= BattleState::MenuColumns;
                     }
                 }
             }
@@ -485,9 +484,9 @@ void Game::MenuRight()
         return;
     }
 
-    if (battle.result == kListState2)
+    if (battle.result == BattleState::ListState2)
     {
-        if (++battle.listPage >= kListPages)
+        if (++battle.listPage >= BattleState::ListPages)
         {
             battle.listPage = 0;
         }
@@ -497,7 +496,7 @@ void Game::MenuRight()
         this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 
-    if (battle.result == kListState4)
+    if (battle.result == BattleState::ListState4)
     {
         if (++battle.listRole >= static_cast<i32>(Party::Roles))
         {
@@ -510,9 +509,9 @@ void Game::MenuRight()
         this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 
-    if (battle.result == kWaitState1E)
+    if (battle.result == BattleState::WaitState1E)
     {
-        battle.roleListRow = std::min(battle.roleListRow + kMenuStep, kMenuStepMost);
+        battle.roleListRow = std::min(battle.roleListRow + kMenuStep, BattleState::MenuStepMost);
         this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 }
@@ -526,7 +525,7 @@ void Game::MenuLeft()
     BattleState& battle = this->battleState;
     battle.mouseMode = 0;
 
-    if (battle.result == kMenuState)
+    if (battle.result == BattleState::MenuState)
     {
         if (battle.ghostOrdersOpen == 1 || battle.refineOptionsOpen == 1)
         {
@@ -543,7 +542,7 @@ void Game::MenuLeft()
             return;
         }
 
-        if (battle.menuCommand == kGhostMenuEntry && battle.listedCommands == kGhostListed)
+        if (battle.menuCommand == BattleState::GhostMenuEntry && battle.listedCommands == kGhostListed)
         {
             return;
         }
@@ -552,25 +551,25 @@ void Game::MenuLeft()
         {
             if (--battle.menuCommand < 1)
             {
-                battle.menuCommand = kGatheringCommands;
+                battle.menuCommand = BattleState::GatheringCommands;
             }
         }
         else
         {
             i32 command = battle.menuCommand - 1;
 
-            if (command % kMenuColumns == 0)
+            if (command % BattleState::MenuColumns == 0)
             {
-                command += kMenuColumns;
+                command += BattleState::MenuColumns;
             }
 
-            if (command > kMenuFixedCommands)
+            if (command > BattleState::MenuFixedCommands)
             {
                 while (battle.MenuKind(command) == 0)
                 {
-                    if (--command % kMenuColumns == 0)
+                    if (--command % BattleState::MenuColumns == 0)
                     {
-                        command += kMenuColumns;
+                        command += BattleState::MenuColumns;
                     }
                 }
             }
@@ -582,18 +581,18 @@ void Game::MenuLeft()
         return;
     }
 
-    if (battle.result == kListState2)
+    if (battle.result == BattleState::ListState2)
     {
         if (--battle.listPage < 0)
         {
-            battle.listPage = kListPages - 1;
+            battle.listPage = BattleState::ListPages - 1;
         }
 
         battle.pageListRow = 1;
         this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 
-    if (battle.result == kListState4)
+    if (battle.result == BattleState::ListState4)
     {
         if (--battle.listRole < 0)
         {
@@ -606,7 +605,7 @@ void Game::MenuLeft()
         this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     }
 
-    if (battle.result == kWaitState1E)
+    if (battle.result == BattleState::WaitState1E)
     {
         battle.roleListRow = std::max(battle.roleListRow - kMenuStep, 1);
         this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
@@ -614,12 +613,12 @@ void Game::MenuLeft()
 }
 
 // swd3e.exe 0x00472D50: the command menu of the current role: the five commands enabled; then the listed commands
-// after them: for battle role 0 in the party first 煉妖 (kind kRefineMenuCommand) and, with game flag 0x5A, 符鬼
-// (kGhostMenuCommand), and the accessory commands (kinds kFirstAccessoryCommand..kLastAccessoryCommand of the two
-// accessory slots, named by kind) of the first party role; otherwise those of its own party role. A 逆攻 accessory
-// reads 釋放 while the meter shows, a 融合 one is off without escorts and a 蓄勁 one below 10 percent. 奇術 is off for
-// the role that started the meter until its 逆攻 is fully grown, and without MarkBit8Clear; 絕技 without FuryFull;
-// the listed commands CanUseAccessory refuses are off. A Regressed role keeps 攻擊 and 防禦 only.
+// after them: for battle role 0 in the party first 煉妖 (kind BattleState::RefineMenuCommand) and, with game flag 0x5A,
+// 符鬼 (kGhostMenuCommand), and the accessory commands (kinds BattleState::FirstAccessoryCommand..kLastAccessoryCommand
+// of the two accessory slots, named by kind) of the first party role; otherwise those of its own party role. A 逆攻
+// accessory reads 釋放 while the meter shows, a 融合 one is off without escorts and a 蓄勁 one below 10 percent. 奇術
+// is off for the role that started the meter until its 逆攻 is fully grown, and without MarkBit8Clear; 絕技 without
+// FuryFull; the listed commands CanUseAccessory refuses are off. A Regressed role keeps 攻擊 and 防禦 only.
 void Game::BuildCommandMenu()
 {
     constexpr u16 kLastAccessoryCommand = 0x31;  // swd3e: past the names, kinds 0x2F..0x31 still pass
@@ -638,7 +637,7 @@ void Game::BuildCommandMenu()
     auto add = [&battle](u16 kind, std::u8string_view name) -> u8&
     {
         const std::size_t listed = battle.listedCommands;
-        u8& enabled = battle.commandEnabled[kFixedCommands + listed];
+        u8& enabled = battle.commandEnabled[BattleState::FixedCommands + listed];
         enabled = 1;
         battle.commandNames[listed] = name;
         battle.commandKinds[listed] = kind;
@@ -647,7 +646,7 @@ void Game::BuildCommandMenu()
 
     auto addAccessories = [this, &battle, &role, &add](std::size_t partyRole)
     {
-        for (std::size_t slot = 0; slot < kAccessorySlots; ++slot)
+        for (std::size_t slot = 0; slot < BattleState::AccessorySlots; ++slot)
         {
             const std::unique_ptr<ItemNode>& node =
                 this->party.equipment[partyRole * Party::SlotsPerRole + BattleRole::FirstAccessorySlot + slot];
@@ -655,7 +654,7 @@ void Game::BuildCommandMenu()
             // An empty slot holds the empty entry; a missing one is read through a null pointer in the original.
             const u16 kind = node != nullptr ? node->record.data.actionKind : u16{0};
 
-            if (kind < kFirstAccessoryCommand || kind > kLastAccessoryCommand)
+            if (kind < BattleState::FirstAccessoryCommand || kind > kLastAccessoryCommand)
             {
                 continue;
             }
@@ -663,14 +662,14 @@ void Game::BuildCommandMenu()
             const std::size_t listed = battle.listedCommands;
             u8& enabled = add(kind, CommandKindName(kind));
 
-            if (kind == kStrikeBackCommand)
+            if (kind == BattleState::StrikeBackCommand)
             {
                 if (this->battleHud.meterShown == 1)
                 {
                     battle.commandNames[listed] = BattleState::ReleaseCommandName;
                 }
             }
-            else if (kind == kFuseCommand)
+            else if (kind == BattleState::FuseCommand)
             {
                 if (battle.escortCount == 0)
                 {
@@ -678,8 +677,9 @@ void Game::BuildCommandMenu()
                 }
             }
             else if (
-                kind == kGatherCommand &&
-                static_cast<u16>(role.AccessoryProficiency(kGatherCommand, this->ProficiencyList())) < kGatherLeast
+                kind == BattleState::GatherCommand &&
+                static_cast<u16>(role.AccessoryProficiency(BattleState::GatherCommand, this->ProficiencyList())) <
+                    kGatherLeast
             )
             {
                 enabled = 0;
@@ -691,7 +691,7 @@ void Game::BuildCommandMenu()
 
     if (battle.currentUnit == BattleState::FirstRoleUnit && battle.inParty[0] == 1)
     {
-        add(static_cast<u16>(kRefineMenuCommand), BattleState::RefineCommandName);
+        add(static_cast<u16>(BattleState::RefineMenuCommand), BattleState::RefineCommandName);
         battle.listedCommands = 1;
 
         if (this->state.GameFlag(GameState::TalismanGhost))
@@ -708,7 +708,8 @@ void Game::BuildCommandMenu()
     }
 
     if (this->battleHud.meterShown == 1 && battle.meterRole == battle.currentUnit &&
-        static_cast<u16>(role.AccessoryProficiency(kStrikeBackCommand, this->ProficiencyList())) != kFullProficiency)
+        static_cast<u16>(role.AccessoryProficiency(BattleState::StrikeBackCommand, this->ProficiencyList())) !=
+            kFullProficiency)
     {
         battle.commandEnabled[1] = 0;
     }
@@ -727,7 +728,7 @@ void Game::BuildCommandMenu()
     {
         if (role.CanUseAccessory(battle.commandKinds[listed]) == 0)
         {
-            battle.commandEnabled[kFixedCommands + listed] = 0;
+            battle.commandEnabled[BattleState::FixedCommands + listed] = 0;
         }
     }
 
@@ -793,7 +794,7 @@ void Game::MenuCancel()
         battle.unk5772C4 = 0;
         battle.unk5772AC = 0;
         battle.unk5777F0 = 1;
-        battle.listRows = kListRows;
+        battle.listRows = BattleState::ListRows;
     };
 
     if (battle.autoBattle == 1)
@@ -811,7 +812,7 @@ void Game::MenuCancel()
 
         if (battle.currentUnit != 0)
         {
-            battle.result = kMenuState;
+            battle.result = BattleState::MenuState;
             // The rebuild (deviations.md): with the active time battle the menu does not stop the battle, as in swd32.
             battle.turnPending = battle.activeTime ? battle.turnPending : 1;
             battle.battleBusy = battle.activeTime ? battle.battleBusy : 1;
@@ -822,14 +823,14 @@ void Game::MenuCancel()
 
     switch (battle.result)
     {
-        case kMenuState:
+        case BattleState::MenuState:
         {
             const i32 choiceOpen = battle.ghostOrdersOpen | battle.refineOptionsOpen;
 
             if (battle.ghostOrdersOpen == 1)
             {
                 battle.ghostOrdersOpen = 0;
-                battle.menuCommand = kGhostMenuEntry;
+                battle.menuCommand = BattleState::GhostMenuEntry;
                 BattleRole& ghost = this->battleRoles[static_cast<std::size_t>(battle.ghostSlot)];
                 battle.ghostOrderRow = ghost.GhostOrder();
             }
@@ -837,7 +838,7 @@ void Game::MenuCancel()
             if (battle.refineOptionsOpen == 1)
             {
                 battle.refineOptionsOpen = 0;
-                battle.menuCommand = kRefineMenuCommand;
+                battle.menuCommand = BattleState::RefineMenuCommand;
             }
 
             if (battle.elementsOpen == 1)
@@ -861,26 +862,26 @@ void Game::MenuCancel()
             break;
         }
 
-        case kListState2:
-            battle.result = kMenuState;
+        case BattleState::ListState2:
+            battle.result = BattleState::MenuState;
             battle.pageListRow = 1;
             clearList();
             cancelCommand();
             break;
 
-        case kTargetState:
+        case BattleState::TargetState:
         {
-            if (battle.talkRole == kNoTalkRole)
+            if (battle.talkRole == BattleState::NoTalkRole)
             {
-                battle.result = kMenuState;
-                battle.listRows = kListRows;
+                battle.result = BattleState::MenuState;
+                battle.listRows = BattleState::ListRows;
                 battle.unk5772AC = 0;
             }
             else
             {
                 battle.orderedSkill = 0;
                 battle.controlChoice = 0;
-                battle.result = kTalkState;
+                battle.result = BattleState::TalkState;
             }
 
             battle.turnPointer = 1;
@@ -902,37 +903,37 @@ void Game::MenuCancel()
 
             switch (battle.menuCommand)
             {
-                case kSpellCommand:
+                case BattleState::SpellCommand:
                     battle.darkened = 0;
-                    list = kListState2;
+                    list = BattleState::ListState2;
                     break;
 
-                case kItemCommand:
-                    list = kListState4;
+                case BattleState::ItemCommand:
+                    list = BattleState::ListState4;
                     break;
 
-                case kListState1B:
-                    list = kListState1B;
+                case BattleState::ListState1B:
+                    list = BattleState::ListState1B;
                     break;
 
-                case kWaitState1E:
-                    list = kWaitState1E;
+                case BattleState::WaitState1E:
+                    list = BattleState::WaitState1E;
                     break;
 
-                case kSkillCommand:
-                    list = kSkillListState;
+                case BattleState::SkillCommand:
+                    list = BattleState::SkillListState;
                     break;
 
                 default:
                     battle.menuCommand = battle.listReturnCommand;
 
                     // A 煉妖 choice taken (0x80) brings its choices back.
-                    if ((battle.refineOptionsOpen & kRefineOptionTaken) != 0)
+                    if ((battle.refineOptionsOpen & BattleState::RefineOptionTaken) != 0)
                     {
                         closePanels();
                         battle.refineOptionsOpen = 1;
-                        battle.result = kWaitState50;
-                        battle.menuCommand = kRefineMenuCommand;
+                        battle.result = BattleState::WaitState50;
+                        battle.menuCommand = BattleState::RefineMenuCommand;
                         return;
                     }
 
@@ -956,21 +957,21 @@ void Game::MenuCancel()
             return;
         }
 
-        case kListState4:
-            battle.result = kMenuState;
+        case BattleState::ListState4:
+            battle.result = BattleState::MenuState;
             battle.roleListScroll = 0;
-            battle.listRows = kListRows;
+            battle.listRows = BattleState::ListRows;
             battle.unk5772C4 = 0;
             battle.unk5772AC = 0;
             cancelCommand();
             break;
 
-        case kWaitState5:
-            battle.result = kListState4;
+        case BattleState::WaitState5:
+            battle.result = BattleState::ListState4;
             cancelCommand();
             break;
 
-        case kTalkState:
+        case BattleState::TalkState:
             battle.controlCursor = 1;
             battle.menuCommand = 1;
             battle.result = 0;
@@ -978,27 +979,27 @@ void Game::MenuCancel()
             battle.controlRows = kControlRowsStart;
             return;
 
-        case kSkillListState:
-            battle.result = kMenuState;
+        case BattleState::SkillListState:
+            battle.result = BattleState::MenuState;
             battle.roleListRow = 1;
             battle.specialRow = 1;
             clearList();
             cancelCommand();
             break;
 
-        case kTurnState9:
+        case BattleState::TurnState9:
             battle.ghostOrdersOpen = 1;
-            battle.result = kMenuState;
+            battle.result = BattleState::MenuState;
             this->battleEnemies[static_cast<std::size_t>(battle.aimTarget - 1)].SetOutline(0);
             break;
 
-        case kWaitStateA:
-            battle.result = kWaitState29;
+        case BattleState::WaitStateA:
+            battle.result = BattleState::WaitState29;
             cancelCommand();
             break;
 
-        case kListState1B:
-            battle.result = kMenuState;
+        case BattleState::ListState1B:
+            battle.result = BattleState::MenuState;
             battle.menuCommand = battle.listReturnCommand;
             battle.roleListScroll = 0;
             battle.roleListRow = 1;
@@ -1006,17 +1007,17 @@ void Game::MenuCancel()
             cancelCommand();
             break;
 
-        case kWaitState1E:
-            battle.result = kMenuState;
+        case BattleState::WaitState1E:
+            battle.result = BattleState::MenuState;
             battle.menuCommand = battle.listReturnCommand;
             battle.roleListRow = 1;
             clearList();
             cancelCommand();
             break;
 
-        case kWaitState29:
+        case BattleState::WaitState29:
             battle.menuCommand = battle.listReturnCommand;
-            battle.result = kMenuState;
+            battle.result = BattleState::MenuState;
             battle.roleListRow = 1;
             clearList();
             cancelCommand();
@@ -1024,17 +1025,17 @@ void Game::MenuCancel()
             battle.pendingOrders[static_cast<std::size_t>(battle.currentUnit - BattleState::FirstRoleUnit)].atParty = 0;
             break;
 
-        case kWaitState50:
-            battle.result = kMenuState;
+        case BattleState::WaitState50:
+            battle.result = BattleState::MenuState;
             battle.refineOptionsOpen = 1;
-            battle.menuCommand = kRefineMenuCommand;
+            battle.menuCommand = BattleState::RefineMenuCommand;
             return;
 
         default:
             break;
     }
 
-    if (battle.result != kMenuState)
+    if (battle.result != BattleState::MenuState)
     {
         closePanels();
     }
@@ -1249,7 +1250,7 @@ void Game::MenuUp()
 
     switch (battle.result)
     {
-        case kMenuState:
+        case BattleState::MenuState:
         {
             tick();
 
@@ -1291,10 +1292,10 @@ void Game::MenuUp()
                 return;
             }
 
-            if (command <= kMenuColumns)
+            if (command <= BattleState::MenuColumns)
             {
-                const i32 last = battle.listedCommands + kMenuFixedCommands;
-                command += 2 * kMenuColumns;
+                const i32 last = battle.listedCommands + BattleState::MenuFixedCommands;
+                command += 2 * BattleState::MenuColumns;
                 battle.menuCommand = command;
 
                 if (command <= last)
@@ -1303,7 +1304,7 @@ void Game::MenuUp()
                     return;
                 }
 
-                command -= kMenuColumns;
+                command -= BattleState::MenuColumns;
                 battle.menuCommand = command;
 
                 if (command <= last)
@@ -1314,11 +1315,11 @@ void Game::MenuUp()
             }
 
             battle.choiceReady = 1;
-            battle.menuCommand = command - kMenuColumns;
+            battle.menuCommand = command - BattleState::MenuColumns;
             return;
         }
 
-        case kListState2:
+        case BattleState::ListState2:
             if (--battle.pageListRow >= 1)
             {
                 tick();
@@ -1342,7 +1343,7 @@ void Game::MenuUp()
 
             return;
 
-        case kTargetState:
+        case BattleState::TargetState:
             if (battle.unk577284 == 1)
             {
                 return;
@@ -1352,7 +1353,7 @@ void Game::MenuUp()
             this->AimStep(-1);
             return;
 
-        case kListState4:
+        case BattleState::ListState4:
             if (--battle.roleListRow < 1)
             {
                 battle.roleListRow = battle.roleListEntries != 0 ? 1 : 0;
@@ -1369,18 +1370,18 @@ void Game::MenuUp()
             battle.roleListScrolls[static_cast<std::size_t>(battle.listRole)] = battle.roleListScroll;
             return;
 
-        case kWaitState5:
-        case kWaitStateA:
+        case BattleState::WaitState5:
+        case BattleState::WaitStateA:
             tick();
 
             if (--battle.guardCursor < 1)
             {
-                battle.guardCursor = kEscortRows;
+                battle.guardCursor = BattleState::EscortRows;
             }
 
             return;
 
-        case kTalkState:
+        case BattleState::TalkState:
             battle.orderedSkill = 0;
             battle.controlChoice = 0;
             tick();
@@ -1392,7 +1393,7 @@ void Game::MenuUp()
 
             return;
 
-        case kSkillListState:
+        case BattleState::SkillListState:
             if (battle.specialCount == 0)
             {
                 return;
@@ -1407,12 +1408,12 @@ void Game::MenuUp()
             battle.choiceReady = 1;
             return;
 
-        case kTurnState9:
+        case BattleState::TurnState9:
             tick();
             this->AimGhostStep(-1);
             return;
 
-        case kListState1B:
+        case BattleState::ListState1B:
             if (listUp(battle.roleListRow, battle.roleListScroll, battle.roleListEntries))
             {
                 tick();
@@ -1421,25 +1422,25 @@ void Game::MenuUp()
             battle.choiceReady = 1;
             return;
 
-        case kWaitState1E:
+        case BattleState::WaitState1E:
             if (--battle.roleListRow < 1)
             {
-                battle.roleListRow = kMenuStepMost;
+                battle.roleListRow = BattleState::MenuStepMost;
             }
 
             tick();
             battle.choiceReady = 1;
             return;
 
-        case kWaitState29:
-        case kWaitState50:
+        case BattleState::WaitState29:
+        case BattleState::WaitState50:
             if (listUp(battle.roleListRow, battle.roleListScroll, battle.roleListEntries))
             {
                 tick();
             }
 
             battle.choiceReady = 1;
-            battle.menuSlide = kListSlideStart;
+            battle.menuSlide = BattleState::ListSlideStart;
             return;
 
         default:
@@ -1465,7 +1466,7 @@ void Game::MenuDown()
     // The list cursor of states 2, 4, 0x1B, 0x29 and 0x50 (inline in the original): false when it stopped at the end.
     auto listDown = [](i32& cursor, i32& scroll, i32 entries)
     {
-        if (++cursor <= kListRowsShown)
+        if (++cursor <= BattleState::ListRowsShown)
         {
             if (cursor <= entries)
             {
@@ -1476,21 +1477,21 @@ void Game::MenuDown()
             return false;
         }
 
-        cursor = kListRowsShown;
+        cursor = BattleState::ListRowsShown;
 
-        if (++scroll + kListRowsShown <= entries)
+        if (++scroll + BattleState::ListRowsShown <= entries)
         {
             return true;
         }
 
-        scroll = entries - kListRowsShown;
+        scroll = entries - BattleState::ListRowsShown;
 
         return false;
     };
 
     switch (battle.result)
     {
-        case kMenuState:
+        case BattleState::MenuState:
         {
             tick();
 
@@ -1529,20 +1530,20 @@ void Game::MenuDown()
 
             do
             {
-                command += kMenuColumns;
+                command += BattleState::MenuColumns;
 
                 if (command > kLastMenuCommand)
                 {
                     command -= kLastMenuCommand;
                 }
-            } while (command > kMenuFixedCommands && battle.MenuKind(command) == 0);
+            } while (command > BattleState::MenuFixedCommands && battle.MenuKind(command) == 0);
 
             battle.choiceReady = 1;
             battle.menuCommand = command;
             return;
         }
 
-        case kListState2:
+        case BattleState::ListState2:
             if (listDown(battle.pageListRow, battle.listScroll, static_cast<i8>(battle.listEntries)))
             {
                 tick();
@@ -1551,7 +1552,7 @@ void Game::MenuDown()
             battle.choiceReady = 1;
             return;
 
-        case kTargetState:
+        case BattleState::TargetState:
             if (battle.unk577284 == 1)
             {
                 return;
@@ -1561,7 +1562,7 @@ void Game::MenuDown()
             this->AimStep(1);
             return;
 
-        case kListState4:
+        case BattleState::ListState4:
             if (listDown(battle.roleListRow, battle.roleListScroll, battle.roleListEntries))
             {
                 tick();
@@ -1572,18 +1573,18 @@ void Game::MenuDown()
             battle.choiceReady = 1;
             return;
 
-        case kWaitState5:
-        case kWaitStateA:
+        case BattleState::WaitState5:
+        case BattleState::WaitStateA:
             tick();
 
-            if (++battle.guardCursor > kEscortRows)
+            if (++battle.guardCursor > BattleState::EscortRows)
             {
                 battle.guardCursor = 1;
             }
 
             return;
 
-        case kTalkState:
+        case BattleState::TalkState:
             battle.orderedSkill = 0;
             battle.controlChoice = 0;
             tick();
@@ -1595,7 +1596,7 @@ void Game::MenuDown()
 
             return;
 
-        case kSkillListState:
+        case BattleState::SkillListState:
             if (battle.specialCount == 0)
             {
                 return;
@@ -1610,12 +1611,12 @@ void Game::MenuDown()
             battle.choiceReady = 1;
             return;
 
-        case kTurnState9:
+        case BattleState::TurnState9:
             tick();
             this->AimGhostStep(1);
             return;
 
-        case kListState1B:
+        case BattleState::ListState1B:
             if (listDown(battle.roleListRow, battle.roleListScroll, battle.roleListEntries))
             {
                 tick();
@@ -1624,8 +1625,8 @@ void Game::MenuDown()
             battle.choiceReady = 1;
             return;
 
-        case kWaitState1E:
-            if (++battle.roleListRow > kMenuStepMost)
+        case BattleState::WaitState1E:
+            if (++battle.roleListRow > BattleState::MenuStepMost)
             {
                 battle.roleListRow = 1;
             }
@@ -1634,9 +1635,9 @@ void Game::MenuDown()
             battle.choiceReady = 1;
             return;
 
-        case kWaitState29:
-        case kWaitState50:
-            battle.menuSlide = kListSlideStart;
+        case BattleState::WaitState29:
+        case BattleState::WaitState50:
+            battle.menuSlide = BattleState::ListSlideStart;
 
             if (listDown(battle.roleListRow, battle.roleListScroll, battle.roleListEntries))
             {
@@ -1709,7 +1710,7 @@ void Game::AimStep(int step)
         }
     };
 
-    if (battle.menuCommand == kFuseCommand)
+    if (battle.menuCommand == BattleState::FuseCommand)
     {
         i32 index = step > 0 ? battle.aimTarget : roles - 2;
 
@@ -1850,7 +1851,7 @@ void Game::DrawBattleMenu()
     BattleState& battle = this->battleState;
     BattleHud& hud = this->battleHud;
 
-    if (battle.result == kBattleLost || (battle.currentUnit == 0 && battle.autoBattle != 1))
+    if (battle.result == BattleState::BattleLost || (battle.currentUnit == 0 && battle.autoBattle != 1))
     {
         return;
     }
@@ -1870,7 +1871,7 @@ void Game::DrawBattleMenu()
         {
             // The rebuild (deviations.md): with the active time battle the role waits on the panel until the confirm
             // key opens its menu (ConfirmKey), the battle going on meanwhile.
-            battle.result = kMenuState;
+            battle.result = BattleState::MenuState;
         }
     }
 
@@ -1887,7 +1888,7 @@ void Game::DrawBattleMenu()
         hud.scrollCount = count;
         hud.scrollFirst = first;
 
-        if (count > kListRowsShown)
+        if (count > BattleState::ListRowsShown)
         {
             hud.DrawScrollBar(
                 kListScrollBar,
@@ -1902,7 +1903,7 @@ void Game::DrawBattleMenu()
 
     switch (battle.result)
     {
-        case kMenuState:
+        case BattleState::MenuState:
             if (unit == 0)
             {
                 return;
@@ -1915,7 +1916,7 @@ void Game::DrawBattleMenu()
                     ) != 1)
                 {
                     this->DrawChargePanel(battle.menuX + kChargePanelX, battle.menuY, battle.menuCommand);
-                    battle.menuGrow = kMenuOpened;
+                    battle.menuGrow = BattleState::MenuOpened;
                     return;
                 }
 
@@ -1925,7 +1926,7 @@ void Game::DrawBattleMenu()
             this->DrawCommandPanel(unit - BattleState::FirstRoleUnit);
             return;
 
-        case kListState2:
+        case BattleState::ListState2:
             battle.unk5772C4 = 1;
             this->DrawListTabs(kListX, kListY);
 
@@ -1938,24 +1939,24 @@ void Game::DrawBattleMenu()
             listDrawn();
             return;
 
-        case kTargetState:
+        case BattleState::TargetState:
             this->DrawAimPointers();
             return;
 
-        case kListState4:
+        case BattleState::ListState4:
             battle.unk5772C4 = 1;
             this->DrawItemList(kListX, kListY, battle.roleListRow, battle.roleListScroll);
             listDrawn();
             return;
 
-        case kWaitState5:
+        case BattleState::WaitState5:
             this->DrawEscortList(kEscortListX, kEscortListY);
             return;
 
-        case kLeaveState:
+        case BattleState::LeaveState:
             if (battle.roleActing == 0 && battle.hitsAllRoles == 0)
             {
-                battle.retreat |= kRetreatMark;
+                battle.retreat |= BattleState::RetreatMark;
                 battle.result = 0;
                 battle.currentUnit = 0;
                 battle.battleBusy = 1;
@@ -1964,60 +1965,60 @@ void Game::DrawBattleMenu()
 
             return;
 
-        case kTalkState:
+        case BattleState::TalkState:
             this->DrawControlMenu(battle.menuX + kControlMenuX, battle.menuY + kControlMenuY, battle.controlCursor);
             listDrawn();
             return;
 
-        case kSkillListState:
+        case BattleState::SkillListState:
             battle.unk5772C4 = 1;
             this->DrawSpecialList(kListX, kListY, battle.specialRow);
             listDrawn();
             return;
 
-        case kTurnState9:
+        case BattleState::TurnState9:
             this->DrawGhostAimPointer();
             return;
 
-        case kWaitStateA:
+        case BattleState::WaitStateA:
             this->DrawEscortFusionList(kEscortListX, kEscortListY);
             return;
 
-        case kListState1B:
+        case BattleState::ListState1B:
             battle.unk5772C4 = 1;
             this->DrawThrowList(kListX, kListY, battle.roleListRow, battle.roleListScroll);
             scrollBar(battle.roleListEntries, battle.roleListScroll, kThrowScrollX);
             listDrawn();
             return;
 
-        case kWaitState1E:
+        case BattleState::WaitState1E:
             battle.unk5772C4 = 1;
             this->DrawRefineList(kListX, kListY, battle.roleListRow);
             listDrawn();
             return;
 
-        case kWaitState29:
+        case BattleState::WaitState29:
             battle.unk5772C4 = 1;
             this->DrawTitledItemList(
                 kListX,
                 kListY,
                 battle.roleListRow,
                 battle.roleListScroll,
-                kFuseCategory,
-                BattleState::AccessoryCommandNames[kFuseCommand - kFirstAccessoryCommand]
+                BattleState::FuseCategory,
+                BattleState::AccessoryCommandNames[BattleState::FuseCommand - BattleState::FirstAccessoryCommand]
             );
             listDrawn();
             return;
 
-        case kWaitState50:
+        case BattleState::WaitState50:
             battle.unk5772C4 = 1;
             this->DrawTitledItemList(
                 kListX,
                 kListY,
                 battle.roleListRow,
                 battle.roleListScroll,
-                kBaitCategory,
-                BattleState::RefineOptionNames[kBaitOption - 1]
+                BattleState::BaitCategory,
+                BattleState::RefineOptionNames[BattleState::BaitOption - 1]
             );
             scrollBar(battle.roleListEntries, battle.roleListScroll, kThrowScrollX);
             listDrawn();
@@ -2069,7 +2070,8 @@ void Game::DrawGhostAimPointer()
         enemy.GetOffset(battle.readX, battle.readY);
         battle.aimTarget = battle.actingEnemy + 1;
         battle.aiTarget = battle.actingEnemy + 1;
-        this->battleHud.DrawSlotAnimation(kTurnPointer, 0, rect.x + (rect.width >> 1), rect.y + (rect.height >> 1));
+        this->battleHud
+            .DrawSlotAnimation(BattleState::TurnPointer, 0, rect.x + (rect.width >> 1), rect.y + (rect.height >> 1));
     }
 
     if (battle.choiceReady == 1)
@@ -2130,7 +2132,7 @@ void Game::DrawAimPointers()
                     role.GetShadowRect(this->battleServices, rect);
                     role.SetOutline(1);
                     hud.DrawSlotAnimation(
-                        kTurnPointer,
+                        BattleState::TurnPointer,
                         static_cast<int>(index),
                         rect.x + (rect.width >> 1),
                         rect.y + (rect.height >> 1)
@@ -2156,7 +2158,7 @@ void Game::DrawAimPointers()
             // The original draws the pointer at the enemy's anchor when it has one, off the enemy for some (below a
             // floating one); the rebuild draws it at the middle as for a single enemy (deviations.md).
             hud.DrawSlotAnimation(
-                kTurnPointer,
+                BattleState::TurnPointer,
                 static_cast<int>(index),
                 rect.x + (rect.width >> 1),
                 rect.y + (rect.height >> 1)
@@ -2182,7 +2184,7 @@ void Game::DrawAimPointers()
 
             if (++tries >= battle.enemyCount)
             {
-                battle.result = kMenuState;
+                battle.result = BattleState::MenuState;
                 break;
             }
 
@@ -2224,7 +2226,7 @@ void Game::DrawAimPointers()
             enemy.GetOffset(battle.readX, battle.readY);
             battle.aimTarget = battle.actingEnemy + 1;
 
-            if (battle.menuCommand == kRefineMenuCommand || battle.menuCommand == kWaitState50)
+            if (battle.menuCommand == BattleState::RefineMenuCommand || battle.menuCommand == BattleState::WaitState50)
             {
                 // The rebuild (deviations.md): with [game] free_creatures every enemy may be taken.
                 battle.turnPointer = this->config.freeCreatures || enemy.IsAbsorbable() ? 1 : 0;
@@ -2232,7 +2234,7 @@ void Game::DrawAimPointers()
         }
 
         hud.DrawSlotAnimation(
-            battle.turnPointer == 0 ? kNoTurnPointer : kTurnPointer,
+            battle.turnPointer == 0 ? BattleState::NoTurnPointer : BattleState::TurnPointer,
             0,
             rect.x + (rect.width >> 1),
             rect.y + (rect.height >> 1)

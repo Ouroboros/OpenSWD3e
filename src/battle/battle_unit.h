@@ -252,6 +252,32 @@ public:
     static constexpr i32 MaxFury = 48;
     static constexpr int FillFury = -1;
     static constexpr i32 LowShare = 3;
+    static constexpr u16 ShadowAction = 0x24;
+    static constexpr u32 StaggeringFlag = 0x80000000u;
+    static constexpr u32 Flag2BC0Blocked = 0x4000000;  // the unit does not stagger (swd3e)
+    static constexpr u32 Flag2BC0Poison = 0x20000000;  // a lasting poison holds (swd3e)
+    static constexpr u32 AttackDownIgnored = 0x100;    // accessoryCommands bit: AttackDown does not cut the attack
+    static constexpr int FadePan = 0x30;               // swd3e: every battle sound pans by 0x30 (swd32 0x10)
+    static constexpr int PanCentre = 0x140;            // the sound pans right from the middle of the 640-pixel screen
+    static constexpr int ShadowShare = 3;              // the shadow is a third of the picture height high
+    static constexpr std::size_t ShadowShearShift = 2;
+    static constexpr int ShadowTint = -6;
+    static constexpr int InvisibleShadowTint = -1;
+    static constexpr u8 BlueFillPose = 0xA;
+    static constexpr u8 BurstPose = 2;
+    static constexpr u16 DefeatSound = 0x31;
+    static constexpr int ZoomUnit = 0x400;
+    static constexpr i32 DrainTint = 5;
+    static constexpr u16 WobbleSound = 0xEB;
+    static constexpr i32 Wobbles = 6;
+    static constexpr i16 WobbleTop = 24;
+    static constexpr i16 WobbleBottom = -8;
+    static constexpr i16 WobbleRise = 4;
+    static constexpr int FixedOriginX = 240;
+    static constexpr int FixedOriginY = 300;
+    static constexpr int RippleSplashX = 100;
+    static constexpr int RippleSplashY = 50;
+    static constexpr u16 StripFlags = ParticleEffect::WithinRange | ParticleEffect::Mixed;
 
     // BattleUnit::marks bits.
     enum Mark : u16

@@ -4,7 +4,6 @@
 #include <array>
 #include <string>
 
-#include "battle/battle_turn_constants.h"
 #include "battle/smooth/smooth_hud.h"
 #include "battle/smooth/smooth_messages.h"
 #include "core/format.h"
@@ -20,6 +19,8 @@ namespace swd3e::smooth
 
 namespace
 {
+
+constexpr int kTabEffect = 0x2394;  // the page tabs of the list of state 2
 
 constexpr int kTabsDrop = 0x20;
 
@@ -95,19 +96,19 @@ void TurnFrame::DrawListTabsAdvance(int x, int y, Scene& scene)
     BattleState& battle = game.battleState;
     BattleMessages& messages = game.battleMessages;
     const int tabsY = y + kTabsDrop;
-    int tabX = x + kTabWidth * (kListPages - 1);
+    int tabX = x + BattleState::TabWidth * (BattleState::ListPages - 1);
 
-    for (int tab = kListPages - 1; tab >= 0; --tab)
+    for (int tab = BattleState::ListPages - 1; tab >= 0; --tab)
     {
         HudFrame(game.battleHud).DrawEffectAtAdvance(kTabEffect, tab, tabX, tabsY, 0, scene);
-        tabX -= kTabWidth;
+        tabX -= BattleState::TabWidth;
     }
 
     HudFrame(game.battleHud)
         .DrawEffectAtAdvance(
             kTabEffect,
             battle.listPage + kOpenTabFrame,
-            x + kTabWidth * battle.listPage,
+            x + BattleState::TabWidth * battle.listPage,
             tabsY,
             0,
             scene
@@ -204,7 +205,7 @@ void TurnFrame::DrawThrowListAdvance(int x, int y, int cursor, int top, Scene& s
     font.SetBackground(TextFont::NoBackground);
     font.SetAdvance(TurnFrame::ListAdvance);
     battle.roleListEntries = 0;
-    role.CountObjects(kThrowCategory, battle.roleListEntries);
+    role.CountObjects(BattleState::ThrowCategory, battle.roleListEntries);
     role.ShowAllItems();
     int entry = top;
     int row = 0;
@@ -220,13 +221,13 @@ void TurnFrame::DrawThrowListAdvance(int x, int y, int cursor, int top, Scene& s
             break;
         }
 
-        if (row >= kListRowsShown)
+        if (row >= BattleState::ListRowsShown)
         {
             font.SetBackground(TextFont::NoBackground);
             return;
         }
 
-        const int rowY = y + kListRowHeight * row;
+        const int rowY = y + BattleState::ListRowHeight * row;
         font.DrawText(
             game.drawSurface,
             x + kListNameX,
@@ -260,7 +261,7 @@ void TurnFrame::DrawThrowListAdvance(int x, int y, int cursor, int top, Scene& s
                 x,
                 rowY + kListBarTop,
                 kListBarWidth,
-                kListBarHeight,
+                BattleState::ListBarHeight,
                 TurnFrame::ListBarRed,
                 TurnFrame::ListBarGreen,
                 0,
@@ -335,7 +336,8 @@ void TurnFrame::DrawRefineListAdvance(int x, int y, int cursor, Scene& scene)
         TurnFrame::ListFrameBorder,
         scene
     );
-    const std::string title = Big5(BattleState::AccessoryCommandNames[kRefineCommand - kFirstAccessoryCommand]);
+    const std::string title =
+        Big5(BattleState::AccessoryCommandNames[kRefineCommand - BattleState::FirstAccessoryCommand]);
     font.DrawText(
         game.drawSurface,
         x + kRefineTitleX,
@@ -366,7 +368,7 @@ void TurnFrame::DrawRefineListAdvance(int x, int y, int cursor, Scene& scene)
     {
         int rowY = y + kListRowTop;
 
-        for (int row = 0; row < kRefineRows; ++row)
+        for (int row = 0; row < BattleState::RefineRows; ++row)
         {
             if (cell > battle.roleListEntries)
             {
@@ -392,7 +394,7 @@ void TurnFrame::DrawRefineListAdvance(int x, int y, int cursor, Scene& scene)
                     columnX - kRefineBarLeft,
                     rowY - kRefineBarUp,
                     kRefineBarWidth,
-                    kListBarHeight,
+                    BattleState::ListBarHeight,
                     TurnFrame::ListBarRed,
                     TurnFrame::ListBarGreen,
                     0,
@@ -412,10 +414,10 @@ void TurnFrame::DrawRefineListAdvance(int x, int y, int cursor, Scene& scene)
             font.DrawText(game.drawSurface, columnX, rowY, name, battle.lightColor, TextFont::BoldOutline);
             font.SetBackground(TextFont::NoBackground);
             ++cell;
-            rowY += kListRowHeight;
+            rowY += BattleState::ListRowHeight;
         }
 
-        columnX += kRefineColumnWidth;
+        columnX += BattleState::RefineColumnWidth;
     }
 
     font.SetBackground(TextFont::NoBackground);
@@ -504,7 +506,7 @@ void TurnFrame::DrawSpecialListAdvance(int x, int y, int cursor, Scene& scene)
             battle.listName = {};
             std::copy_n(name.begin(), std::min(name.size(), battle.listName.size() - 1), battle.listName.begin());
             const std::string_view shown(battle.listName.data());
-            const int rowY = y + kSpecialRowHeight * row;
+            const int rowY = y + BattleState::SpecialRowHeight * row;
             font.DrawText(
                 game.drawSurface,
                 x + kListNameX,
@@ -528,7 +530,7 @@ void TurnFrame::DrawSpecialListAdvance(int x, int y, int cursor, Scene& scene)
                     x,
                     rowY + kSpecialBarTop,
                     kSpecialBarWidth,
-                    kListBarHeight,
+                    BattleState::ListBarHeight,
                     TurnFrame::ListBarRed,
                     TurnFrame::ListBarGreen,
                     0,
@@ -565,7 +567,7 @@ void TurnFrame::DrawSpecialListAdvance(int x, int y, int cursor, Scene& scene)
             ++row;
         }
 
-        if (row >= kListRowsShown)
+        if (row >= BattleState::ListRowsShown)
         {
             font.SetBackground(TextFont::NoBackground);
             return;
@@ -637,7 +639,7 @@ void TurnFrame::DrawSpellListAdvance(int x, int y, int cursor, int top, Scene& s
             role.GetSpirit(maximum, have);
         }
 
-        const int rowY = y + kListRowHeight * row + kSpellRowTop;
+        const int rowY = y + BattleState::ListRowHeight * row + kSpellRowTop;
 
         if (static_cast<i16>(icon) > kElementIconBasic)
         {
@@ -662,7 +664,7 @@ void TurnFrame::DrawSpellListAdvance(int x, int y, int cursor, int top, Scene& s
                 x - kSpellBarLeft,
                 rowY - kSpellBarUp,
                 kSpecialBarWidth,
-                kListBarHeight,
+                BattleState::ListBarHeight,
                 TurnFrame::ListBarRed,
                 TurnFrame::ListBarGreen,
                 0,
@@ -694,7 +696,7 @@ void TurnFrame::DrawSpellListAdvance(int x, int y, int cursor, int top, Scene& s
             battle.specialCursor = index;
         }
 
-        if (++row >= kListRowsShown)
+        if (++row >= BattleState::ListRowsShown)
         {
             font.SetBackground(TextFont::NoBackground);
             return;
@@ -731,19 +733,19 @@ void TurnFrame::DrawItemListAdvance(int x, int y, int cursor, int top, Scene& sc
 
     BattleRole& role = game.battleRoles[static_cast<std::size_t>(battle.currentUnit - BattleState::FirstRoleUnit)];
     const int tabsY = y + kTabsDrop;
-    int tabX = x + kTabWidth * (kItemPages - 1);
+    int tabX = x + BattleState::TabWidth * (kItemPages - 1);
 
     for (int tab = kItemPages - 1; tab >= 0; --tab)
     {
         HudFrame(game.battleHud).DrawEffectAtAdvance(kTabEffect, tab, tabX, tabsY, 0, scene);
-        tabX -= kTabWidth;
+        tabX -= BattleState::TabWidth;
     }
 
     HudFrame(game.battleHud)
         .DrawEffectAtAdvance(
             kTabEffect,
             battle.listRole + kOpenTabFrame,
-            x + kTabWidth * battle.listRole,
+            x + BattleState::TabWidth * battle.listRole,
             tabsY,
             0,
             scene
@@ -785,7 +787,7 @@ void TurnFrame::DrawItemListAdvance(int x, int y, int cursor, int top, Scene& sc
     game.battleHud.scrollCount = static_cast<u16>(battle.roleListEntries);
     game.battleHud.scrollFirst = battle.roleListScroll;
 
-    if (static_cast<u16>(battle.roleListEntries) > kListRowsShown)
+    if (static_cast<u16>(battle.roleListEntries) > BattleState::ListRowsShown)
     {
         HudFrame(game.battleHud)
             .DrawScrollBarAdvance(
@@ -816,7 +818,7 @@ void TurnFrame::DrawItemListAdvance(int x, int y, int cursor, int top, Scene& sc
         {
             const std::string number = WinFormat(kCountFormat, {static_cast<i32>(static_cast<i16>(count))});
             const u16 color = (flags & BattleRole::CostlyObject) != 0 ? battle.darkColor : battle.lightColor;
-            const int rowY = y + kListRowHeight * row;
+            const int rowY = y + BattleState::ListRowHeight * row;
 
             if ((flags & BattleRole::MoreCostlyObject) != 0)
             {
@@ -848,7 +850,7 @@ void TurnFrame::DrawItemListAdvance(int x, int y, int cursor, int top, Scene& sc
                     x,
                     rowY + kListBarTop,
                     kItemBarWidth,
-                    kListBarHeight,
+                    BattleState::ListBarHeight,
                     TurnFrame::ListBarRed,
                     TurnFrame::ListBarGreen,
                     0,
@@ -894,7 +896,7 @@ void TurnFrame::DrawItemListAdvance(int x, int y, int cursor, int top, Scene& sc
             ++row;
         }
 
-        if (row >= kListRowsShown)
+        if (row >= BattleState::ListRowsShown)
         {
             font.SetBackground(TextFont::NoBackground);
             return;
@@ -987,7 +989,7 @@ void TurnFrame::DrawTitledItemListAdvance(
     game.battleHud.scrollCount = static_cast<u16>(battle.roleListEntries);
     game.battleHud.scrollFirst = battle.roleListScroll;
 
-    if (static_cast<u16>(battle.roleListEntries) > kListRowsShown)
+    if (static_cast<u16>(battle.roleListEntries) > BattleState::ListRowsShown)
     {
         HudFrame(game.battleHud)
             .DrawScrollBarAdvance(
@@ -1015,13 +1017,13 @@ void TurnFrame::DrawTitledItemListAdvance(
             break;
         }
 
-        if (row >= kListRowsShown)
+        if (row >= BattleState::ListRowsShown)
         {
             font.SetBackground(TextFont::NoBackground);
             return;
         }
 
-        const int rowY = y + kListRowHeight * row;
+        const int rowY = y + BattleState::ListRowHeight * row;
         font.DrawText(
             game.drawSurface,
             x + kListNameX,
@@ -1055,7 +1057,7 @@ void TurnFrame::DrawTitledItemListAdvance(
                 x,
                 rowY + kListBarTop,
                 kListBarWidth,
-                kListBarHeight,
+                BattleState::ListBarHeight,
                 TurnFrame::ListBarRed,
                 TurnFrame::ListBarGreen,
                 0,

@@ -2,7 +2,6 @@
 
 #include "battle/battle_hud.h"
 #include "battle/battle_message.h"
-#include "battle/battle_message_constants.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
 #include "battle/smooth/smooth_hud.h"
@@ -20,6 +19,10 @@ namespace swd3e::smooth
 namespace
 {
 
+constexpr int kResistShadeY = 0x56;
+constexpr int kResultShadeY = 0xB0;
+constexpr int kShadeExtra = 0x28;
+
 constexpr u32 kBlack = 0xFF;
 
 // The message bar at the top of the battle screen.
@@ -30,8 +33,8 @@ constexpr int kMessageBarHeight = 0x20;
 constexpr int kBarTintRed = -8;
 constexpr int kBarTintGreen = -8;
 constexpr int kBarTintBlue = 0xA;
-constexpr int kBarFrameLeft = kBarLeft + kShadeMargin;
-constexpr int kBarFrameTop = kBarTop + kShadeMargin;
+constexpr int kBarFrameLeft = kBarLeft + BattleMessages::ShadeMargin;
+constexpr int kBarFrameTop = kBarTop + BattleMessages::ShadeMargin;
 constexpr int kBarFrameRight = 0x272;
 constexpr int kBarFrameBottom = 0x26;
 constexpr int kMessageTextRight = 0x10;  // a message is drawn this far right of and kMessageTextDown below its x, y
@@ -98,18 +101,18 @@ constexpr int kResistBodyBottom = 0xDE;
 constexpr int kResistBodyTop = 0x7A;
 constexpr int kResistFirstBar = 0x82;
 constexpr int kResistShadeX = 0xEC;
-constexpr int kResistLeft = kResistShadeX + kShadeMargin;
+constexpr int kResistLeft = kResistShadeX + BattleMessages::ShadeMargin;
 constexpr int kResistNameX = 0x130;
 constexpr int kResistRight = 0x1A0;
 constexpr int kResistRowHeight = 0x14;
 constexpr int kResistTitleBottom = 0x6A;
-constexpr int kResistTitleTop = kResistShadeY + kShadeMargin;
+constexpr int kResistTitleTop = kResistShadeY + BattleMessages::ShadeMargin;
 constexpr int kResultBodyTop = 0xD4;
 constexpr int kResultShadeX = 0xC4;
-constexpr int kResultLeft = kResultShadeX + kShadeMargin;
+constexpr int kResultLeft = kResultShadeX + BattleMessages::ShadeMargin;
 constexpr int kResultRight = 0x178;
 constexpr int kResultTitleBottom = 0xC4;
-constexpr int kResultTitleTop = kResultShadeY + kShadeMargin;
+constexpr int kResultTitleTop = kResultShadeY + BattleMessages::ShadeMargin;
 constexpr double kPercent = static_cast<double>(0.01F);  // swd3e: resistances are in percent (a float 0.01)
 constexpr int kWhiteLevel = 0x1F;
 constexpr int kWipedAdvance = 0x11;
@@ -250,7 +253,7 @@ void MessagesFrame::Advance(MessagesView& view)
 
             do
             {
-                if (text[at] == kColorCode)
+                if (text[at] == BattleMessages::ColorCode)
                 {
                     ++at;
                     const int code = ParseCode(text.substr(at));
@@ -262,7 +265,7 @@ void MessagesFrame::Advance(MessagesView& view)
                 ++at;
                 std::string piece;
 
-                while (at < text.size() && text[at] != kColorCode)
+                while (at < text.size() && text[at] != BattleMessages::ColorCode)
                 {
                     piece.push_back(text[at]);
                     ++at;
@@ -315,7 +318,7 @@ void MessagesFrame::Advance(MessagesView& view)
             message.y *= kRiseAcceleration;
             step(MessageStep::Kind::Box, message.slideX - half, message.slideY - kMessageTextDown);
             step(MessageStep::Kind::Text, message.slideX, message.slideY)->text = message.Text();
-            keep = message.slideY > kRiseStart;
+            keep = message.slideY > BattleMessages::RiseStart;
         }
 
         if (keep)
@@ -368,7 +371,7 @@ void MessagesFrame::Draw(const MessagesView& view)
                     kBarFrameRight,
                     kBarFrameBottom,
                     0,
-                    kFrameBorder
+                    BattleMessages::FrameBorder
                 );
                 break;
 
@@ -431,17 +434,26 @@ void MessagesFrame::DrawMessageBoxAdvance(
     messages.panelAct.id = BattleMessages::PanelAct;
     messages.panelAct.action = 0;
     messages.acts.Run(messages.panelAct);
-    Box(messages.painter, x, y, width, height, kShadeRed, kShadeGreen, kShadeBlue, FillMode::Blend, scene);
+    Box(messages.painter,
+        x,
+        y,
+        width,
+        height,
+        BattleMessages::ShadeRed,
+        BattleMessages::ShadeGreen,
+        BattleMessages::ShadeBlue,
+        FillMode::Blend,
+        scene);
     WindowFrame(
         messages.painter,
         messages.archive,
         messages.panelAct.frame,
-        x + kShadeMargin,
-        y + kShadeMargin,
+        x + BattleMessages::ShadeMargin,
+        y + BattleMessages::ShadeMargin,
         x + width,
         y + height,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
 
@@ -467,9 +479,9 @@ void MessagesFrame::DrawLootPanelAdvance(Scene& scene)
         kResultShadeY,
         kPanelShadeWidth,
         messages.panelHeight + kShadeExtra,
-        kShadeRed,
-        kShadeGreen,
-        kShadeBlue,
+        BattleMessages::ShadeRed,
+        BattleMessages::ShadeGreen,
+        BattleMessages::ShadeBlue,
         FillMode::Blend,
         scene);
     WindowFrame(
@@ -481,7 +493,7 @@ void MessagesFrame::DrawLootPanelAdvance(Scene& scene)
         kResultRight,
         kResultTitleBottom,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
     this->DrawPanelTextAdvance(kLootTitleX, kResultTitleTop, BattleMessages::LootTitle, scene);
@@ -494,7 +506,7 @@ void MessagesFrame::DrawLootPanelAdvance(Scene& scene)
         kResultRight,
         messages.panelHeight + kResultBodyTop,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
 
@@ -527,9 +539,9 @@ void MessagesFrame::DrawDefeatPanelAdvance(Scene& scene)
         kResultShadeY,
         kPanelShadeWidth,
         messages.panelHeight + kShadeExtra,
-        kShadeRed,
-        kShadeGreen,
-        kShadeBlue,
+        BattleMessages::ShadeRed,
+        BattleMessages::ShadeGreen,
+        BattleMessages::ShadeBlue,
         FillMode::Blend,
         scene);
     WindowFrame(
@@ -541,7 +553,7 @@ void MessagesFrame::DrawDefeatPanelAdvance(Scene& scene)
         kResultRight,
         kResultTitleBottom,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
     this->DrawPanelTextAdvance(kDefeatTitleX, kResultTitleTop, BattleMessages::DefeatTitle, scene);
@@ -554,7 +566,7 @@ void MessagesFrame::DrawDefeatPanelAdvance(Scene& scene)
         kResultRight,
         messages.panelHeight + kResultBodyTop,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
 
@@ -576,9 +588,9 @@ void MessagesFrame::DrawCraftResultPanelAdvance(Scene& scene)
         kResultShadeY,
         kPanelShadeWidth,
         messages.panelHeight + kShadeExtra,
-        kShadeRed,
-        kShadeGreen,
-        kShadeBlue,
+        BattleMessages::ShadeRed,
+        BattleMessages::ShadeGreen,
+        BattleMessages::ShadeBlue,
         FillMode::Blend,
         scene);
     WindowFrame(
@@ -590,7 +602,7 @@ void MessagesFrame::DrawCraftResultPanelAdvance(Scene& scene)
         kResultRight,
         kResultTitleBottom,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
     WindowFrame(
@@ -602,7 +614,7 @@ void MessagesFrame::DrawCraftResultPanelAdvance(Scene& scene)
         kResultRight,
         messages.panelHeight + kResultBodyTop,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
 
@@ -642,9 +654,9 @@ void MessagesFrame::DrawResistancePanelAdvance(Scene& scene)
         kResistShadeY,
         kPanelShadeWidth,
         messages.panelHeight + kShadeExtra,
-        kShadeRed,
-        kShadeGreen,
-        kShadeBlue,
+        BattleMessages::ShadeRed,
+        BattleMessages::ShadeGreen,
+        BattleMessages::ShadeBlue,
         FillMode::Blend,
         scene);
     WindowFrame(
@@ -656,7 +668,7 @@ void MessagesFrame::DrawResistancePanelAdvance(Scene& scene)
         kResistRight,
         kResistTitleBottom,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
     this->DrawPanelTextAdvance(kResistNameX, kResistTitleTop, messages.panelUnit->name.data(), scene);
@@ -669,7 +681,7 @@ void MessagesFrame::DrawResistancePanelAdvance(Scene& scene)
         kResistRight,
         messages.panelHeight + kResistBodyTop,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
 
@@ -737,9 +749,9 @@ void MessagesFrame::DrawMasteryAdvance(Scene& scene)
         kMasteryShadeY,
         width + kMasteryShadeExtra,
         messages.panelHeight + kMasteryShadeMargin,
-        kShadeRed,
-        kShadeGreen,
-        kShadeBlue,
+        BattleMessages::ShadeRed,
+        BattleMessages::ShadeGreen,
+        BattleMessages::ShadeBlue,
         FillMode::Blend,
         scene);
     WindowFrame(
@@ -751,7 +763,7 @@ void MessagesFrame::DrawMasteryAdvance(Scene& scene)
         width + kResultLeft,
         messages.panelHeight + kResultBodyTop,
         0,
-        kFrameBorder,
+        BattleMessages::FrameBorder,
         scene
     );
 

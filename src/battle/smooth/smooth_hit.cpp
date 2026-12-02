@@ -1,6 +1,5 @@
 #include "battle/smooth/smooth_hit.h"
 
-#include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_unit.h"
 #include "game/game.h"
 
@@ -414,7 +413,13 @@ void HitFrame::RippleHitFrameAdvance(BattleUnit& target, BattleUnit& attacker, i
         if (ripple != nullptr && frames == 0)
         {
             ripple->MoveTo(battle.hitPictureX - kRippleShiftX, battle.hitPictureY - kRippleStartShiftY);
-            ripple->Splash(kRippleSplashX, kRippleSplashY, kRippleSplashRadius, kRippleSplashDepth, game.crtRandom);
+            ripple->Splash(
+                BattleUnit::RippleSplashX,
+                BattleUnit::RippleSplashY,
+                kRippleSplashRadius,
+                kRippleSplashDepth,
+                game.crtRandom
+            );
         }
 
         if (++frames >= kRippleWalked)
@@ -450,7 +455,7 @@ void HitFrame::RippleHitFrameAdvance(BattleUnit& target, BattleUnit& attacker, i
             game.audio.PlaySound(kRippleSound, game.config.soundVolume);
         }
 
-        const int splashY = static_cast<int>(game.random.Below(kSplashSpreadY)) + kRippleSplashY;
+        const int splashY = static_cast<int>(game.random.Below(kSplashSpreadY)) + BattleUnit::RippleSplashY;
         const int splashX = static_cast<int>(game.random.Below(kSplashSpreadX)) + kSplashFromX;
 
         if (ripple != nullptr)

@@ -13,7 +13,6 @@
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
 #include "battle/battle_unit.h"
-#include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_projector.h"
 #include "config/config.h"
 #include "core/error_box.h"
@@ -30,6 +29,22 @@ namespace swd3e::smooth
 
 namespace
 {
+
+constexpr u32 kWalksHome = 4;  // accessoryCommands bit 2 (Steal): a party role walks home after its attack
+constexpr i32 kEnemyHomeAction = 0x24;
+constexpr u16 kSecondHomePose = 2;
+constexpr i16 kNumberFadeEnd = 0x30;
+constexpr int kSpeeding = -1;
+constexpr i32 kFlightDoubling = 0x20;
+constexpr i32 kFlightGrowth = 0x30;
+constexpr int kFlightShrink = 0xA;  // swd3e: FlyAct zooms a shrinking act by 0x400 less this a step
+constexpr int kArrived = -1;
+constexpr i16 kFadedOut = -0x20;
+constexpr i16 kInvisibleFadeFrames = 0x18;
+constexpr i32 kRunEnd = 6;  // fadeLevel at which the run is over
+constexpr i32 kRunSoundAt = 0xF;
+constexpr int kRunStep = 0x19;
+constexpr i16 kParticlesDone = 100;
 
 constexpr i32 kRoleHomeAction = 0x2F;     // swd3e (swd32: 0x32)
 constexpr u32 kStandsAside = 0x10000000;  // stateFlags: under Confused the unit stands aside and does not walk home
@@ -308,8 +323,8 @@ int UnitFrame::HomeAdvance(BattleServices& services, const BattleUnit& target, i
 
     if (unit.HasFixedOrigin() == 1)
     {
-        targetX = kFixedOriginX;
-        targetY = kFixedOriginY;
+        targetX = BattleUnit::FixedOriginX;
+        targetY = BattleUnit::FixedOriginY;
     }
 
     LineWalker& line = unit.flight;
@@ -412,7 +427,7 @@ int UnitFrame::HomeAdvance(BattleServices& services, const BattleUnit& target, i
     view.flags = unit.frameFlags;
     view.shadow = true;
     view.shadowY = pointY;
-    view.shadowTint = unit.autoControl == 1 ? kInvisibleShadowTint : kShadowTint;
+    view.shadowTint = unit.autoControl == 1 ? BattleUnit::InvisibleShadowTint : BattleUnit::ShadowTint;
     unit.shadowMode = (unit.frameFlags & (Painter::RleSource | Painter::Mirror | Painter::Flip)) | Painter::Shadow;
     return 0;
 }
@@ -470,8 +485,8 @@ int UnitFrame::WalkAdvance(BattleServices& services, const BattleUnit& target, W
 
     if (unit.HasFixedOrigin() == 1)
     {
-        targetX = kFixedOriginX;
-        targetY = kFixedOriginY;
+        targetX = BattleUnit::FixedOriginX;
+        targetY = BattleUnit::FixedOriginY;
     }
 
     pose.id = unit.actId;
@@ -654,7 +669,7 @@ int UnitFrame::WalkAdvance(BattleServices& services, const BattleUnit& target, W
     view.flags = unit.frameFlags;
     view.shadow = true;
     view.shadowY = pointY;
-    view.shadowTint = unit.autoControl == 1 ? kInvisibleShadowTint : kShadowTint;
+    view.shadowTint = unit.autoControl == 1 ? BattleUnit::InvisibleShadowTint : BattleUnit::ShadowTint;
     unit.shadowMode = (unit.frameFlags & (Painter::RleSource | Painter::Mirror | Painter::Flip)) | Painter::Shadow;
     return 0;
 }
@@ -676,10 +691,10 @@ void UnitFrame::DrawWalk(BattleServices& services, const WalkView& view)
 
     if (view.shadow)
     {
-        const int shadowHeight = picture.height / kShadowShare;
+        const int shadowHeight = picture.height / BattleUnit::ShadowShare;
         DrawOptions& options = painter.Options();
         options.scaleHeight = shadowHeight;
-        options.shear = picture.height >> kShadowShearShift;
+        options.shear = picture.height >> BattleUnit::ShadowShearShift;
         options.tintRed = view.shadowTint;
         options.tintGreen = view.shadowTint;
         options.tintBlue = view.shadowTint;
@@ -1088,8 +1103,8 @@ int UnitFrame::ActionAdvance(BattleServices& services, BattleUnit& target, ActSt
     {
         if (unit.HasFixedOrigin() == 1)
         {
-            targetX = unit.kind == 0 ? kEnemyFixedX : kFixedOriginX;
-            targetY = unit.kind == 0 ? kEnemyFixedY : kFixedOriginY;
+            targetX = unit.kind == 0 ? kEnemyFixedX : BattleUnit::FixedOriginX;
+            targetY = unit.kind == 0 ? kEnemyFixedY : BattleUnit::FixedOriginY;
         }
 
         unit.actX = static_cast<u16>(targetX - unit.actOffsetX);
@@ -1120,7 +1135,7 @@ int UnitFrame::ActionAdvance(BattleServices& services, BattleUnit& target, ActSt
 
     services.audio.PlaySound(act.view, services.config.soundVolume);
     const int centre = static_cast<i16>(unit.actX) + static_cast<i16>(unit.actOffsetX);
-    services.audio.SetSoundPan(act.view, centre >= kPanCentre ? kFadePan : -kFadePan);
+    services.audio.SetSoundPan(act.view, centre >= BattleUnit::PanCentre ? BattleUnit::FadePan : -BattleUnit::FadePan);
     act.view = 0;
 
     // swd3e: an act that follows up with target bit 0x100 leaves afterimages (stateFlags bit 18; not for an auto unit).
@@ -1163,7 +1178,8 @@ int UnitFrame::ActionAdvance(BattleServices& services, BattleUnit& target, ActSt
     view.mirrored = mirrored;
     view.flags = unit.frameFlags;
     view.shadowY = act.y + static_cast<i16>(unit.actY);
-    view.shadowTint = (unit.status & BattleUnit::Invisible) != 0 ? kInvisibleShadowTint : kShadowTint;
+    view.shadowTint =
+        (unit.status & BattleUnit::Invisible) != 0 ? BattleUnit::InvisibleShadowTint : BattleUnit::ShadowTint;
     view.signal = (unit.frameFlags & ActState::Signal) != 0;
     view.alpha = act.signal;
     view.wave = unit.mainAct.wait;
@@ -1223,10 +1239,10 @@ void UnitFrame::DrawActionView(BattleServices& services, const ActionView& view)
     const Picture& picture = *drawn;
     painter.SetSource(picture.data.data());
 
-    const int shadowHeight = picture.height / kShadowShare;
+    const int shadowHeight = picture.height / BattleUnit::ShadowShare;
     DrawOptions& options = painter.Options();
     options.scaleHeight = shadowHeight;
-    options.shear = picture.height >> kShadowShearShift;
+    options.shear = picture.height >> BattleUnit::ShadowShearShift;
     options.tintRed = view.shadowTint;
     options.tintGreen = view.shadowTint;
     options.tintBlue = view.shadowTint;
@@ -1317,7 +1333,10 @@ void UnitFrame::IdleEffectAdvance(BattleServices& services, PictureSteps& steps)
 
     if (effect.view != 0)
     {
-        services.audio.SetSoundPan(effect.view, unit.placement.x >= kPanCentre ? kFadePan : -kFadePan);
+        services.audio.SetSoundPan(
+            effect.view,
+            unit.placement.x >= BattleUnit::PanCentre ? BattleUnit::FadePan : -BattleUnit::FadePan
+        );
     }
 
     effect.view = 0;
@@ -1391,7 +1410,10 @@ void UnitFrame::FollowUpAdvance(BattleServices& services, PictureSteps& steps)
 
     if (act.view != 0)
     {
-        services.audio.SetSoundPan(act.view, unit.placement.x >= kPanCentre ? kFadePan : -kFadePan);
+        services.audio.SetSoundPan(
+            act.view,
+            unit.placement.x >= BattleUnit::PanCentre ? BattleUnit::FadePan : -BattleUnit::FadePan
+        );
     }
 
     act.view = 0;
@@ -1449,7 +1471,10 @@ int UnitFrame::RecoilAdvance(BattleServices& services, ActState& act, i16 y, Pic
 
     unit.picture = services.archive.GetPicture(act.frame, act.picture);
     services.audio.PlaySound(act.view, services.config.soundVolume);
-    services.audio.SetSoundPan(act.view, static_cast<i16>(unit.actX) >= kPanCentre ? kFadePan : -kFadePan);
+    services.audio.SetSoundPan(
+        act.view,
+        static_cast<i16>(unit.actX) >= BattleUnit::PanCentre ? BattleUnit::FadePan : -BattleUnit::FadePan
+    );
     act.view = 0;
 
     // A missing picture is read through a null pointer in the original.
@@ -1806,7 +1831,7 @@ int UnitFrame::Fly(
         // swd3e: the act shrinks about its origin as its steps grow.
         ScenePainter painter(services, scene);
         painter.SetSource(picture.data.data());
-        const int zoom = kZoomUnit - kFlightShrink * count;
+        const int zoom = BattleUnit::ZoomUnit - kFlightShrink * count;
         painter.SetZoomSheared(static_cast<i16>(offsetX), act.y, zoom, zoom, 0);
         painter.DrawPicture(
             line.fromX + line.x,
@@ -2039,7 +2064,10 @@ int UnitFrame::QueuedAdvance(BattleServices& services, BattleUnit& target, i32 a
             }
 
             services.audio.PlaySound(impact.view, services.config.soundVolume);
-            services.audio.SetSoundPan(impact.view, line.toX >= kPanCentre ? kFadePan : -kFadePan);
+            services.audio.SetSoundPan(
+                impact.view,
+                line.toX >= BattleUnit::PanCentre ? BattleUnit::FadePan : -BattleUnit::FadePan
+            );
             impact.view = 0;
             steps.push_back(
                 PictureStep{
@@ -2285,14 +2313,14 @@ void UnitFrame::DrawActionAtAdvance(BattleServices& services, i16 x, i16 y, ActS
     unit.actY = static_cast<u16>(y - static_cast<u16>(act.y));
     services.audio.PlaySound(act.view, services.config.soundVolume);
     const int centre = static_cast<i16>(unit.actX) + static_cast<i16>(unit.actOffsetX);
-    services.audio.SetSoundPan(act.view, centre >= kPanCentre ? kFadePan : -kFadePan);
+    services.audio.SetSoundPan(act.view, centre >= BattleUnit::PanCentre ? BattleUnit::FadePan : -BattleUnit::FadePan);
     act.view = 0;
-    const int shadowHeight = unit.picture->height / kShadowShare;
+    const int shadowHeight = unit.picture->height / BattleUnit::ShadowShare;
     DrawOptions& options = painter.Options();
     options.scaleHeight = shadowHeight;
-    options.shear = unit.picture->height >> kShadowShearShift;
+    options.shear = unit.picture->height >> BattleUnit::ShadowShearShift;
     const bool invisible = (unit.status & BattleUnit::Invisible) != 0;
-    const int tint = invisible ? kInvisibleShadowTint : kShadowTint;
+    const int tint = invisible ? BattleUnit::InvisibleShadowTint : BattleUnit::ShadowTint;
     options.tintRed = tint;
     options.tintGreen = tint;
     options.tintBlue = tint;
@@ -2395,7 +2423,10 @@ int UnitFrame::DrawAimedAdvance(
 
     unit.ClearMoveAxes(unit.aimX, unit.aimY);
     services.audio.PlaySound(act.view, services.config.soundVolume);
-    services.audio.SetSoundPan(act.view, static_cast<i16>(targetX) >= kPanCentre ? kFadePan : -kFadePan);
+    services.audio.SetSoundPan(
+        act.view,
+        static_cast<i16>(targetX) >= BattleUnit::PanCentre ? BattleUnit::FadePan : -BattleUnit::FadePan
+    );
     act.view = 0;
 
     if ((act.target & ActState::Quakes) != 0)
@@ -2570,13 +2601,13 @@ int UnitFrame::FadeInvisibleAdvance(BattleServices& services, int mode, Scene& s
     }
 
     painter.SetSource(unit.picture->data.data());
-    const int shadowHeight = unit.shadowPicture->height / kShadowShare;
+    const int shadowHeight = unit.shadowPicture->height / BattleUnit::ShadowShare;
     DrawOptions& options = painter.Options();
     options.scaleHeight = shadowHeight;
-    options.shear = unit.shadowPicture->height >> kShadowShearShift;
-    options.tintRed = kInvisibleShadowTint;
-    options.tintGreen = kInvisibleShadowTint;
-    options.tintBlue = kInvisibleShadowTint;
+    options.shear = unit.shadowPicture->height >> BattleUnit::ShadowShearShift;
+    options.tintRed = BattleUnit::InvisibleShadowTint;
+    options.tintGreen = BattleUnit::InvisibleShadowTint;
+    options.tintBlue = BattleUnit::InvisibleShadowTint;
     unit.shadowMode = (unit.drawFlags & (Painter::RleSource | Painter::Mirror | Painter::Flip)) | Painter::Shadow;
     const int x = unit.placement.x - static_cast<i16>(unit.originX);
     painter.DrawPicture(
@@ -2626,7 +2657,7 @@ int UnitFrame::DrawFadeInAdvance(BattleServices& services, const BattleUnit& anc
     }
 
     unit.inAction = 1;
-    unit.recoilAct.action = unit.commandA == BattleUnit::AttackCommand ? kCommand1Action : kShadowAction;
+    unit.recoilAct.action = unit.commandA == BattleUnit::AttackCommand ? kCommand1Action : BattleUnit::ShadowAction;
     unit.recoilAct.id = unit.actId;
     const u16 pose = unit.attackPose;
 
@@ -2729,7 +2760,7 @@ int UnitFrame::DrawFadeOutAdvance(BattleServices& services, Scene& scene)
     BattleUnit& unit = this->unit;
     ScenePainter painter(services, scene);
 
-    if ((unit.stateFlags & kStaggering) != 0)
+    if ((unit.stateFlags & BattleUnit::StaggeringFlag) != 0)
     {
         return 0;
     }
@@ -2748,7 +2779,7 @@ int UnitFrame::DrawFadeOutAdvance(BattleServices& services, Scene& scene)
 
     unit.recoilAct.id = unit.actId;
     unit.inAction = 1;
-    unit.recoilAct.action = kShadowAction;
+    unit.recoilAct.action = BattleUnit::ShadowAction;
     unit.recoilAct.hold = unit.held == 1 ? 1 : 0;
 
     if (services.acts.Run(unit.recoilAct) == 0)
@@ -2768,7 +2799,7 @@ int UnitFrame::DrawFadeOutAdvance(BattleServices& services, Scene& scene)
     {
         unit.recoilAct.view = kFadeOutSound;
         services.audio.PlaySound(kFadeOutSound, services.config.soundVolume);
-        services.audio.SetSoundPan(unit.recoilAct.view, unit.kind == 1 ? kFadePan : -kFadePan);
+        services.audio.SetSoundPan(unit.recoilAct.view, unit.kind == 1 ? BattleUnit::FadePan : -BattleUnit::FadePan);
         unit.recoilAct.view = 0;
     }
 
@@ -2886,7 +2917,7 @@ int UnitFrame::RunAwayAdvance(BattleServices& services, Scene& scene)
 
     run.id = unit.actId;
     unit.inAction = 1;
-    run.action = kShadowAction;
+    run.action = BattleUnit::ShadowAction;
     run.hold = 0;
 
     if (unit.held == 1)
@@ -2907,7 +2938,7 @@ int UnitFrame::RunAwayAdvance(BattleServices& services, Scene& scene)
     {
         run.view = kRunSound;
         services.audio.PlaySound(run.view, services.config.soundVolume);
-        services.audio.SetSoundPan(run.view, unit.facing == 1 ? kFadePan : -kFadePan);
+        services.audio.SetSoundPan(run.view, unit.facing == 1 ? BattleUnit::FadePan : -BattleUnit::FadePan);
         run.view = 0;
     }
 
@@ -3010,7 +3041,7 @@ int UnitFrame::DefeatFillAdvance(BattleServices& services, const Picture& pictur
 
     if (unit.glowLevel >= picture.height)
     {
-        unit.defeatPose = kBurstPose;
+        unit.defeatPose = BattleUnit::BurstPose;
         unit.glowLevel = 0;
         return 0;
     }
@@ -3025,7 +3056,7 @@ int UnitFrame::DefeatFillAdvance(BattleServices& services, const Picture& pictur
     }
 
     DrawOptions& options = painter.Options();
-    const bool blue = unit.defeatPose == kBlueFillPose;
+    const bool blue = unit.defeatPose == BattleUnit::BlueFillPose;
     options.tintRed = blue ? 0 : kDarkFillTint;
     options.tintGreen = blue ? 0 : kDarkFillTint;
     options.tintBlue = blue ? kBlueFillTint : kDarkFillTint;
@@ -3120,7 +3151,7 @@ int UnitFrame::DefeatHopAdvance(BattleServices& services, const Picture& picture
     if (unit.glowLevel == 0)
     {
         const u16 sound = unit.castAct.view;
-        unit.standAct.view = kDefeatSound;
+        unit.standAct.view = BattleUnit::DefeatSound;
         services.audio.PlaySound(sound, services.config.soundVolume);
     }
 
@@ -3531,7 +3562,11 @@ int UnitFrame::DefeatBurstAdvance(BattleServices& services, const Picture& pictu
     {
         ParticleEffect& effect = unit.absorb;
         effect = ParticleEffect{};
-        unit.DecodeForParticles(services, picture, unit.defeatPose == kBurstPose ? kBurstDecodeLine : kSweepDecodeLine);
+        unit.DecodeForParticles(
+            services,
+            picture,
+            unit.defeatPose == BattleUnit::BurstPose ? kBurstDecodeLine : kSweepDecodeLine
+        );
         effect.width = picture.width;
         effect.height = picture.height;
         effect.x = x;
@@ -3540,7 +3575,7 @@ int UnitFrame::DefeatBurstAdvance(BattleServices& services, const Picture& pictu
         effect.bursts = 1;
         effect.divisor = kBurstDivisor;
 
-        if (unit.defeatPose == kBurstPose)
+        if (unit.defeatPose == BattleUnit::BurstPose)
         {
             effect.targetLeft = x + picture.width / kBurstTargetShare;
             effect.targetTop = y + (picture.height >> 1);
@@ -3566,12 +3601,12 @@ int UnitFrame::DefeatBurstAdvance(BattleServices& services, const Picture& pictu
 
         services.state.projector.SetScreen(Display::Width, Display::Height);
 
-        if (unit.defeatPose == kBurstPose)
+        if (unit.defeatPose == BattleUnit::BurstPose)
         {
-            unit.castAct.view = kDefeatSound;
+            unit.castAct.view = BattleUnit::DefeatSound;
         }
 
-        services.audio.PlaySound(kDefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
         unit.glowLevel = 1;
     }
 
@@ -3591,7 +3626,7 @@ int UnitFrame::DefeatParticlesAdvance(BattleServices& services, const Picture& p
 
     if (unit.glowLevel == 0)
     {
-        if (unit.throwSteps >= kWobbles)
+        if (unit.throwSteps >= BattleUnit::Wobbles)
         {
             unit.recoilTint = 0;
             unit.glowLevel = 1;
@@ -3599,9 +3634,9 @@ int UnitFrame::DefeatParticlesAdvance(BattleServices& services, const Picture& p
             return 0;
         }
 
-        if (unit.recoilTint == kWobbleTop)
+        if (unit.recoilTint == BattleUnit::WobbleTop)
         {
-            services.audio.PlaySound(kWobbleSound, services.config.soundVolume);
+            services.audio.PlaySound(BattleUnit::WobbleSound, services.config.soundVolume);
         }
 
         ScenePainter painter(services, scene);
@@ -3625,10 +3660,10 @@ int UnitFrame::DefeatParticlesAdvance(BattleServices& services, const Picture& p
         }
         else
         {
-            unit.recoilTint = static_cast<i16>(unit.recoilTint + kWobbleRise);
+            unit.recoilTint = static_cast<i16>(unit.recoilTint + BattleUnit::WobbleRise);
         }
 
-        if (unit.recoilTint >= kWobbleTop || unit.recoilTint <= kWobbleBottom)
+        if (unit.recoilTint >= BattleUnit::WobbleTop || unit.recoilTint <= BattleUnit::WobbleBottom)
         {
             unit.throwSteps = wobble + 1;
         }
@@ -3653,7 +3688,7 @@ int UnitFrame::DefeatParticlesAdvance(BattleServices& services, const Picture& p
         effect.lifeBase = kStripLife;
         effect.bursts = static_cast<u16>(picture.height >> 2);
         effect.divisor = kStripDivisor;
-        effect.flags = kStripFlags;
+        effect.flags = BattleUnit::StripFlags;
 
         if (unit.Mirrored() == 1)
         {
@@ -3664,7 +3699,7 @@ int UnitFrame::DefeatParticlesAdvance(BattleServices& services, const Picture& p
         effect.tintGreen = kStripTint;
         effect.tintBlue = kStripTint;
         services.state.projector.SetScreen(Display::Width, Display::Height);
-        services.audio.PlaySound(kDefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
         unit.glowLevel = kParticlesStarted;
     }
 
@@ -3689,8 +3724,8 @@ int UnitFrame::DefeatProjectedAdvance(BattleServices& services, const Picture& p
 
     if (unit.glowLevel == 0)
     {
-        projected.scaleX = kZoomUnit;
-        projected.scaleY = kZoomUnit;
+        projected.scaleX = BattleUnit::ZoomUnit;
+        projected.scaleY = BattleUnit::ZoomUnit;
         projected.unk08 = picture.width >> 1;
         projected.unk0C = picture.height;
         projected.width = picture.width;
@@ -3716,7 +3751,7 @@ int UnitFrame::DefeatProjectedAdvance(BattleServices& services, const Picture& p
 
         projected.pixels = unit.projectedPixels;
         const u16 sound = unit.castAct.view;
-        unit.standAct.view = kDefeatSound;
+        unit.standAct.view = BattleUnit::DefeatSound;
         services.audio.PlaySound(sound, services.config.soundVolume);
     }
 
@@ -3736,9 +3771,9 @@ int UnitFrame::DrainEffectFrameAdvance(BattleServices& services, int slot, Scene
     const Scene::Owner owner(scene, &this->unit);
     BattleUnit& unit = this->unit;
     ParticleEffect& effect = unit.drains[static_cast<std::size_t>(slot)];
-    effect.tintRed = kDrainTint;
-    effect.tintGreen = kDrainTint;
-    effect.tintBlue = kDrainTint;
+    effect.tintRed = BattleUnit::DrainTint;
+    effect.tintGreen = BattleUnit::DrainTint;
+    effect.tintBlue = BattleUnit::DrainTint;
     unit.absorbing = 1;
 
     if (ExplosionFrame(services.state.projector)

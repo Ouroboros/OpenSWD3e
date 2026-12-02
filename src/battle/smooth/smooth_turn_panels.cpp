@@ -4,7 +4,6 @@
 #include <array>
 #include <string>
 
-#include "battle/battle_turn_constants.h"
 #include "battle/smooth/smooth_hud.h"
 #include "battle/smooth/smooth_messages.h"
 #include "core/format.h"
@@ -115,9 +114,9 @@ void TurnFrame::DrawEscortListAdvance(int x, int y, Scene& scene)
     );
     Box(game.painter,
         x - kEscortBarLeft,
-        y + kSpecialRowHeight * battle.guardCursor - kEscortBarUp,
+        y + BattleState::SpecialRowHeight * battle.guardCursor - kEscortBarUp,
         TurnFrame::PanelShadeWidth,
-        kListBarHeight,
+        BattleState::ListBarHeight,
         TurnFrame::ListBarRed,
         TurnFrame::ListBarGreen,
         0,
@@ -127,7 +126,7 @@ void TurnFrame::DrawEscortListAdvance(int x, int y, Scene& scene)
     for (int left = battle.escortCount; left > 0; --left)
     {
         const BattleRole& escort = game.battleRoles[battle.roleCount - static_cast<u32>(left)];
-        const int rowY = y + kSpecialRowHeight * (battle.escortCount - left) + kEscortRowTop;
+        const int rowY = y + BattleState::SpecialRowHeight * (battle.escortCount - left) + kEscortRowTop;
 
         // swd3e: a defeated escort shows 無, dark.
         if (escort.IsDefeated())
@@ -553,7 +552,7 @@ void TurnFrame::DrawEscortFusionListAdvance(int x, int y, Scene& scene)
     for (int left = battle.escortCount; left > 0; --left)
     {
         const BattleRole& escort = game.battleRoles[battle.roleCount - static_cast<u32>(left)];
-        const int rowY = y + kSpecialRowHeight * (battle.escortCount - left) + kEscortRowTop;
+        const int rowY = y + BattleState::SpecialRowHeight * (battle.escortCount - left) + kEscortRowTop;
 
         if (escort.IsDefeated())
         {
@@ -587,9 +586,9 @@ void TurnFrame::DrawEscortFusionListAdvance(int x, int y, Scene& scene)
 
     Box(game.painter,
         x - kEscortBarLeft,
-        y + kSpecialRowHeight * battle.guardCursor - kEscortBarUp,
+        y + BattleState::SpecialRowHeight * battle.guardCursor - kEscortBarUp,
         TurnFrame::PanelShadeWidth,
-        kListBarHeight,
+        BattleState::ListBarHeight,
         TurnFrame::ListBarRed,
         TurnFrame::ListBarGreen,
         0,
