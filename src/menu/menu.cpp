@@ -10,7 +10,6 @@
 #include "draw/painter.h"
 #include "font/text_font.h"
 #include "game/game.h"
-#include "pic/picture.h"
 #include "platform/display.h"
 #include "text/text_input.h"
 #include "ui/ui_draw.h"

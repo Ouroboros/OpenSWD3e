@@ -6,7 +6,6 @@
 #include "battle/battle_state.h"
 #include "battle/smooth/smooth_draw.h"
 #include "battle/smooth/smooth_messages.h"
-#include "crt/msvc.h"
 #include "draw/painter.h"
 #include "font/text_font.h"
 #include "res/act_archive.h"

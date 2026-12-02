@@ -7,7 +7,6 @@
 #include "config/config.h"
 #include "core/error_box.h"
 #include "draw/painter.h"
-#include "game/game.h"
 #include "pic/picture.h"
 #include "res/act_archive.h"
 #include "res/tsw_archive.h"

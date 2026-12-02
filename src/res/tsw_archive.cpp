@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cstring>
-#include <new>
 
 #include "codec/lzo.h"
 #include "core/byte_reader.h"

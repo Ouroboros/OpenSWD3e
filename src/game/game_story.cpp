@@ -6,7 +6,6 @@
 #include "core/debug_log.h"
 #include "core/error_box.h"
 #include "game/game.h"
-#include "platform/display.h"
 
 namespace swd3e
 {

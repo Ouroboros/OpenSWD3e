@@ -1,9 +1,7 @@
 #include "draw/painter.h"
-#include "game_data.h"
 #include "pic/rle.h"
 #include "platform/display.h"
 #include "platform/surface.h"
-#include "recording_reporter.h"
 #include "test.h"
 #include "ui/ui_draw.h"
 

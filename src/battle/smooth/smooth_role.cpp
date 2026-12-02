@@ -1,6 +1,5 @@
 #include "battle/smooth/smooth_role.h"
 
-#include <algorithm>
 #include <array>
 #include <string_view>
 
@@ -15,9 +14,7 @@
 #include "config/config.h"
 #include "core/error_box.h"
 #include "draw/painter.h"
-#include "org/database.h"
 #include "pic/rle.h"
-#include "random/random.h"
 #include "res/act_archive.h"
 #include "res/tsw_archive.h"
 

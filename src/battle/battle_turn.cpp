@@ -5,7 +5,6 @@
 #include "battle/smooth/smooth_turn.h"
 #include "core/fault.h"
 #include "core/log.h"
-#include "crt/msvc.h"
 #include "font/text_font.h"
 #include "game/game.h"
 #include "item/item_list.h"

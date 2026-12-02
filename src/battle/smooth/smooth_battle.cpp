@@ -15,7 +15,6 @@
 #include "draw/draw_placer.h"
 #include "game/game.h"
 #include "pic/picture_ops.h"
-#include "platform/surface.h"
 #include "ui/ui_draw.h"
 
 namespace swd3e::smooth
