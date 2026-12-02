@@ -62,6 +62,25 @@ constexpr std::array<std::u8string_view, 7> kBattleLabels = {
 constexpr int kChoiceGap = 12;     // between the choices of a row
 constexpr int kUnchosenTint = -6;  // the choices not in use, and all of a row without effect
 
+// Shared settings rows and bar metrics of the system tab (menu_options.cpp) and the title page (menu_system.cpp).
+constexpr i32 kLauncherRow = 0;
+constexpr i32 kSoundRow = 1;
+constexpr i32 kMusicRow = 2;
+constexpr i32 kCacheRow = 3;
+constexpr i32 kEffectsRow = 4;
+constexpr i32 kTextSpeedRow = 5;
+constexpr i32 kMinCache = 0x3C;
+constexpr i32 kCacheStep = 0x28;
+constexpr i32 kSlowestText = 4;
+constexpr i32 kSampleDelayFactor = 2;
+constexpr i32 kStepOff = 0x22;
+constexpr i32 kStepOn = 0x23;
+constexpr int kStepWidth = 0x10;
+constexpr int kLineDrop = 6;
+// The rebuild's battle setup (deviations.md): its choices a character further right, past its five-character label
+// (強化煉妖壺) in the large font.
+constexpr int kBattleChoicesShift = 24;
+
 // The labels of the rows of `setup`, the last its going back.
 constexpr std::span<const std::u8string_view> SetupLabels(Setup setup)
 {

@@ -405,6 +405,111 @@ public:
 
     static constexpr int NoVisibleRole = -1;  // VisibleRole past the roles listed
 
+    // Shared menu flags, colours, clicks, scroll arrows and panel geometry.
+    static constexpr u32 GameSavedFlag = 2;  // Menu::flags: saved since the menu opened
+    static constexpr u32 TextRed = 25;
+    static constexpr u32 TextGreen = 23;
+    static constexpr u32 TextBlue = 17;
+    static constexpr int PanelStyle = 4;
+    static constexpr int FrameBorder = static_cast<int>(0x80000008);
+    static constexpr int HighlightRed = 20;
+    static constexpr int HighlightGreen = 13;
+    static constexpr int HighlightHeight = 24;
+    static constexpr int BoxMargin = 8;
+    static constexpr int BackgroundX = 180;
+    static constexpr int ArrowHeight = 16;
+    static constexpr int ArrowLeft = 2;
+    static constexpr int RowHeight = 24;
+    static constexpr int DescriptionLines = 5;
+    static constexpr int DescriptionWidth = 360;
+    static constexpr i32 DescriptionHidden = 480;
+    static constexpr i32 PressedOffset = -1;
+    static constexpr i32 PictureAction = 0x3B;
+    static constexpr i32 FaceAct = 0x232A;
+    static constexpr i32 ItemsBackground = 0x43;
+
+    // Menu::clicks bits.
+    static constexpr u32 LeftClick = 1;
+    static constexpr u32 DoubleClick = 2;
+    static constexpr u32 LeftClicks = 3;
+    static constexpr u32 RightClick = 4;
+    static constexpr u32 RightClicks = 0xC;
+    static constexpr u32 AnyClicks = 0xF;
+
+    // Scroll arrow state nibbles and arrow acts.
+    static constexpr u16 ScrollUp = 3;
+    static constexpr u16 ScrollDown = 0x30;
+    static constexpr u16 ScrollUpMask = 0xF;
+    static constexpr u16 ScrollDownMask = 0xF0;
+    static constexpr int ScrollNibbleShift = 4;
+    static constexpr u16 UpArrowAct = 0x235E;
+    static constexpr u16 DownArrowAct = 0x235F;
+
+    // Shared help strip and describe button of the items, equipment and skills pages.
+    static constexpr int HelpBoxX = 208;
+    static constexpr int HelpBoxY = 442;
+    static constexpr int HelpBoxWidth = 400;
+    static constexpr int HelpBoxHeight = 36;
+    static constexpr int HelpBoxBlue = 72;
+    static constexpr int HelpFrameLeft = 216;
+    static constexpr int HelpFrameTop = 450;
+    static constexpr int HelpFrameRight = 600;
+    static constexpr int HelpFrameBottom = 470;
+    static constexpr int HelpClipX = 212;
+    static constexpr int HelpClipY = 450;
+    static constexpr int HelpClipWidth = 392;
+    static constexpr int HelpClipHeight = 25;
+    static constexpr int HelpTextX = 218;
+    static constexpr int HelpTextY = 452;
+    static constexpr i32 ButtonAction = 32;
+    static constexpr int ButtonX = 540;
+    static constexpr int ButtonY = 468;
+    static constexpr u32 DescribeLeft = 534;
+    static constexpr u32 DescribeTop = 464;
+    static constexpr u32 DescribeRight = 608;
+    static constexpr u32 DescribeBottom = 480;
+
+    // Shared town warp list of the items and skills pages.
+    static constexpr i16 WarpEvent = 82;
+    static constexpr u16 WarpLeader = 1;
+    static constexpr int TownsBoxX = 400;
+    static constexpr int TownsBoxY = 196;
+    static constexpr int TownsBoxWidth = 162;
+    static constexpr int TownsBoxHeight = 208;
+    static constexpr int TownsBoxBlue = 4;
+    static constexpr int TownsX = 400;
+    static constexpr int TownsY = 194;
+    static constexpr int TownHighlightX = 395;
+    static constexpr int TownHighlightWidth = 172;
+    static constexpr int TownsBarX = 550;
+    static constexpr int TownsBarY = 208;
+    static constexpr int TownsBarHeight = 184;
+
+    // Shared hit boxes of the character naming screen (menu_system.cpp and game.cpp).
+    static constexpr u32 NameRowTop = 236;
+    static constexpr u32 NameRowBottom = 260;
+    static constexpr u32 SurnameLeft = 284;
+    static constexpr u32 SurnameRight = 340;
+    static constexpr u32 GivenLeft = 372;
+    static constexpr u32 GivenRight = 430;
+    static constexpr u32 NicknameTop = 278;
+    static constexpr u32 NicknameBottom = 302;
+    static constexpr u32 NicknameLeft = 324;
+    static constexpr u32 NicknameRight = 430;
+    static constexpr u32 ConfirmLeft = 376;
+    static constexpr u32 ConfirmRight = 438;
+    static constexpr u32 ConfirmTop = 308;
+    static constexpr u32 ConfirmBottom = 328;
+
+    // Monster spirit/stamina weights shared by the altar preview and the bestiary.
+    static constexpr int SpiritItemA = 2;
+    static constexpr int SpiritItemB = 3;
+    static constexpr int SpiritItemC = 5;
+    static constexpr int SpiritHealA = 2;
+    static constexpr int SpiritHealB = 4;
+    static constexpr int StaminaSkillA = 3;
+    static constexpr int StaminaSkillB = 5;
+
     explicit Menu(Game& game);
     ~Menu();
     Menu(const Menu&) = delete;

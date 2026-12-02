@@ -59,12 +59,6 @@ constexpr int kWithMap = 1;  // Game::StartStory: the first map is entered
 
 // The settings: the rebuild's rows around the five of the original (deviations.md), which keep their places (the
 // sound volume at y 0xF0): the launcher switch above them, the display and battle setups below (the box grows down).
-constexpr i32 kLauncherRow = 0;
-constexpr i32 kSoundRow = 1;
-constexpr i32 kMusicRow = 2;
-constexpr i32 kCacheRow = 3;
-constexpr i32 kEffectsRow = 4;
-constexpr i32 kTextSpeedRow = 5;
 constexpr i32 kDisplayRow = 6;
 constexpr i32 kBattleRow = 7;
 constexpr u32 kRowsTop = 0xD0;
@@ -72,24 +66,14 @@ constexpr u32 kRowHeight = 0x20;
 constexpr u32 kBarsLeft = 0xA8;  // a click between these x sets a bar
 constexpr u32 kBarsRight = 0x1C0;
 constexpr int kStepsLeft = 0x100;  // the steps of a bar, kStepWidth wide
-// The rebuild's battle setup (deviations.md): its choices a character further right, past its five-character label
-// (強化煉妖壺) in the large font.
-constexpr int kBattleChoicesShift = 24;
-constexpr int kStepWidth = 0x10;
 constexpr int kStepShift = 4;
 constexpr int kStepsRight = 0x1B0;
-constexpr i32 kStepOff = 0x22;  // the actions of a step of a bar
-constexpr i32 kStepOn = 0x23;
-constexpr i32 kMinCache = 0x3C;  // the cache size in megabytes: kMinCache and kCacheStep more per step
-constexpr i32 kCacheStep = 0x28;
 constexpr u32 kCacheSteps = 2;
 constexpr i32 kMaxCache = kMinCache + static_cast<i32>(kCacheSteps) * kCacheStep;
-constexpr i32 kSlowestText = 4;                        // the text speed counts down to 0 from here
 constexpr i32 kMusicFallback = Config::MaxVolume - 1;  // past the maximum the music volume falls back here
 constexpr int kVolumeLabelX = 0xC4;
 constexpr int kLabelX = 0x98;
 constexpr int kLineX = 0x168;  // the cache, effects and speed lines
-constexpr int kLineDrop = 6;
 constexpr int kSampleX = 0x19E;
 constexpr int kLabelRed = 0x15;
 constexpr int kLabelGreen = 0xF;
@@ -97,36 +81,18 @@ constexpr int kLabelBlue = 8;
 constexpr int kSampleRed = 0xF;
 constexpr int kSampleGreen = 9;
 constexpr int kSampleBlue = 2;
-constexpr i32 kSampleDelayFactor = 2;
 constexpr int kBoxX = 0x98;
 constexpr int kBoxTop = 0xCC;  // a row above the original's first (0xEC)
 constexpr int kBoxWidth = 0x190;
 constexpr int kSettingsRows = 8;  // the box is as high as its rows (the original's five: 0xA0)
 constexpr int kHighlightX = 0x93;
 constexpr int kHighlightWidth = 0x19A;
-constexpr int kHighlightRed = 0x14;
-constexpr int kHighlightGreen = 0xD;
 constexpr i32 kSpeeds = 5;
 
 // The name page: the confirm button, the boxes (Game::nameBoxes, as NameBoxFrame finds them) and the face.
-constexpr u32 kConfirmLeft = 0x178;
-constexpr u32 kConfirmRight = 0x1B6;
-constexpr u32 kConfirmTop = 0x134;
-constexpr u32 kConfirmBottom = 0x148;
-constexpr u32 kNameRowTop = 0xEC;
-constexpr u32 kNameRowBottom = 0x104;
-constexpr u32 kSurnameLeft = 0x11C;
-constexpr u32 kSurnameRight = 0x154;
-constexpr u32 kGivenLeft = 0x174;
-constexpr u32 kGivenRight = 0x1AE;
-constexpr u32 kNicknameTop = 0x116;
-constexpr u32 kNicknameBottom = 0x12E;
-constexpr u32 kNicknameLeft = 0x144;
-constexpr u32 kNicknameRight = 0x1AE;
 constexpr i32 kClickConfirm = 1;  // Menu::systemClick
 constexpr i32 kClickCancel = 2;
 constexpr i32 kFirstHeldFrame = 1;  // ButtonState::heldFrames in the frame a button goes down
-constexpr u32 kLeftClicks = 3;      // Menu::clicks: a single or double left click
 constexpr u32 kCoin = 2;
 constexpr int kFaceAct = 1;                                      // the face waiting, and after a reply
 constexpr int kReplyAct = 0x3E9;                                 // the face replying to a key on the name page
@@ -229,7 +195,7 @@ void Menu::SystemFrame()
 
         if (leftButton.heldFrames == kFirstHeldFrame && leftButton.press == 1)
         {
-            if (y < kConfirmBottom && y > kConfirmTop && x < kConfirmRight && x > kConfirmLeft)
+            if (y < Menu::ConfirmBottom && y > Menu::ConfirmTop && x < Menu::ConfirmRight && x > Menu::ConfirmLeft)
             {
                 this->systemClick = kClickConfirm;
                 return;
@@ -237,22 +203,23 @@ void Menu::SystemFrame()
 
             if (this->systemRow < kFadeOut)
             {
-                if (y < kNameRowBottom && y > kNameRowTop)
+                if (y < Menu::NameRowBottom && y > Menu::NameRowTop)
                 {
-                    if (x < kSurnameRight && x > kSurnameLeft)
+                    if (x < Menu::SurnameRight && x > Menu::SurnameLeft)
                     {
                         owner.currentNameBox = owner.nameBoxes[Game::SurnameBox].get();
                         return;
                     }
 
-                    if (x < kGivenRight && x > kGivenLeft)
+                    if (x < Menu::GivenRight && x > Menu::GivenLeft)
                     {
                         owner.currentNameBox = owner.nameBoxes[Game::GivenBox].get();
                         return;
                     }
                 }
 
-                if (y < kNicknameBottom && y > kNicknameTop && x < kNicknameRight && x > kNicknameLeft)
+                if (y < Menu::NicknameBottom && y > Menu::NicknameTop && x < Menu::NicknameRight &&
+                    x > Menu::NicknameLeft)
                 {
                     owner.currentNameBox = owner.nameBoxes[Game::NicknameBox].get();
                     return;
@@ -278,7 +245,7 @@ void Menu::SystemFrame()
             {
                 this->systemCursor = entry;
 
-                if ((this->clicks & kLeftClicks) != 0)
+                if ((this->clicks & Menu::LeftClicks) != 0)
                 {
                     this->SystemSelect();
                 }
@@ -1297,8 +1264,8 @@ void Menu::DrawSettings()
         static_cast<int>(kRowHeight) * this->systemRow + kBoxTop,
         kHighlightWidth,
         static_cast<int>(kRowHeight),
-        kHighlightRed,
-        kHighlightGreen,
+        Menu::HighlightRed,
+        Menu::HighlightGreen,
         0,
         FillMode::Gradient
     );
@@ -1357,8 +1324,8 @@ void Menu::DrawSetupSettings()
         static_cast<int>(kRowHeight) * this->systemRow + kBoxTop,
         kHighlightWidth,
         static_cast<int>(kRowHeight),
-        kHighlightRed,
-        kHighlightGreen,
+        Menu::HighlightRed,
+        Menu::HighlightGreen,
         0,
         FillMode::Gradient
     );

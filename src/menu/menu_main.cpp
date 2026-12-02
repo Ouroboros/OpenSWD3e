@@ -22,8 +22,6 @@ constexpr int kTitleSteps = 0xA;
 constexpr int kTitleGap = 8;  // the steps past this are the gap between titles
 constexpr u32 kTitlesTop = 0xA;
 constexpr u32 kTitlesBottom = 0x2A;
-constexpr u32 kLeftClick = 1;
-constexpr u32 kRightClicks = 0xC;
 constexpr u16 kFirstClickedPage = 0xC;  // the title clicked counts from here (MainLeft steps it back)
 
 }  // namespace
@@ -75,7 +73,8 @@ void Menu::MainFrame()
         return;
     }
 
-    if (y < kTitlesBottom && y > kTitlesTop && (this->clicks & kLeftClick) != 0 && within > 0 && within < kTitleGap)
+    if (y < kTitlesBottom && y > kTitlesTop && (this->clicks & Menu::LeftClick) != 0 && within > 0 &&
+        within < kTitleGap)
     {
         if (this->code != MainCode)
         {
@@ -88,7 +87,7 @@ void Menu::MainFrame()
         return;
     }
 
-    if ((this->clicks & kRightClicks) != 0 && this->code == MainCode)
+    if ((this->clicks & Menu::RightClicks) != 0 && this->code == MainCode)
     {
         owner.controls.mouseSuppressed = static_cast<i32>(kMouseSuppressed);
         this->MainCancel();

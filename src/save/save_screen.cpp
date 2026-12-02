@@ -136,12 +136,10 @@ constexpr u32 kFileNamesBytes = 2 * kFileNameBytes;
 constexpr std::size_t kFileNamesBuffer = 0xA8;
 constexpr std::array<int, 6> kKeptFlags = {5, 6, 7, 8, 0x13, 0x16};  // keep their saved values across LoadCity
 constexpr int kClearedOnLoadFlag = 0xA;
-constexpr u32 kGameSavedFlag = 2;  // Menu::flags
 
 // The slots page.
 constexpr u16 kSlotsPageFramesLimit = 0xD;
 constexpr u32 kTextRed = 0x1D;
-constexpr u32 kTextGreen = 0x17;
 constexpr u32 kTextBlue = 0x10;
 constexpr i32 kSlotsAct = 0x232A;
 constexpr i32 kLoadPageAction = 0xC;  // swd3e: the background of the load page (the save page has action 0)
@@ -181,9 +179,7 @@ constexpr int kFrameLeftB = 0xC4;
 constexpr int kFrameRightB = 0x270;
 constexpr int kFrameTop = 0x37;
 constexpr int kFrameBottom = 0xA9;
-constexpr int kFrameBorder = static_cast<int>(0x80000008);
 constexpr std::string_view kSlotFormat = "%02d";
-constexpr int kPanelStyle = 4;
 constexpr int kPromptLeft = 0x190;
 constexpr int kPromptRight = 0x1F4;
 constexpr int kPromptTop = 0x46;
@@ -858,7 +854,7 @@ Game::SlotsStep Game::SlotsKeys()
 void Game::SaveGame()
 {
     this->SaveFameFile();
-    this->menu.flags |= kGameSavedFlag;
+    this->menu.flags |= Menu::GameSavedFlag;
     this->slotPrompt = kBrowsing;
     const Role& leader = this->state.roles[static_cast<std::size_t>(this->state.playerRole)];
     this->SaveRoleStates(
@@ -1491,7 +1487,7 @@ void Game::DrawSlotsPage()
         this->slotsPageFrames = 0;
     }
 
-    const auto color = static_cast<Pixel>(this->painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    const auto color = static_cast<Pixel>(this->painter.MakeColor(kTextRed, Menu::TextGreen, kTextBlue));
 
     // The rebuild (deviations.md): the menu's background kept before the slots page takes it (PutMenuBackgroundBack).
     if (!this->menuBackgroundTaken)
@@ -1536,7 +1532,8 @@ void Game::DrawSlotsPage()
 
         if (preview.state == SavePreview::Loaded)
         {
-            this->mediumFont.DrawText(this->drawSurface, kDateX, y + kThumbnailTop, preview.date, color, kPanelStyle);
+            this->mediumFont
+                .DrawText(this->drawSurface, kDateX, y + kThumbnailTop, preview.date, color, Menu::PanelStyle);
 
             for (int row = 0; row < kThumbnailHeight; ++row)
             {
@@ -1609,7 +1606,7 @@ void Game::DrawSlotsPage()
                     y + kPlaceTop,
                     level,
                     color,
-                    kPanelStyle
+                    Menu::PanelStyle
                 );
             }
 
@@ -1621,12 +1618,12 @@ void Game::DrawSlotsPage()
                 y + kPlaceTop,
                 preview.playTime,
                 color,
-                kPanelStyle
+                Menu::PanelStyle
             );
         }
         else
         {
-            this->mediumFont.DrawText(this->drawSurface, kNoSaveX, y + kPlaceTop, kNoSave, color, kPanelStyle);
+            this->mediumFont.DrawText(this->drawSurface, kNoSaveX, y + kPlaceTop, kNoSave, color, Menu::PanelStyle);
         }
 
         if (slot == this->saveSlots.newest)
@@ -1640,7 +1637,7 @@ void Game::DrawSlotsPage()
                 kFrameRightA,
                 y + kFrameBottom,
                 0,
-                kFrameBorder
+                Menu::FrameBorder
             );
             DrawWindowFrame(
                 this->painter,
@@ -1651,12 +1648,12 @@ void Game::DrawSlotsPage()
                 kFrameRightB,
                 y + kFrameBottom,
                 0,
-                kFrameBorder
+                Menu::FrameBorder
             );
         }
 
         const std::string number = WinFormat(kSlotFormat, {slot});
-        this->smallFont.DrawText(this->drawSurface, kThumbnailX, y + kThumbnailTop, number, color, kPanelStyle);
+        this->smallFont.DrawText(this->drawSurface, kThumbnailX, y + kThumbnailTop, number, color, Menu::PanelStyle);
     }
 
     if (this->slotsLoad == 0 && (this->slotPrompt == kOverwriteYes || this->slotPrompt == kOverwriteNo))
@@ -1671,7 +1668,7 @@ void Game::DrawSlotsPage()
             kPromptRight,
             y + kPromptBottom,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
         this->largeFont.DrawText(this->drawSurface, kPromptLeft, y + kPromptTop, kOverwrite, color, kPromptStyle);
         y += kAnswersTop;

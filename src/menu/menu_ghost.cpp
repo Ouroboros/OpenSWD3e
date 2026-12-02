@@ -59,7 +59,6 @@ constexpr i32 kSpiritPerEssence = 5;
 constexpr u32 kSpiritRange = 5;
 constexpr i32 kFoodLevelScale = 2;
 
-constexpr int kRowHeight = 0x18;
 constexpr int kOptionHeight = 0x16;
 constexpr u16 kGaugeFile = 0x23B3;
 constexpr u16 kMarkerFile = 0x23BA;
@@ -204,7 +203,7 @@ void Menu::GhostFrame()
     if (y < kListBottom && y > kListTop && x < kListRight && x > kListLeft && leftPressed)
     {
         const i32 before = page.row;
-        page.row = static_cast<i32>((y - kListTop) / kRowHeight);
+        page.row = static_cast<i32>((y - kListTop) / Menu::RowHeight);
         page.option = 0;  // 0x0044AF80 looks the row up and clears the option
 
         if (page.foods[static_cast<std::size_t>(page.row + page.top)].id != 0)
@@ -312,13 +311,13 @@ void Menu::GhostFrame()
         else
         {
             page.stage = GhostPage::Slots;
-            page.slot = icon == kDoubledIcon ? 2 : within / kRowHeight % 2;
+            page.slot = icon == kDoubledIcon ? 2 : within / Menu::RowHeight % 2;
         }
     }
     else if (rightClick)
     {
         const i32 before = page.stage;
-        page.slot = within / kRowHeight;
+        page.slot = within / Menu::RowHeight;
         page.stage = GhostPage::Slots;
         this->GhostDescribe();
         page.stage = before;
@@ -789,7 +788,7 @@ void Menu::GhostDraw()
 
     auto message = [this, &owner, &page](int width, std::u8string_view text)
     {
-        const int y = kRowHeight * page.row + kMessageTop;
+        const int y = Menu::RowHeight * page.row + kMessageTop;
         this->DrawBox(kMessageX, y, width, kMessageHeight, 1, kMessageShade, kMessageShade, kMessageShade);
         const auto color = static_cast<Pixel>(owner.painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
         owner.largeFont.DrawText(owner.drawSurface, kMessageTextX, y, text, color, TextFont::BoldShadow);
@@ -995,7 +994,7 @@ void Menu::GhostDrawList()
             kLightX,
             kRowsTop,
             kLightWidth,
-            kRowHeight,
+            Menu::RowHeight,
             kLit.red,
             kLit.green,
             kLit.blue,
@@ -1006,7 +1005,7 @@ void Menu::GhostDrawList()
 
     int index = 0;
 
-    for (int y = kRowsTop; y < kRowsBottom; y += kRowHeight)
+    for (int y = kRowsTop; y < kRowsBottom; y += Menu::RowHeight)
     {
         const GhostFood& food = page.foods[static_cast<std::size_t>(index + page.top)];
 
@@ -1023,7 +1022,7 @@ void Menu::GhostDrawList()
                     kLightX,
                     y,
                     kLightWidth,
-                    kRowHeight,
+                    Menu::RowHeight,
                     light.red,
                     light.green,
                     light.blue,
@@ -1091,7 +1090,7 @@ void Menu::GhostDrawOptions()
                     kLightX,
                     y,
                     kLightWidth,
-                    kRowHeight,
+                    Menu::RowHeight,
                     light.red,
                     light.green,
                     light.blue,
@@ -1112,7 +1111,7 @@ void Menu::GhostDrawOptions()
                     kLightX,
                     feedY,
                     kLightWidth,
-                    kRowHeight,
+                    Menu::RowHeight,
                     light.red,
                     light.green,
                     light.blue,
@@ -1154,7 +1153,7 @@ void Menu::GhostDrawSlots()
 
     for (int slot = 0; slot < kShown; ++slot)
     {
-        const int y = kRowHeight * slot + kBoxY;
+        const int y = Menu::RowHeight * slot + kBoxY;
         const auto at = static_cast<std::size_t>(slot);
         owner.largeFont.DrawText(owner.drawSurface, kTextX, y, slots.names[at], color, TextFont::BoldShadow);
         const i32 icon = slots.icons[at];
@@ -1176,7 +1175,7 @@ void Menu::GhostDrawSlots()
                 kLightX,
                 y,
                 kLightWidth,
-                kRowHeight,
+                Menu::RowHeight,
                 light.red,
                 light.green,
                 light.blue,

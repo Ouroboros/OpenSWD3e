@@ -47,18 +47,12 @@ constexpr u32 kUnkShopFlag1 = 1;
 constexpr i32 kPageRows = 0xD;
 constexpr i16 kMaxCount = 0x63;
 constexpr i16 kPressFrames = 2;
-constexpr u16 kScrollUp = 3;  // BattleState::scrollArrows
-constexpr u16 kScrollDown = 0x30;
-constexpr u16 kScrollUpMask = 0xF;
-constexpr u16 kScrollDownMask = 0xF0;
-constexpr int kNibbleShift = 4;
 
 constexpr u16 kMoveSound = 0xBF;
 constexpr u16 kCountSound = 0xB9;
 constexpr u16 kStageSound = 0xBB;
 constexpr u16 kPoorSound = 0x8C;
 
-constexpr i32 kFaceAct = 0x232A;  // the acts of the shop page
 constexpr i32 kShopTitleAction = 0x16;
 constexpr i32 kShopFrameAction = 0x32;
 constexpr i32 kPlusAction = 0x1D;  // the plus arrow as the list draws it (0x00455140 starts the two the other way)
@@ -66,30 +60,19 @@ constexpr i32 kMinusAction = 0x1C;
 constexpr i32 kFaceAction = 5;
 constexpr i32 kFaceChosenAction = 0xD;
 
-// The menu clicks (Menu::clicks).
-constexpr u32 kLeftClicks = 3;
-constexpr u32 kLeftClick = 1;
-constexpr u32 kRightClick = 4;
-constexpr u32 kAnyClick = 0xF;
-
 constexpr i32 kShopRepeatDelay = 7;  // ShopKeys: held frames before a key repeats every second frame
 constexpr u32 kKindTopBit = 0x8000;  // CompareEquipment clears it from the match
 constexpr u32 kEquipmentKinds = 0x700;
-constexpr i32 kPictureAction = 0x3B;
 constexpr i16 kFaceSlideMost = 0x10;
 constexpr i16 kFaceSlideLeast = 8;
 constexpr int kSellRate = 0x3C;  // percent of the price paid for what is sold
 constexpr int kFullRate = 0x64;
 
 // The colours of the shop's text.
-constexpr u32 kTextRed = 0x19;
-constexpr u32 kTextGreen = 0x17;
-constexpr u32 kTextBlue = 0x11;
 constexpr u32 kGainRed = 0x1F;
 constexpr u32 kGainGreen = 0x1F;
 constexpr u32 kGainBlue = 0x1F;
 constexpr u32 kLossRed = 0x1A;
-constexpr int kPanelStyle = 4;
 
 // The texts.
 constexpr std::u8string_view kGreeting = u8"客倌 您要買東西還是賣東西";  // 0x004BEFBC
@@ -115,11 +98,7 @@ constexpr std::string_view kCountFormat = "%3d";
 
 // The layout.
 constexpr int kFrameInset = 4;
-constexpr int kFrameBorder = static_cast<int>(0x80000008);
 constexpr int kHighlightWidth = 0x30;
-constexpr int kHighlightHeight = 0x18;
-constexpr int kHighlightRed = 0x14;
-constexpr int kHighlightGreen = 0xD;
 constexpr int kFaceX = 0xC;
 constexpr u16 kFacesPicture = 0x23AE;  // the faces' column, drawn under them
 constexpr int kFaceTop = 0x66;
@@ -321,7 +300,7 @@ void Game::ResetShopActs()
 
     auto set = [](ActState& act, i32 action)
     {
-        act.id = kFaceAct;
+        act.id = Menu::FaceAct;
         act.action = action;
         act.direction = 0;
     };
@@ -429,7 +408,7 @@ void Game::ShopDown()
         }
     }
 
-    this->ShopRowChanged(true, kScrollDown);
+    this->ShopRowChanged(true, Menu::ScrollDown);
 }
 
 // swd3e.exe 0x00455670: up: on the choice the choice before; on the list the row before, scrolling at the first
@@ -459,7 +438,7 @@ void Game::ShopUp()
         }
     }
 
-    this->ShopRowChanged(true, kScrollUp);
+    this->ShopRowChanged(true, Menu::ScrollUp);
 }
 
 // swd3e.exe 0x00455740: Page Down on the list: to the last row shown, from there a page of 13 further (unless that
@@ -507,7 +486,7 @@ void Game::ShopPageDown()
         shop.listRow = row;
     }
 
-    this->ShopRowChanged(true, kScrollDown);
+    this->ShopRowChanged(true, Menu::ScrollDown);
 }
 
 // swd3e.exe 0x00455830: Page Up on the list: to the first row shown, from there a page of 13 back (to the start);
@@ -541,7 +520,7 @@ void Game::ShopPageUp()
     }
 
     CountListB(shop);
-    this->ShopRowChanged(false, kScrollDown);
+    this->ShopRowChanged(false, Menu::ScrollDown);
 }
 
 // The item of the row chosen (inline in the original, 0x0043B9A0 into a local): nullptr past the end of the list.
@@ -1079,7 +1058,7 @@ void Game::ShopMouse()
 
     auto back = [this, clicks]
     {
-        if ((clicks & kRightClick) != 0)
+        if ((clicks & Menu::RightClick) != 0)
         {
             this->ShopBack();
         }
@@ -1102,7 +1081,7 @@ void Game::ShopMouse()
             this->ShopLess();
         }
 
-        if ((clicks & kLeftClicks) != 0)
+        if ((clicks & Menu::LeftClicks) != 0)
         {
             this->ShopConfirm();
         }
@@ -1115,7 +1094,7 @@ void Game::ShopMouse()
             {
                 shop.mode = (shop.mode & ~kChoiceMask) | static_cast<i32>((x - kChoiceLeft) / kChoiceWidth);
 
-                if ((clicks & kLeftClick) != 0)
+                if ((clicks & Menu::LeftClick) != 0)
                 {
                     this->ShopConfirm();
                 }
@@ -1137,7 +1116,7 @@ void Game::ShopMouse()
             return;
 
         case kShopPoor:
-            if ((clicks & kAnyClick) != 0)
+            if ((clicks & Menu::AnyClicks) != 0)
             {
                 shop.shopStage = kShopList;
             }
@@ -1160,9 +1139,9 @@ void Game::ShopListMouse()
         return value < high && value > low;
     };
 
-    if ((clicks & kLeftClicks) == 0)
+    if ((clicks & Menu::LeftClicks) == 0)
     {
-        if ((clicks & kRightClick) != 0)
+        if ((clicks & Menu::RightClick) != 0)
         {
             this->ShopBack();
             return;
@@ -1227,7 +1206,7 @@ void Game::ShopListMouse()
                 y = static_cast<u32>(this->state.pointerY);
             }
 
-            if ((this->menu.clicks & kLeftClicks) != 0 && inside(x, kPlusLeft, kPlusRight) &&
+            if ((this->menu.clicks & Menu::LeftClicks) != 0 && inside(x, kPlusLeft, kPlusRight) &&
                 inside(y, rowTop + kArrowsTop, rowTop + kArrowsBottom))
             {
                 this->ShopMore();
@@ -1311,7 +1290,7 @@ void Game::CompareEquipment(const ItemNode* item)
 void Game::DrawEquipmentCompare()
 {
     Menu& menu = this->menu;
-    const auto color = static_cast<Pixel>(this->painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    const auto color = static_cast<Pixel>(this->painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
     const auto gain = static_cast<Pixel>(this->painter.MakeColor(kGainRed, kGainGreen, kGainBlue));
     const auto loss = static_cast<Pixel>(this->painter.MakeColor(kLossRed, 0, 0));
 
@@ -1330,7 +1309,7 @@ void Game::DrawEquipmentCompare()
         {
             const int lineY = y + kCompareLine * (static_cast<int>(line) - 1);
             const auto& [label, change] = lines[line];
-            this->mediumFont.DrawText(this->drawSurface, kCompareLabelX, lineY, label, color, kPanelStyle);
+            this->mediumFont.DrawText(this->drawSurface, kCompareLabelX, lineY, label, color, Menu::PanelStyle);
             Pixel shade = color;
             std::string text(kNoChange);
 
@@ -1340,7 +1319,7 @@ void Game::DrawEquipmentCompare()
                 text = WinFormat(kChangeFormat, {static_cast<i32>(change <= 0 ? '-' : '+'), std::abs(change)});
             }
 
-            this->mediumFont.DrawText(this->drawSurface, kCompareValueX, lineY, text, shade, kPanelStyle);
+            this->mediumFont.DrawText(this->drawSurface, kCompareValueX, lineY, text, shade, Menu::PanelStyle);
         }
     }
 }
@@ -1388,7 +1367,7 @@ void Game::DrawShop()
 {
     BattleState& shop = this->battleState;
     Menu& menu = this->menu;
-    const auto color = static_cast<Pixel>(this->painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    const auto color = static_cast<Pixel>(this->painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
     std::copy(shop.shopScreen.begin(), shop.shopScreen.end(), this->drawSurface);
     ActState& panel = this->battleMessages.panelAct;
 
@@ -1404,13 +1383,23 @@ void Game::DrawShop()
             x + width - kFrameInset,
             y + height - kFrameInset,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
     };
 
     auto highlight = [this](int x, int y, int width)
     {
-        FillBox(this->painter, x, y, width, kHighlightHeight, kHighlightRed, kHighlightGreen, 0, FillMode::Gradient);
+        FillBox(
+            this->painter,
+            x,
+            y,
+            width,
+            Menu::HighlightHeight,
+            Menu::HighlightRed,
+            Menu::HighlightGreen,
+            0,
+            FillMode::Gradient
+        );
     };
 
     if (shop.shopStage > kShopChoice)
@@ -1437,7 +1426,7 @@ void Game::DrawShop()
             kHelpRight,
             kHelpBottom,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
     }
 
@@ -1451,7 +1440,7 @@ void Game::DrawShop()
         kGoldBoxRight,
         kGoldBoxBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     this->actDrawer.DrawCounter(kGoldRight, kGoldY, static_cast<u32>(this->party.variables[0]), this->counterAlpha);
 
@@ -1464,7 +1453,7 @@ void Game::DrawShop()
             kChoiceBoxY + kFrameInset,
             kGreeting,
             color,
-            kPanelStyle
+            Menu::PanelStyle
         );
         int x = kChoiceWidthPixels * (shop.mode & kSellChoice) + kChoiceHighlightX;
 
@@ -1473,7 +1462,7 @@ void Game::DrawShop()
             x = kLeaveHighlightX;
         }
 
-        this->largeFont.DrawText(this->drawSurface, kChoicesX, kChoicesY, kChoices, color, kPanelStyle);
+        this->largeFont.DrawText(this->drawSurface, kChoicesX, kChoicesY, kChoices, color, Menu::PanelStyle);
         highlight(x, kChoicesY - 1, kHighlightWidth);
     }
 
@@ -1508,10 +1497,11 @@ void Game::DrawShop()
             width + kPromptX + kFrameInset,
             kPromptBottom,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
-        this->largeFont.DrawText(this->drawSurface, kPromptTextX, kTotalTextY, text, color, kPanelStyle);
-        this->largeFont.DrawText(this->drawSurface, kTotalAnswersX, kAnswersTextY, kTotalAnswers, color, kPanelStyle);
+        this->largeFont.DrawText(this->drawSurface, kPromptTextX, kTotalTextY, text, color, Menu::PanelStyle);
+        this->largeFont
+            .DrawText(this->drawSurface, kTotalAnswersX, kAnswersTextY, kTotalAnswers, color, Menu::PanelStyle);
         highlight(
             kAnswerStep * ((shop.mode & kTotalCancel) == kTotalCancel ? 1 : 0) + kTotalHighlightX,
             kAnswersTextY - 2,
@@ -1541,11 +1531,12 @@ void Game::DrawShop()
             kEquipBoxRight,
             kPromptBottom,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
         this->largeFont
-            .DrawText(this->drawSurface, kPromptTextX, kPromptY + kFrameInset, kEquipNow, color, kPanelStyle);
-        this->largeFont.DrawText(this->drawSurface, kPromptTextX, kAnswersTextY, kEquipAnswers, color, kPanelStyle);
+            .DrawText(this->drawSurface, kPromptTextX, kPromptY + kFrameInset, kEquipNow, color, Menu::PanelStyle);
+        this->largeFont
+            .DrawText(this->drawSurface, kPromptTextX, kAnswersTextY, kEquipAnswers, color, Menu::PanelStyle);
         highlight(
             kAnswerStep * ((shop.mode & kEquipCancel) == kEquipCancel ? 1 : 0) + kPromptTextX,
             kAnswersTextY - 2,
@@ -1575,9 +1566,9 @@ void Game::DrawShop()
             kPoorBoxRight,
             kPoorBoxBottom,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
-        this->largeFont.DrawText(this->drawSurface, kPromptTextX, kPoorTextY, kTooPoor, color, kPanelStyle);
+        this->largeFont.DrawText(this->drawSurface, kPromptTextX, kPoorTextY, kTooPoor, color, Menu::PanelStyle);
     }
 
     this->scene.pointerRole.act.action = Scene::ChoicePointer;
@@ -1591,7 +1582,7 @@ void Game::DrawShopList(Pixel color)
     Menu& menu = this->menu;
     ActState& panel = this->battleMessages.panelAct;
     menu.DrawBox(kRunX, kRunY, kRunWidth, kRunHeight, kRunMode, 0, 0, 0);
-    this->mediumFont.DrawText(this->drawSurface, kRunX + 2, kRunY, kRun, color, kPanelStyle);
+    this->mediumFont.DrawText(this->drawSurface, kRunX + 2, kRunY, kRun, color, Menu::PanelStyle);
     const auto x = static_cast<u32>(this->state.pointerX);
     const auto y = static_cast<u32>(this->state.pointerY);
 
@@ -1602,9 +1593,9 @@ void Game::DrawShopList(Pixel color)
             kRunLeft,
             kRunTop,
             kHighlightWidth,
-            kHighlightHeight,
-            kHighlightRed,
-            kHighlightGreen,
+            Menu::HighlightHeight,
+            Menu::HighlightRed,
+            Menu::HighlightGreen,
             0,
             FillMode::Gradient
         );
@@ -1620,7 +1611,7 @@ void Game::DrawShopList(Pixel color)
         kTitleBoxRight,
         kTitleBoxBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     this->largeFont.DrawText(
         this->drawSurface,
@@ -1628,7 +1619,7 @@ void Game::DrawShopList(Pixel color)
         kTitleBoxY + kFrameInset,
         (shop.mode & kSellChoice) == kSellChoice ? kSellTitle : kBuyTitle,
         color,
-        kPanelStyle
+        Menu::PanelStyle
     );
     FillBox(this->painter, kTitleBoxX, kListBoxY, kListBoxWidth, kListBoxHeight, 0, 0, 0, FillMode::Quarter);
     DrawWindowFrame(
@@ -1640,7 +1631,7 @@ void Game::DrawShopList(Pixel color)
         kListBoxRight,
         kListBoxBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     this->painter.SetClipClamped(0, 0, kTitleClipRight, Display::Height);
     this->actDrawer.Draw(shop.shopTitle, kTitleLeftX, kTitleActY);
@@ -1668,7 +1659,7 @@ void Game::DrawShopList(Pixel color)
             rowY - kNameRaise,
             WinFormat(kNameFormat, {std::string(ObjectName(item->record))}),
             color,
-            kPanelStyle
+            Menu::PanelStyle
         );
         this->mediumFont.DrawText(
             this->drawSurface,
@@ -1676,7 +1667,7 @@ void Game::DrawShopList(Pixel color)
             rowY,
             WinFormat(kPriceFormat, {rate * item->record.data.price / kFullRate}),
             color,
-            kPanelStyle
+            Menu::PanelStyle
         );
         this->mediumFont.DrawText(
             this->drawSurface,
@@ -1684,14 +1675,14 @@ void Game::DrawShopList(Pixel color)
             rowY,
             WinFormat(kCountFormat, {static_cast<i32>(static_cast<u16>(item->workCount))}),
             color,
-            kPanelStyle
+            Menu::PanelStyle
         );
         this->mediumFont
-            .DrawText(this->drawSurface, kCarriedX, rowY, WinFormat(kCountFormat, {have}), color, kPanelStyle);
-        menu.upArrowAct.id = kFaceAct;
+            .DrawText(this->drawSurface, kCarriedX, rowY, WinFormat(kCountFormat, {have}), color, Menu::PanelStyle);
+        menu.upArrowAct.id = Menu::FaceAct;
         menu.upArrowAct.action = kPlusAction;
         menu.upArrowAct.direction = 0;
-        menu.downArrowAct.id = kFaceAct;
+        menu.downArrowAct.id = Menu::FaceAct;
         menu.downArrowAct.action = kMinusAction;
         menu.downArrowAct.direction = 0;
 
@@ -1723,9 +1714,9 @@ void Game::DrawShopList(Pixel color)
                 kTitleBoxX,
                 rowY - kRowRaise,
                 kRowWidth,
-                kHighlightHeight,
-                kHighlightRed,
-                kHighlightGreen,
+                Menu::HighlightHeight,
+                Menu::HighlightRed,
+                Menu::HighlightGreen,
                 0,
                 FillMode::Gradient
             );
@@ -1742,7 +1733,7 @@ void Game::DrawShopList(Pixel color)
         kTotalBoxRight,
         kTotalBoxBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     const int total = TotalItemValue(shop);
     const int spent = (shop.mode & kChoiceMask) == kSellChoice ? -total : total;
@@ -1752,7 +1743,7 @@ void Game::DrawShopList(Pixel color)
         kTotalBoxY + kFrameInset,
         WinFormat(kTotalFormat, {total, this->party.variables[0] - spent}),
         color,
-        kPanelStyle
+        Menu::PanelStyle
     );
 
     if (shop.itemCount <= kPageRows)
@@ -1762,18 +1753,20 @@ void Game::DrawShopList(Pixel color)
 
     int arrows = 0;
 
-    if ((shop.scrollArrows & kScrollUpMask) != 0)
+    if ((shop.scrollArrows & Menu::ScrollUpMask) != 0)
     {
         arrows = 1;
-        shop.scrollArrows =
-            static_cast<u16>((shop.scrollArrows & ~kScrollUpMask) | ((shop.scrollArrows & kScrollUpMask) - 1));
+        shop.scrollArrows = static_cast<u16>(
+            (shop.scrollArrows & ~Menu::ScrollUpMask) | ((shop.scrollArrows & Menu::ScrollUpMask) - 1)
+        );
     }
 
-    if ((shop.scrollArrows & kScrollDownMask) != 0)
+    if ((shop.scrollArrows & Menu::ScrollDownMask) != 0)
     {
         arrows |= 2;
-        const int down = (shop.scrollArrows & kScrollDownMask) >> kNibbleShift;
-        shop.scrollArrows = static_cast<u16>((shop.scrollArrows & ~kScrollDownMask) | ((down - 1) << kNibbleShift));
+        const int down = (shop.scrollArrows & Menu::ScrollDownMask) >> Menu::ScrollNibbleShift;
+        shop.scrollArrows =
+            static_cast<u16>((shop.scrollArrows & ~Menu::ScrollDownMask) | ((down - 1) << Menu::ScrollNibbleShift));
     }
 
     const auto count = static_cast<double>(shop.itemCount);
@@ -1796,14 +1789,14 @@ void Game::DrawShopChosen(const ItemNode& item, Pixel color)
         if (item.record.data.act != 0)
         {
             menu.gauge.id = item.record.data.act;
-            menu.gauge.action = kPictureAction;
+            menu.gauge.action = Menu::PictureAction;
             menu.gauge.direction = 0;
             this->actDrawer.Draw(menu.gauge, kPictureX, kPictureY);
         }
 
         this->mediumFont.SetClip(kHelpX, kHelpTextClipTop, kHelpTextClipRight, kHelpTextClipBottom);
         this->mediumFont
-            .DrawText(this->drawSurface, kHelpX + kFrameInset, kHelpTextY, menu.description, color, kPanelStyle);
+            .DrawText(this->drawSurface, kHelpX + kFrameInset, kHelpTextY, menu.description, color, Menu::PanelStyle);
         this->mediumFont.SetClip(0, 0, Display::Width, Display::Height);
     }
 

@@ -68,14 +68,10 @@ constexpr i32 kPageBackground = 0x3B;  // Menu::background actions
 constexpr i32 kOfferBackground = 0x39;
 constexpr i32 kMorphBackground = 0x46;
 constexpr i32 kLeaveBackground = 0x37;
-constexpr i32 kFaceAct = 0x232A;
 constexpr i32 kFaceLeaveAction = 3;
 constexpr i32 kAltarAct = 0x232C;
-constexpr i32 kPictureAction = 0x3B;
 constexpr u16 kOpenSound = 0x2BF;
-constexpr u16 kMoveSound = 0x2E;
 constexpr u16 kSwitchSound = 0x107;
-constexpr u16 kRefusedSound = 0x8C;
 constexpr u16 kMorphStartSound = 0x2BD;
 constexpr u16 kDoneSound = 0x208;
 
@@ -106,23 +102,6 @@ constexpr int kTintBase = 0x5A;
 constexpr int kWaveRows = 0x7F;  // AltarPage::wave: offsets of -126..126 rows are set
 
 constexpr u16 kRolePagesCode = 2;  // Menu::code on a role page
-constexpr u16 kScrollUp = 3;       // AltarPage::scrollArrows
-constexpr u16 kScrollDown = 0x30;
-constexpr u16 kScrollUpMask = 0xF;
-constexpr u16 kScrollDownMask = 0xF0;
-constexpr int kNibbleShift = 4;
-constexpr int kSpiritItemA = 2;  // AltarResultVitals: the level times these
-constexpr int kSpiritItemB = 3;
-constexpr int kSpiritItemC = 5;
-constexpr int kSpiritHealA = 2;
-constexpr int kSpiritHealB = 4;
-constexpr int kStaminaSkillA = 3;
-constexpr int kStaminaSkillB = 5;
-
-// The clicks (Menu::clicks).
-constexpr u32 kLeftClicks = 3;
-constexpr u32 kRightClicks = 0xC;
-constexpr u32 kAnyClick = 0xF;
 
 // The mouse areas.
 constexpr u32 kTabsTop = 0x32;
@@ -169,9 +148,6 @@ constexpr std::string_view kRowFormat = "%-12s%3d";
 constexpr std::string_view kNameFormat = "%-12s";
 
 // The layout.
-constexpr u32 kTextRed = 0x19;
-constexpr u32 kTextGreen = 0x17;
-constexpr u32 kTextBlue = 0x11;
 constexpr u32 kGoldRed = 0x15;
 constexpr u32 kGoldGreen = 0xF;
 constexpr u32 kGoldBlue = 8;
@@ -181,8 +157,6 @@ constexpr u32 kDimBlue = 4;
 constexpr u32 kWarnRed = 0x18;
 constexpr u32 kWarnGreen = 0xA;
 constexpr u32 kWarnBlue = 0xB;
-constexpr int kPanelStyle = 4;
-constexpr int kFrameBorder = static_cast<int>(0x80000008);
 constexpr int kClosedX = 0x118;
 constexpr int kClosedY = 0xDC;
 constexpr int kClosedCharWidth = 0xB;
@@ -212,9 +186,6 @@ constexpr int kListEnd = 0x1CF;
 constexpr int kListX = 0x10;
 constexpr int kHighlightX = 4;
 constexpr int kHighlightWidth = 0xBE;
-constexpr int kHighlightHeight = 0x18;
-constexpr int kHighlightRed = 0x14;
-constexpr int kHighlightGreen = 0xD;
 constexpr int kSlotPictureStep = 0xD4;
 constexpr int kSlotPictureX = 0x108;
 constexpr int kSlotPictureY = 0x5E;
@@ -226,8 +197,6 @@ constexpr int kSlotBoxHeight = 0x24;
 constexpr int kSlotNameY = 0x176;
 constexpr int kArrowX = 0x1C5;
 constexpr int kArrowY = 0x1A9;
-constexpr u16 kUpArrow = 0x235E;  // the result's level at least the average
-constexpr u16 kDownArrow = 0x235F;
 constexpr int kResultX = 0xAF;
 constexpr int kResultY = 0x28;
 constexpr u32 kChosenResult = 1;  // AltarDrawResult flags
@@ -253,8 +222,6 @@ constexpr int kDescriptionLeft = 0x82;
 constexpr int kDescriptionTop = 0x140;
 constexpr int kDescriptionRight = 0x1FA;
 constexpr int kDescriptionBottom = 0x1CD;
-constexpr int kDescriptionLines = 5;
-constexpr int kDescriptionWidth = 0x168;
 constexpr int kCannotMakeBoxX = 0xDC;
 constexpr int kCannotMakeX = 0xE5;
 constexpr int kCannotMakeY = 0xFA;
@@ -312,7 +279,7 @@ void Menu::AltarEnter()
         node->workCount = static_cast<i16>(node->count + node->pending);
     }
 
-    this->background.id = kFaceAct;
+    this->background.id = Menu::FaceAct;
     this->background.action = kPageBackground;
     ActState& panel = owner.battleMessages.panelAct;
     panel.id = BattleMessages::MenuPanelAct;
@@ -357,8 +324,8 @@ void Menu::AltarLeave()
 {
     AltarPage& altar = this->altar;
     this->background.action = kLeaveBackground;
-    this->background.id = kFaceAct;
-    this->face.id = kFaceAct;
+    this->background.id = Menu::FaceAct;
+    this->face.id = Menu::FaceAct;
     this->face.action = kFaceLeaveAction;
     this->AltarReturnObjects();
     altar.slotA = ItemNode{};
@@ -667,7 +634,7 @@ void Menu::AltarMoved(u16 arrows)
     this->AltarPick();
     this->AltarCombine(altar.slotA, altar.slotB);
     altar.scrollArrows = static_cast<u16>(altar.scrollArrows | arrows);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // The morph skipped to its end (the keys during it, inline in the altar page's keys)
@@ -693,7 +660,7 @@ void Menu::AltarDown()
     }
 
     ListDown(altar.count, altar.top, altar.row, altar.shown);
-    this->AltarMoved(kScrollDown);
+    this->AltarMoved(Menu::ScrollDown);
 }
 
 // swd3e.exe 0x004435C0: up: the object before (into the slot); during the morph its end
@@ -708,7 +675,7 @@ void Menu::AltarUp()
     }
 
     ListUp(altar.top, altar.row);
-    this->AltarMoved(kScrollUp);
+    this->AltarMoved(Menu::ScrollUp);
 }
 
 // swd3e.exe 0x00443660: Page Down: a page of sixteen on; during the morph its end
@@ -723,7 +690,7 @@ void Menu::AltarPageDown()
     }
 
     ListPageDown(altar.count, altar.top, altar.row, altar.shown, AltarPage::Rows);
-    this->AltarMoved(kScrollDown);
+    this->AltarMoved(Menu::ScrollDown);
 }
 
 // swd3e.exe 0x00443700: Page Up: a page of sixteen back; during the morph its end
@@ -738,7 +705,7 @@ void Menu::AltarPageUp()
     }
 
     ListPageUp(altar.top, altar.row, AltarPage::Rows);
-    this->AltarMoved(kScrollUp);
+    this->AltarMoved(Menu::ScrollUp);
 }
 
 // Another tab chosen (inline in 0x004437A0 and 0x00443840): its list made and fitted, the object put into the slot, the
@@ -760,7 +727,7 @@ void Menu::AltarTabChanged()
     altar.firstShown = view.first;
     this->AltarPick();
     this->AltarCombine(altar.slotA, altar.slotB);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // swd3e.exe 0x004437A0: left: the tab before (wrapping); during the morph its end
@@ -847,7 +814,7 @@ void Menu::AltarSelect()
 
             this->AltarResultVitals();
             ++altar.stage;
-            this->background.id = kFaceAct;
+            this->background.id = Menu::FaceAct;
             this->background.action = kOfferBackground;
             altar.tooHigh = 0;
 
@@ -856,13 +823,13 @@ void Menu::AltarSelect()
                 altar.tooHigh = kTooHigh;
             }
 
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
         case kOffered:
             if (altar.tooHigh != 0)
             {
-                owner.audio.PlaySound(kRefusedSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 return;
             }
 
@@ -878,11 +845,11 @@ void Menu::AltarSelect()
             if (altar.counter < kMorphShown)
             {
                 altar.counter = kSkipTo;
-                this->background.id = kFaceAct;
+                this->background.id = Menu::FaceAct;
                 this->background.action = kMorphBackground;
             }
 
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
         case kMade:
@@ -949,7 +916,7 @@ void Menu::AltarFinish()
     altar.counter = 0;
     altar.unk50B534 = 0;
     altar.stage = kChoosing;
-    this->background.id = kFaceAct;
+    this->background.id = Menu::FaceAct;
     this->background.action = kPageBackground;
 }
 
@@ -980,7 +947,7 @@ void Menu::AltarCancel()
 
         case kOffered:
             altar.stage = kChoosing;
-            this->background.id = kFaceAct;
+            this->background.id = Menu::FaceAct;
             this->background.action = kPageBackground;
             return;
 
@@ -1015,7 +982,7 @@ void Menu::AltarFrame()
         switch (altar.stage)
         {
             case kOffered:
-                if ((clicks & kLeftClicks) != 0)
+                if ((clicks & Menu::LeftClicks) != 0)
                 {
                     if ((altar.tooHigh & kTooHighShown) == 0)
                     {
@@ -1023,7 +990,7 @@ void Menu::AltarFrame()
                         return;
                     }
                 }
-                else if ((clicks & kRightClicks) == 0)
+                else if ((clicks & Menu::RightClicks) == 0)
                 {
                     return;
                 }
@@ -1033,7 +1000,7 @@ void Menu::AltarFrame()
 
             case kMorphing:
             case kMade:
-                if ((clicks & kAnyClick) != 0)
+                if ((clicks & Menu::AnyClicks) != 0)
                 {
                     this->AltarSelect();
                 }
@@ -1041,7 +1008,7 @@ void Menu::AltarFrame()
                 return;
 
             default:
-                if (altar.stage == kNeedTwo && (clicks & kAnyClick) != 0)
+                if (altar.stage == kNeedTwo && (clicks & Menu::AnyClicks) != 0)
                 {
                     this->AltarCancel();
                 }
@@ -1058,14 +1025,14 @@ void Menu::AltarFrame()
         return value < high && value > low;
     };
 
-    if ((clicks & kLeftClicks) != 0 && inside(y, kTabsTop, kTabsBottom) && inside(x, kTabsLeft, kTabsRight))
+    if ((clicks & Menu::LeftClicks) != 0 && inside(y, kTabsTop, kTabsBottom) && inside(x, kTabsLeft, kTabsRight))
     {
         altar.tab = static_cast<i32>((x - kTabsLeft) / kTabWidth) + 1;
         this->AltarLeft();
         return;
     }
 
-    if ((clicks & kLeftClicks) != 0)
+    if ((clicks & Menu::LeftClicks) != 0)
     {
         if (inside(y, kRowsTop, kRowsBottom) && inside(x, kRowsLeft, kRowsRight))
         {
@@ -1103,7 +1070,7 @@ void Menu::AltarFrame()
                     altar.slot = 0;
                 }
 
-                owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             }
             else
             {
@@ -1120,7 +1087,7 @@ void Menu::AltarFrame()
     {
         altar.hover = 1;
 
-        if ((clicks & kLeftClicks) != 0)
+        if ((clicks & Menu::LeftClicks) != 0)
         {
             this->AltarSelect();
             return;
@@ -1130,7 +1097,7 @@ void Menu::AltarFrame()
     if (altar.count <= AltarPage::Rows || !owner.controls.Repeating(Button::MouseLeft) ||
         !inside(x, kBarLeft, kBarRight))
     {
-        if ((clicks & kRightClicks) != 0)
+        if ((clicks & Menu::RightClicks) != 0)
         {
             this->AltarCancel();
         }
@@ -1173,7 +1140,7 @@ void Menu::AltarDraw()
 {
     Game& owner = this->game;
     AltarPage& altar = this->altar;
-    const auto color = static_cast<Pixel>(owner.painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    const auto color = static_cast<Pixel>(owner.painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
 
     if (!owner.state.GameFlag(kAltarOpenFlag))
     {
@@ -1188,7 +1155,7 @@ void Menu::AltarDraw()
             0,
             0
         );
-        owner.largeFont.DrawText(owner.drawSurface, kClosedX, kClosedY, text, color, kPanelStyle);
+        owner.largeFont.DrawText(owner.drawSurface, kClosedX, kClosedY, text, color, Menu::PanelStyle);
         return;
     }
 
@@ -1215,7 +1182,7 @@ void Menu::AltarDraw()
     {
         if (altar.counter > kMorphShown)
         {
-            this->background.id = kFaceAct;
+            this->background.id = Menu::FaceAct;
             this->background.action = kMorphBackground;
             this->tint = 0;
 
@@ -1244,7 +1211,7 @@ void Menu::AltarDraw()
 
         if (altar.counter == kMorphShown)
         {
-            this->background.id = kFaceAct;
+            this->background.id = Menu::FaceAct;
             this->background.action = kMorphBackground;
         }
 
@@ -1255,7 +1222,7 @@ void Menu::AltarDraw()
     if (altar.stage == kMade)
     {
         this->gauge.id = altar.result.record.data.act;
-        this->gauge.action = kPictureAction;
+        this->gauge.action = Menu::PictureAction;
         this->gauge.direction = 0;
         owner.actDrawer.Draw(this->gauge, kMadeX, kMadeY);
     }
@@ -1266,7 +1233,7 @@ void Menu::AltarDraw()
         const int width = kNeedTwoCharWidth * static_cast<int>(text.size());
         const int x = Display::Width / 2 - width / 2;
         this->DrawBox(x, kNeedTwoY, width, kNeedTwoHeight, kAltarBoxMode, 0, 0, 0);
-        owner.largeFont.DrawText(owner.drawSurface, x, kNeedTwoY, text, color, kPanelStyle);
+        owner.largeFont.DrawText(owner.drawSurface, x, kNeedTwoY, text, color, Menu::PanelStyle);
     }
 }
 
@@ -1289,19 +1256,21 @@ void Menu::AltarDrawList(Pixel color)
     {
         int arrows = 0;
 
-        if ((altar.scrollArrows & kScrollUpMask) != 0)
+        if ((altar.scrollArrows & Menu::ScrollUpMask) != 0)
         {
-            altar.scrollArrows =
-                static_cast<u16>((altar.scrollArrows & ~kScrollUpMask) | ((altar.scrollArrows & kScrollUpMask) - 1));
+            altar.scrollArrows = static_cast<u16>(
+                (altar.scrollArrows & ~Menu::ScrollUpMask) | ((altar.scrollArrows & Menu::ScrollUpMask) - 1)
+            );
             arrows = 1;
         }
 
-        if ((altar.scrollArrows & kScrollDownMask) != 0)
+        if ((altar.scrollArrows & Menu::ScrollDownMask) != 0)
         {
-            const int down = (altar.scrollArrows & kScrollDownMask) >> kNibbleShift;
+            const int down = (altar.scrollArrows & Menu::ScrollDownMask) >> Menu::ScrollNibbleShift;
             arrows |= 2;
-            altar.scrollArrows =
-                static_cast<u16>((altar.scrollArrows & ~kScrollDownMask) | ((down - 1) << kNibbleShift));
+            altar.scrollArrows = static_cast<u16>(
+                (altar.scrollArrows & ~Menu::ScrollDownMask) | ((down - 1) << Menu::ScrollNibbleShift)
+            );
         }
 
         const auto count = static_cast<double>(altar.count);
@@ -1318,7 +1287,7 @@ void Menu::AltarDrawList(Pixel color)
     {
         const std::string text =
             WinFormat(kRowFormat, {ObjectName(node->record), static_cast<i32>(static_cast<u16>(node->workCount))});
-        owner.largeFont.DrawText(owner.drawSurface, kListX, rowY + 1, text, color, kPanelStyle);
+        owner.largeFont.DrawText(owner.drawSurface, kListX, rowY + 1, text, color, Menu::PanelStyle);
 
         if (altar.row == row)
         {
@@ -1327,9 +1296,9 @@ void Menu::AltarDrawList(Pixel color)
                 kHighlightX,
                 rowY,
                 kHighlightWidth,
-                kHighlightHeight,
-                kHighlightRed,
-                kHighlightGreen,
+                Menu::HighlightHeight,
+                Menu::HighlightRed,
+                Menu::HighlightGreen,
                 0,
                 FillMode::Gradient
             );
@@ -1350,7 +1319,7 @@ void Menu::AltarDrawList(Pixel color)
         if (slot.record.data.act != 0)
         {
             this->gauge.id = slot.record.data.act;
-            this->gauge.action = kPictureAction;
+            this->gauge.action = Menu::PictureAction;
             this->gauge.direction = 0;
             owner.actDrawer.Draw(this->gauge, kSlotPictureStep * side + kSlotPictureX, kSlotPictureY);
         }
@@ -1363,7 +1332,7 @@ void Menu::AltarDrawList(Pixel color)
             kSlotBoxY,
             WinFormat(kSlotFormat, {CategoryName(slot.record.data.category), static_cast<i32>(slot.record.data.level)}),
             color,
-            kPanelStyle
+            Menu::PanelStyle
         );
         owner.mediumFont.DrawText(
             owner.drawSurface,
@@ -1371,13 +1340,13 @@ void Menu::AltarDrawList(Pixel color)
             kSlotNameY,
             WinFormat(kNameFormat, {ObjectName(slot.record)}),
             color,
-            kPanelStyle
+            Menu::PanelStyle
         );
 
         // Both passes draw the arrow at one place (slot A's only with flag 0x1BA9).
         if ((side == 1 || owner.state.GameFlag(kSlotAArrowFlag)) && altar.result.id != ItemNode::Empty)
         {
-            const u16 arrow = altar.result.record.data.level >= average ? kUpArrow : kDownArrow;
+            const u16 arrow = altar.result.record.data.level >= average ? Menu::UpArrowAct : Menu::DownArrowAct;
             owner.actDrawer.DrawPicture(arrow, 0, kArrowX, kArrowY);
         }
     }
@@ -1409,20 +1378,20 @@ void Menu::AltarDrawOffer(Pixel color)
         kDescriptionRight,
         kDescriptionBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     owner.DrawWrappedText(
         altar.result.record.description.value_or(std::string()),
         kDescriptionLeft,
         kDescriptionTop,
-        kDescriptionLines,
-        kDescriptionWidth
+        Menu::DescriptionLines,
+        Menu::DescriptionWidth
     );
 
     if ((altar.tooHigh & kTooHighShown) != 0)
     {
         this->DrawBox(kCannotMakeBoxX, kCannotMakeY, kCannotMakeWidth, kCannotMakeHeight, kChosenBoxMode, 0, 0, 0);
-        owner.mediumFont.DrawText(owner.drawSurface, kCannotMakeX, kCannotMakeY, kCannotMake, color, kPanelStyle);
+        owner.mediumFont.DrawText(owner.drawSurface, kCannotMakeX, kCannotMakeY, kCannotMake, color, Menu::PanelStyle);
     }
 }
 
@@ -1446,7 +1415,7 @@ void Menu::AltarDrawResult(const ItemNode& result, int x, int y, u32 flags)
     this->DrawBox(x, y, kResultBoxWidth, kResultBoxHeight, mode, 0, 0, 0);
     const ObjectData& data = result.record.data;
     this->gauge.id = data.act;
-    this->gauge.action = kPictureAction;
+    this->gauge.action = Menu::PictureAction;
     this->gauge.direction = 0;
     owner.actDrawer.Draw(this->gauge, x + kResultPictureX, y + kResultPictureY);
     const int valuesX = x + kResultValuesX;
@@ -1471,7 +1440,7 @@ void Menu::AltarDrawResult(const ItemNode& result, int x, int y, u32 flags)
             y + kResultValuesY + kResultLine * static_cast<int>(line),
             lines[line],
             text,
-            kPanelStyle
+            Menu::PanelStyle
         );
     }
 
@@ -1490,7 +1459,7 @@ void Menu::AltarDrawResult(const ItemNode& result, int x, int y, u32 flags)
             y + kTooHighY,
             kTooHighText,
             static_cast<Pixel>(owner.painter.MakeColor(kWarnRed, kWarnGreen, kWarnBlue)),
-            kPanelStyle
+            Menu::PanelStyle
         );
     }
 }
@@ -1508,7 +1477,7 @@ void Menu::AltarPrepareMorph()
 
     auto unpack = [this, &owner](i32 act, std::vector<u16>& pixels, std::u8string_view failed)
     {
-        this->gauge.action = kPictureAction;
+        this->gauge.action = Menu::PictureAction;
         this->gauge.id = act;
         this->gauge.direction = 0;
 
@@ -1708,11 +1677,11 @@ void Menu::AltarResultVitals()
     altar.vitals = {};
 
     for (const auto& [uses, times] : std::array<std::pair<u16, int>, 5>{{
-             {data.itemA, kSpiritItemA},
-             {data.itemB, kSpiritItemB},
-             {data.itemC, kSpiritItemC},
-             {data.healItemA, kSpiritHealA},
-             {data.healItemB, kSpiritHealB},
+             {data.itemA, Menu::SpiritItemA},
+             {data.itemB, Menu::SpiritItemB},
+             {data.itemC, Menu::SpiritItemC},
+             {data.healItemA, Menu::SpiritHealA},
+             {data.healItemB, Menu::SpiritHealB},
          }})
 
     {
@@ -1724,8 +1693,8 @@ void Menu::AltarResultVitals()
     }
 
     for (const auto& [uses, times] : std::array<std::pair<u16, int>, 2>{{
-             {data.skillA, kStaminaSkillA},
-             {data.skillB, kStaminaSkillB},
+             {data.skillA, Menu::StaminaSkillA},
+             {data.skillB, Menu::StaminaSkillB},
          }})
 
     {

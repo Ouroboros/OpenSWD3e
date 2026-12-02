@@ -15,7 +15,6 @@ namespace swd3e
 namespace
 {
 
-constexpr i32 kItemsBackground = 0x43;  // Menu::background action of the items page
 constexpr int kItemRows = 0xD;
 constexpr u16 kSaveItem = 0xC10;
 constexpr u8 kUnkSettings = 0x64;  // written as unk14 by the settings
@@ -26,8 +25,6 @@ constexpr int kBarBoxExtra = 0x18;
 constexpr int kBarBoxMode = 4;
 constexpr int kBarClipWidth = 0x20;
 constexpr int kThumbLeft = 3;
-constexpr int kArrowHeight = 0x10;
-constexpr int kArrowLeft = 2;  // swd3e draws the arrows two pixels left of the bar (0x004407A8)
 constexpr i32 kUpArrowAction = 0x1A;
 constexpr i32 kDownArrowAction = 0x1B;
 constexpr i32 kUpPressedAction = 0x1E;
@@ -256,7 +253,7 @@ std::string FitMenuList(MenuList& view, ItemLink& list, int rows, Database& data
 void Menu::ItemsAfterSave(int saved)
 {
     Game& owner = this->game;
-    this->background.action = kItemsBackground;
+    this->background.action = Menu::ItemsBackground;
     FreeItemList(owner.party.inventory);
     owner.party.inventory = std::move(this->savedInventory);
     this->itemObjects = std::move(this->savedItems);
@@ -354,16 +351,16 @@ void Menu::DrawScrollBar(int x, int y, int height, int arrows, float from, float
     owner.painter.SetClipClamped(x, y, x + kBarClipWidth, thumbBottom);
     tile(this->barThumbAct, u8"Act Err(Menu:Prop:Render:bar)", x + kThumbLeft, thumbTop, thumbBottom);
     owner.painter.SetClipClamped(0, 0, Display::Width, Display::Height);
-    const int arrowX = x - kArrowLeft;
+    const int arrowX = x - Menu::ArrowLeft;
     this->upArrowAct.action = kUpArrowAction;
-    owner.actDrawer.Draw(this->upArrowAct, arrowX, y - kArrowHeight);
+    owner.actDrawer.Draw(this->upArrowAct, arrowX, y - Menu::ArrowHeight);
     this->downArrowAct.action = kDownArrowAction;
     owner.actDrawer.Draw(this->downArrowAct, arrowX, bottom);
 
     if ((arrows & kUpPressed) != 0)
     {
         this->upArrowAct.action = kUpPressedAction;
-        owner.actDrawer.Draw(this->upArrowAct, arrowX, y - kArrowHeight);
+        owner.actDrawer.Draw(this->upArrowAct, arrowX, y - Menu::ArrowHeight);
     }
 
     if ((arrows & kDownPressed) != 0)

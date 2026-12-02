@@ -23,11 +23,9 @@ namespace
 // The background: the items page's (Scene::InterfaceAct action 0x34), drawn where the menus draw theirs, which puts
 // its 640x480 picture over the whole screen (its anchor is that far right).
 constexpr i32 kBackgroundAction = 0x34;
-constexpr int kBackgroundX = 0xB4;
 
 // The boxes as the menus draw theirs (Menu::DrawBox): the body darkened a margin past the frame, the frame over it.
-constexpr int kBoxMargin = 8;
-constexpr int kBoxBorder = static_cast<int>(0x80000000u | kBoxMargin);  // bit 31: the frame only
+constexpr int kBoxBorder = static_cast<int>(0x80000000u | Menu::BoxMargin);  // bit 31: the frame only
 
 // A box's frame.
 struct Frame
@@ -65,11 +63,7 @@ constexpr int kVisibleRows = 11;
 constexpr int kNumberDown = 2;  // the numbers' medium font below the name's large one
 constexpr int kBarLeft = 4;
 constexpr int kBarWidth = 472;
-constexpr int kHighlightRed = 0x14;  // the items page's (Menu::ItemsDraw)
-constexpr int kHighlightGreen = 0xD;
 constexpr int kScrollX = 508;
-constexpr int kArrowHeight = 0x10;  // Menu::DrawScrollBar's arrows above and below the bar
-constexpr int kArrowLeft = 2;
 constexpr int kArrowWidth = 16;
 
 // The buttons down the box at the right, the last at its bottom.
@@ -622,14 +616,14 @@ int CheatScreen::ButtonAt(LogicalPoint at) const
 // The scroll bar's arrows: -1 above, 1 below, 0 elsewhere.
 int CheatScreen::ArrowAt(LogicalPoint at) const
 {
-    const int x = kScrollX - kArrowLeft;
+    const int x = kScrollX - Menu::ArrowLeft;
 
-    if (Inside(at, x, kRowsTop - kArrowHeight, kArrowWidth, kArrowHeight))
+    if (Inside(at, x, kRowsTop - Menu::ArrowHeight, kArrowWidth, Menu::ArrowHeight))
     {
         return -1;
     }
 
-    if (Inside(at, x, kRowsTop + kVisibleRows * kRowStep, kArrowWidth, kArrowHeight))
+    if (Inside(at, x, kRowsTop + kVisibleRows * kRowStep, kArrowWidth, Menu::ArrowHeight))
     {
         return 1;
     }
@@ -657,7 +651,7 @@ void CheatScreen::Draw()
 {
     Game& owner = this->game;
     owner.acts.Run(this->frameAct);
-    owner.actDrawer.Draw(this->backgroundAct, kBackgroundX, 0);
+    owner.actDrawer.Draw(this->backgroundAct, Menu::BackgroundX, 0);
 
     for (const Frame& frame : {kTabsFrame, kListFrame, kButtonsFrame, kFieldsFrame})
     {
@@ -677,10 +671,10 @@ void CheatScreen::DrawPanel(int left, int top, int right, int bottom)
     Game& owner = this->game;
     FillBox(
         owner.painter,
-        left - kBoxMargin,
-        top - kBoxMargin,
-        right - left + 2 * kBoxMargin,
-        bottom - top + 2 * kBoxMargin,
+        left - Menu::BoxMargin,
+        top - Menu::BoxMargin,
+        right - left + 2 * Menu::BoxMargin,
+        bottom - top + 2 * Menu::BoxMargin,
         0,
         0,
         0,
@@ -692,7 +686,7 @@ void CheatScreen::DrawPanel(int left, int top, int right, int bottom)
 // The gold bar of the menus' chosen row (Menu::ItemsDraw).
 void CheatScreen::DrawHighlight(int x, int y, int width, int height)
 {
-    FillBox(this->game.painter, x, y, width, height, kHighlightRed, kHighlightGreen, 0, FillMode::Gradient);
+    FillBox(this->game.painter, x, y, width, height, Menu::HighlightRed, Menu::HighlightGreen, 0, FillMode::Gradient);
 }
 
 void CheatScreen::DrawTabs()

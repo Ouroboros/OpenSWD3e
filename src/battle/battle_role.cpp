@@ -7,6 +7,7 @@
 #include <string_view>
 
 #include "audio/audio_manager.h"
+#include "audio/sound_effects.h"
 #include "battle/battle_message.h"
 #include "battle/battle_role_constants.h"
 #include "battle/battle_services.h"
@@ -233,7 +234,6 @@ constexpr int kRefusalX = 0x118;
 constexpr int kRefusalY = 0xA;
 constexpr i16 kRefusalFrames = 0x14;
 constexpr int kRefusalFlags = BattleMessage::BlackBar | BattleMessage::Centered;
-constexpr u16 kRefusedSound = 0x8C;
 constexpr int kTreasureLevelX = 0x118;  // StepWornCounters: the message of a treasure level reached (swd3e)
 constexpr int kTreasureLevelY = 0xA;
 constexpr i16 kTreasureLevelFrames = 0x28;
@@ -2759,7 +2759,7 @@ int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
         }
 
         services.messages.Add(kRefusalX, kRefusalY, kRefusalFrames, text, kRefusalFlags);
-        services.audio.PlaySound(kRefusedSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::RefusedSound, services.config.soundVolume);
     };
 
     const u16 cost = node->record.data.costBits;

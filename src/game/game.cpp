@@ -146,20 +146,6 @@ constexpr int kCursorGreen = 0xD;
 constexpr int kIdleCursorRed = 0xA;  // the cursor of a name box other than the current one
 constexpr int kIdleCursorGreen = 3;
 // NameBoxFrame: the pointer over a name box (rows, then columns) and over the confirm button
-constexpr u32 kNameRowTop = 0xEC;
-constexpr u32 kNameRowBottom = 0x104;
-constexpr u32 kSurnameLeft = 0x11C;
-constexpr u32 kSurnameRight = 0x154;
-constexpr u32 kGivenLeft = 0x174;
-constexpr u32 kGivenRight = 0x1AE;
-constexpr u32 kNicknameTop = 0x116;
-constexpr u32 kNicknameBottom = 0x12E;
-constexpr u32 kNicknameLeft = 0x144;
-constexpr u32 kNicknameRight = 0x1AE;
-constexpr u32 kConfirmTop = 0x134;
-constexpr u32 kConfirmBottom = 0x148;
-constexpr u32 kConfirmLeft = 0x178;
-constexpr u32 kConfirmRight = 0x1B6;
 constexpr i32 kFirstHeldFrame = 1;  // ButtonState::heldFrames in the frame a button goes down
 
 // The wParam of a mouse message: the buttons and the modifier keys held.
@@ -2063,21 +2049,21 @@ bool Game::NameBoxFrame()
 
     if (clicked)
     {
-        if (pointerY < kNameRowBottom)
+        if (pointerY < Menu::NameRowBottom)
         {
-            if (pointerY > kNameRowTop && pointerX < kSurnameRight && pointerX > kSurnameLeft)
+            if (pointerY > Menu::NameRowTop && pointerX < Menu::SurnameRight && pointerX > Menu::SurnameLeft)
             {
                 this->currentNameBox = surname;
             }
 
-            if (pointerY > kNameRowTop && pointerX < kGivenRight && pointerX > kGivenLeft)
+            if (pointerY > Menu::NameRowTop && pointerX < Menu::GivenRight && pointerX > Menu::GivenLeft)
             {
                 this->currentNameBox = given;
             }
         }
 
-        if (pointerY < kNicknameBottom && pointerY > kNicknameTop && pointerX < kNicknameRight &&
-            pointerX > kNicknameLeft)
+        if (pointerY < Menu::NicknameBottom && pointerY > Menu::NicknameTop && pointerX < Menu::NicknameRight &&
+            pointerX > Menu::NicknameLeft)
         {
             this->currentNameBox = nickname;
         }
@@ -2101,8 +2087,8 @@ bool Game::NameBoxFrame()
 
     this->DrawNameBoxes();
     const int result = this->currentNameBox != nullptr ? this->currentNameBox->GetResult() : 0;
-    const bool confirmed = clicked && pointerY < kConfirmBottom && pointerY > kConfirmTop && pointerX < kConfirmRight &&
-                           pointerX > kConfirmLeft;
+    const bool confirmed = clicked && pointerY < Menu::ConfirmBottom && pointerY > Menu::ConfirmTop &&
+                           pointerX < Menu::ConfirmRight && pointerX > Menu::ConfirmLeft;
 
     if (confirmed || result == TextInput::Enter)
     {

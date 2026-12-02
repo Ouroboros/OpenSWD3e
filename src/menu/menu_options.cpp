@@ -38,12 +38,6 @@ constexpr i32 kSettingsEntry = 3;
 constexpr i32 kQuitEntry = 4;
 
 // The rows of the settings and of the quit box (OptionsPage::row).
-constexpr i32 kLauncherRow = 0;  // the rebuild's launcher switch, above the original rows (deviations.md)
-constexpr i32 kSoundRow = 1;
-constexpr i32 kMusicRow = 2;
-constexpr i32 kCacheRow = 3;
-constexpr i32 kEffectsRow = 4;
-constexpr i32 kTextSpeedRow = 5;
 constexpr i32 kKeysRow = 6;     // swd3e has no battle speed row
 constexpr i32 kDisplayRow = 7;  // the rebuild's display setup, below the key setup
 constexpr i32 kBattleRow = 8;   // the rebuild's battle setup, below the display setup
@@ -80,18 +74,13 @@ constexpr int kUpArrowPressed = 1;
 constexpr int kDownArrowPressed = 2;
 
 // The settings.
-constexpr i32 kMinCache = 0x3C;
-constexpr i32 kCacheStep = 0x28;
 constexpr i32 kCacheSteps = 2;
 constexpr i32 kMaxCache = kMinCache + kCacheSteps * kCacheStep;
-constexpr i32 kSlowestText = 4;
-constexpr i32 kSampleDelayFactor = 2;
 constexpr i32 kSaveBlockedFlag = GameState::TimerEvent;
 constexpr i32 kNoSaveMap = 0x16;
 
 // The frame rates the display setup offers (0: automatic, no limit besides the refresh with vertical sync).
 constexpr std::array<i64, 4> kFrameRates = {0, 60, 144, 240};
-constexpr u32 kGameSavedFlag = 2;  // Menu::flags: saved since the menu opened, quitting needs no confirmation
 
 // The quit fade.
 constexpr i32 kQuitFadeFrom = 0x1E;
@@ -100,17 +89,8 @@ constexpr i32 kEndGame = 1;  // OptionsPage::quitKind
 constexpr i32 kRestart = 2;
 
 // The sounds.
-constexpr int kMoveSound = 0x2E;
-constexpr int kChosenSound = 0x8B;
-constexpr int kRefusedSound = 0x8C;
 constexpr int kSwapSound = 0xB8;
 constexpr int kKeyRowSound = 0x107;
-
-// The clicks (Menu::clicks).
-constexpr u32 kLeftClicks = 3;
-constexpr u32 kSingleClick = 1;
-constexpr u32 kRightClicks = 0xC;
-constexpr u32 kAnyClicks = 0xF;
 
 // The mouse areas.
 constexpr u32 kTabsLeft = 0xD4;
@@ -145,7 +125,6 @@ constexpr u32 kQuitRowHeight = 0x1A;
 constexpr u32 kSettingsRight = 0x1FC;
 constexpr u32 kStepsFrom = 0xD6;  // left of this only the key setup row is clicked
 constexpr int kStepsLeft = 0x13D;
-constexpr int kStepWidth = 0x10;
 constexpr u32 kKeysRowFrom = 0x5E;
 // The rows of the settings between these y (the first one the launcher switch's, the last one the battle setup's).
 constexpr std::array<std::pair<u32, u32>, 9> kSettingsRows = {
@@ -161,15 +140,8 @@ constexpr std::array<std::pair<u32, u32>, 9> kSettingsRows = {
 };
 
 // The drawing.
-constexpr u32 kTextRed = 0x19;
-constexpr u32 kTextGreen = 0x17;
-constexpr u32 kTextBlue = 0x11;
 constexpr int kOtherTabTint = -4;
 constexpr int kSampleTint = -6;
-constexpr int kPanelStyle = 4;
-constexpr int kFrameBorder = static_cast<int>(0x80000008);
-constexpr int kHighlightRed = 0x14;
-constexpr int kHighlightGreen = 0xD;
 // The tab labels of 0x004BEEE4, 0x004BEEDC, 0x004BEED4, 0x004BEECC and 0x004BEEC4.
 constexpr std::array<std::u8string_view, 5> kTabLabels = {u8"存檔", u8"讀取", u8"記載", u8"設定", u8"離開"};
 constexpr std::u8string_view kCannotSaveText = u8"目前無法存檔";        // 0x004BEEB4
@@ -231,16 +203,10 @@ constexpr int kLabelX = 0xDC;
 constexpr std::array<int, 9> kRowY = {0x82, 0xA2, 0xC2, 0xE2, 0x102, 0x122, 0x142, 0x162, 0x182};
 constexpr int kVersionX = 0x220;
 constexpr int kVersionY = 0x159;
-constexpr i32 kStepOff = 0x22;
-constexpr i32 kStepOn = 0x23;
 constexpr int kBarStepsLeft = 0x13C;
-// The rebuild's battle setup (deviations.md): its choices a character further right, past its five-character label
-// (強化煉妖壺) in the large font.
-constexpr int kBattleChoicesShift = 24;
 constexpr int kBarStepsRight = 0x1EC;
 constexpr int kTextStepsRight = 0x17C;
 constexpr int kLineX = 0x1A4;
-constexpr int kLineDrop = 6;
 constexpr int kSampleX = 0x1DA;
 constexpr int kHighlightX = 0xD3;
 constexpr int kHighlightTop = 0x7E;
@@ -355,7 +321,7 @@ void Menu::OptionsSetLauncher(bool shown)
 
     owner.config.showLauncher = shown;
     owner.config.StoreLauncher(shown);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // The rebuild's auto combo (deviations.md): the auto battle attacks with 連擊 when it can, or not, written at once.
@@ -370,7 +336,7 @@ void Menu::OptionsSetAutoCombo(bool on)
 
     owner.config.autoCombo = on;
     owner.config.StoreAutoCombo(on);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // The rebuild's active time battle (deviations.md): a full gauge does not stop the battle, or does, written at once.
@@ -385,7 +351,7 @@ void Menu::OptionsSetActiveTime(bool on)
 
     owner.config.activeTime = on;
     owner.config.StoreActiveTime(on);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // The rebuild's start pose of the battles (deviations.md): shown, or not, written at once.
@@ -400,7 +366,7 @@ void Menu::OptionsSetStartPose(bool shown)
 
     owner.config.startPose = shown;
     owner.config.StoreStartPose(shown);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // The rebuild's fleeing forbidden in the battles (deviations.md): on, or off, written at once.
@@ -415,7 +381,7 @@ void Menu::OptionsSetNoFleeing(bool on)
 
     owner.config.noFleeing = on;
     owner.config.StoreNoFleeing(on);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // The rebuild's cast countdowns of the party shown in the battles (deviations.md): shown, or not, written at once.
@@ -430,7 +396,7 @@ void Menu::OptionsSetCastCountdown(bool shown)
 
     owner.config.castCountdown = shown;
     owner.config.StoreCastCountdown(shown);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // The rebuild's every enemy taken and every taken creature called (deviations.md): on, or off, written at once.
@@ -445,7 +411,7 @@ void Menu::OptionsSetFreeCreatures(bool on)
 
     owner.config.freeCreatures = on;
     owner.config.StoreFreeCreatures(on);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // The choices of row `row` of `setup` (Big5), and the one in use in `chosen` (-1 for none).
@@ -594,7 +560,7 @@ void Menu::SetupChoose(Setup setup, i32 row, i32 choice)
 
     owner.ApplyDisplay();
     owner.StoreDisplay();
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // The choice of row `row` of `setup` moved right (`up`) or left, past the last back to the first when `wrap`.
@@ -738,7 +704,7 @@ void Menu::OptionsFrame()
         }
     }
 
-    if ((this->clicks & kRightClicks) != 0)
+    if ((this->clicks & Menu::RightClicks) != 0)
     {
         if (page.stage == kKeyWaiting)
         {
@@ -751,7 +717,7 @@ void Menu::OptionsFrame()
 
     if (page.stage == kCannotSave)
     {
-        if ((this->clicks & kAnyClicks) != 0)
+        if ((this->clicks & Menu::AnyClicks) != 0)
         {
             this->OptionsSelect();
         }
@@ -763,7 +729,7 @@ void Menu::OptionsFrame()
     {
         if (y < kKeyRowsBottom && y > kKeyRowsTop && x < kKeyRowsRight && x > kKeyRowsLeft)
         {
-            if ((this->clicks & kLeftClicks) != 0)
+            if ((this->clicks & Menu::LeftClicks) != 0)
             {
                 page.keyRow = static_cast<i32>((y - kKeyRowsTop) / kKeyRowHeight);
                 this->OptionsSelect();
@@ -778,7 +744,7 @@ void Menu::OptionsFrame()
             {
                 page.keyRow = kApplyButton + static_cast<i32>(button);
 
-                if ((this->clicks & kLeftClicks) != 0)
+                if ((this->clicks & Menu::LeftClicks) != 0)
                 {
                     this->OptionsSelect();
                 }
@@ -788,12 +754,12 @@ void Menu::OptionsFrame()
         }
     }
 
-    if ((this->clicks & kLeftClicks) != 0 && x < kTabsRight && x > kTabsLeft && y < kTabsBottom && y > kTabsTop)
+    if ((this->clicks & Menu::LeftClicks) != 0 && x < kTabsRight && x > kTabsLeft && y < kTabsBottom && y > kTabsTop)
     {
         page.stage = kOnTabs;
         page.entry = static_cast<i32>((x - kTabsLeft) / kTabWidth);
         this->OptionsSelect();
-        owner.audio.PlaySound(kMoveSound, settings.soundVolume);
+        owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
         return;
     }
 
@@ -807,7 +773,7 @@ void Menu::OptionsFrame()
             {
                 page.setupRow = row;
 
-                if ((this->clicks & kSingleClick) == 0)
+                if ((this->clicks & Menu::LeftClick) == 0)
                 {
                     return;
                 }
@@ -852,7 +818,7 @@ void Menu::OptionsFrame()
         {
             page.choice = static_cast<i32>((x - kChoicesLeft) / kChoiceWidth);
 
-            if ((this->clicks & kSingleClick) != 0)
+            if ((this->clicks & Menu::LeftClick) != 0)
             {
                 this->OptionsSelect();
             }
@@ -868,7 +834,7 @@ void Menu::OptionsFrame()
             page.entry = kQuitEntry;
             page.row = static_cast<i32>((y - kQuitTop) / kQuitRowHeight);
 
-            if ((this->clicks & kSingleClick) != 0)
+            if ((this->clicks & Menu::LeftClick) != 0)
             {
                 this->OptionsSelect();
             }
@@ -928,7 +894,7 @@ void Menu::OptionsFrame()
                 case kSoundRow:
                     step = std::min(step, Config::MaxVolume);
                     settings.soundVolume = step;
-                    owner.audio.PlaySound(kMoveSound, step);
+                    owner.audio.PlaySound(SoundEffects::MoveSound, step);
                     break;
 
                 case kMusicRow:
@@ -1001,7 +967,7 @@ void Menu::OptionsDown()
                 return;
             }
 
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
         case kOpened:
@@ -1036,7 +1002,7 @@ void Menu::OptionsDown()
                     page.row = kLauncherRow;
                 }
 
-                owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
                 return;
             }
 
@@ -1047,7 +1013,7 @@ void Menu::OptionsDown()
                     page.row = kRestartRow;
                 }
 
-                owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             }
 
             return;
@@ -1066,7 +1032,7 @@ void Menu::OptionsDown()
                 page.keyRow = 0;
             }
 
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
         case kSetup:
@@ -1075,7 +1041,7 @@ void Menu::OptionsDown()
                 page.setupRow = 0;
             }
 
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
         default:
@@ -1172,7 +1138,7 @@ void Menu::OptionsUp()
             return;
     }
 
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // swd3e.exe 0x00453180: Page Down: the last tab; the next page of notes; the key setup row; on the quit box row 2
@@ -1192,7 +1158,7 @@ void Menu::OptionsPageDown()
         case kOnTabs:
             if (page.entry != kQuitEntry)
             {
-                owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             }
 
             page.entry = kQuitEntry;
@@ -1206,13 +1172,13 @@ void Menu::OptionsPageDown()
             else if (page.entry == kSettingsEntry)
             {
                 page.row = kBattleRow;
-                owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             }
             else if (page.entry == kQuitEntry)
             {
                 // The original sets row 2 here, below the two rows of the box.
                 page.row = kQuitRows;
-                owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             }
 
             return;
@@ -1227,12 +1193,12 @@ void Menu::OptionsPageDown()
 
         case kKeys:
             page.keyRow = kLastKeyRow;
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
         case kSetup:
             page.setupRow = SetupBackRow(page.setup);
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
         default:
@@ -1257,7 +1223,7 @@ void Menu::OptionsPageUp()
         case kOnTabs:
             if (page.entry != 0)
             {
-                owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             }
 
             page.entry = 0;
@@ -1271,7 +1237,7 @@ void Menu::OptionsPageUp()
             else if (page.entry == kSettingsEntry || page.entry == kQuitEntry)
             {
                 page.row = 0;
-                owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             }
 
             return;
@@ -1286,12 +1252,12 @@ void Menu::OptionsPageUp()
 
         case kKeys:
             page.keyRow = 0;
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
         case kSetup:
             page.setupRow = 0;
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
         default:
@@ -1362,7 +1328,7 @@ void Menu::OptionsLeft()
                         settings.soundVolume = 0;
                     }
 
-                    owner.audio.PlaySound(kMoveSound, volume);
+                    owner.audio.PlaySound(SoundEffects::MoveSound, volume);
                     return;
                 }
 
@@ -1436,7 +1402,7 @@ void Menu::OptionsLeft()
             return;
     }
 
-    owner.audio.PlaySound(kMoveSound, settings.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
 }
 
 // swd3e.exe 0x00453510: on the tabs the next one; the next page of notes; on the settings the row's value up (sound
@@ -1502,7 +1468,7 @@ void Menu::OptionsRight()
                         settings.soundVolume = Config::MaxVolume;
                     }
 
-                    owner.audio.PlaySound(kMoveSound, volume);
+                    owner.audio.PlaySound(SoundEffects::MoveSound, volume);
                     return;
                 }
 
@@ -1571,7 +1537,7 @@ void Menu::OptionsRight()
             return;
     }
 
-    owner.audio.PlaySound(kMoveSound, settings.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
 }
 
 // swd3e.exe 0x004536D0: Enter: a tab opens (saving is refused while the timer event runs, on a map with an exit warp
@@ -1595,7 +1561,7 @@ void Menu::OptionsSelect()
         page.quitKind = kind;
         page.choice = 0;
 
-        if ((this->flags & kGameSavedFlag) != 0)
+        if ((this->flags & Menu::GameSavedFlag) != 0)
         {
             page.locked = 1;
             page.choice = kQuitFadeFrom;
@@ -1614,7 +1580,7 @@ void Menu::OptionsSelect()
                     owner.currentMap == kNoSaveMap)
                 {
                     page.stage = kCannotSave;
-                    owner.audio.PlaySound(kChosenSound, settings.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::ChosenSound, settings.soundVolume);
                     return;
                 }
 
@@ -1660,14 +1626,14 @@ void Menu::OptionsSelect()
                     page.keyRow = 0;
                     page.stage = kKeys;
                     page.keys = settings.keys;
-                    owner.audio.PlaySound(kMoveSound, settings.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
                 }
                 else if (page.row == kDisplayRow || page.row == kBattleRow)
                 {
                     page.setup = page.row == kBattleRow ? Setup::Battle : Setup::Display;
                     page.setupRow = 0;
                     page.stage = kSetup;
-                    owner.audio.PlaySound(kMoveSound, settings.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
                 }
 
                 return;
@@ -1714,7 +1680,7 @@ void Menu::OptionsSelect()
                 settings.keys = {};
                 settings.SetDefaultKeys();
                 page.keys = settings.keys;
-                owner.audio.PlaySound(kMoveSound, settings.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
                 return;
             }
             else if (page.keyRow != kDiscardButton)
@@ -1725,19 +1691,19 @@ void Menu::OptionsSelect()
             }
 
             page.stage = kOpened;
-            owner.audio.PlaySound(kMoveSound, settings.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
             return;
 
         case kKeyChosen:
             page.stage = kKeyWaiting;
-            owner.audio.PlaySound(kMoveSound, settings.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
             return;
 
         case kSetup:
             if (page.setupRow == SetupBackRow(page.setup))
             {
                 page.stage = kOpened;
-                owner.audio.PlaySound(kMoveSound, settings.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
                 return;
             }
 
@@ -1827,10 +1793,10 @@ void Menu::OptionsDrawSettings(Pixel color)
         kListFrameRight,
         kSettingsFrameBottom + kAddedRows * kDisplayRowHeight,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     // The rebuild's launcher switch (deviations.md): its choices, the one in use bright.
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kLauncherRow], kLauncherSetup, color, kPanelStyle);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[kLauncherRow], kLauncherSetup, color, Menu::PanelStyle);
     Pixel unchosen = color;
     painter.TintPixels(std::span<u16>(&unchosen, 1), kUnchosenTint, kUnchosenTint, kUnchosenTint);
     const std::vector<std::string> launcher = OnOffChoices();
@@ -1845,25 +1811,27 @@ void Menu::OptionsDrawSettings(Pixel color)
             kRowY[kLauncherRow],
             launcher[at],
             at == launcherChosen ? color : unchosen,
-            kPanelStyle
+            Menu::PanelStyle
         );
     }
 
-    large.DrawText(owner.drawSurface, kVolumeLabelX, kRowY[kSoundRow], menu_text::kSoundVolume, color, kPanelStyle);
-    large.DrawText(owner.drawSurface, kVolumeLabelX, kRowY[kMusicRow], menu_text::kMusicVolume, color, kPanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kCacheRow], menu_text::kCacheSize, color, kPanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kEffectsRow], menu_text::kMapEffects, color, kPanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kTextSpeedRow], menu_text::kTextSpeed, color, kPanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kKeysRow], kKeySetup, color, kPanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kDisplayRow], kDisplaySetup, color, kPanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kBattleRow], kBattleSetup, color, kPanelStyle);
+    large
+        .DrawText(owner.drawSurface, kVolumeLabelX, kRowY[kSoundRow], menu_text::kSoundVolume, color, Menu::PanelStyle);
+    large
+        .DrawText(owner.drawSurface, kVolumeLabelX, kRowY[kMusicRow], menu_text::kMusicVolume, color, Menu::PanelStyle);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[kCacheRow], menu_text::kCacheSize, color, Menu::PanelStyle);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[kEffectsRow], menu_text::kMapEffects, color, Menu::PanelStyle);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[kTextSpeedRow], menu_text::kTextSpeed, color, Menu::PanelStyle);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[kKeysRow], kKeySetup, color, Menu::PanelStyle);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[kDisplayRow], kDisplaySetup, color, Menu::PanelStyle);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[kBattleRow], kBattleSetup, color, Menu::PanelStyle);
     medium.DrawText(
         owner.drawSurface,
         kVersionX,
         kVersionY + kAddedRows * kDisplayRowHeight,
         kVersion,
         color,
-        kPanelStyle
+        Menu::PanelStyle
     );
 
     auto bar = [this, &owner](int y, i32 value)
@@ -1896,7 +1864,7 @@ void Menu::OptionsDrawSettings(Pixel color)
                  ),
                  settings.cacheSize}
             );
-            medium.DrawText(owner.drawSurface, kLineX, kRowY[kCacheRow] + kLineDrop, line, color, kPanelStyle);
+            medium.DrawText(owner.drawSurface, kLineX, kRowY[kCacheRow] + kLineDrop, line, color, Menu::PanelStyle);
         }
 
         owner.actDrawer.Draw(this->gauge, x, kRowY[kCacheRow]);
@@ -1913,7 +1881,7 @@ void Menu::OptionsDrawSettings(Pixel color)
 
     const std::string effects =
         WinFormat(menu_text::kEffectsLine, {effectsOff != 0 ? menu_text::kOff : menu_text::kOn});
-    medium.DrawText(owner.drawSurface, kLineX, kRowY[kEffectsRow] + kLineDrop, effects, color, kPanelStyle);
+    medium.DrawText(owner.drawSurface, kLineX, kRowY[kEffectsRow] + kLineDrop, effects, color, Menu::PanelStyle);
 
     for (int step = 0, x = kTextStepsRight; x > kBarStepsLeft - kStepWidth; x -= kStepWidth, ++step)
     {
@@ -1929,7 +1897,7 @@ void Menu::OptionsDrawSettings(Pixel color)
         kRowY[kTextSpeedRow] + kLineDrop,
         menu_text::kSample,
         sampleColor,
-        kPanelStyle
+        Menu::PanelStyle
     );
     const std::string speed =
         menu_text::SpeedSample(settings.textSpeed, static_cast<std::size_t>(std::max(page.sampleLength, 0)));
@@ -1940,7 +1908,7 @@ void Menu::OptionsDrawSettings(Pixel color)
         page.sampleDelay = kSampleDelayFactor * page.textSpeedShown + 1;
     }
 
-    medium.DrawText(owner.drawSurface, kLineX, kRowY[kTextSpeedRow] + kLineDrop, speed, color, kPanelStyle);
+    medium.DrawText(owner.drawSurface, kLineX, kRowY[kTextSpeedRow] + kLineDrop, speed, color, Menu::PanelStyle);
 
     if (menu_text::SampleEnds(static_cast<std::size_t>(std::max(page.sampleLength, 0))))
     {
@@ -1953,8 +1921,8 @@ void Menu::OptionsDrawSettings(Pixel color)
         kHighlightHeight * page.row + kHighlightTop,
         kHighlightWidth,
         kHighlightHeight,
-        kHighlightRed,
-        kHighlightGreen,
+        Menu::HighlightRed,
+        Menu::HighlightGreen,
         0,
         FillMode::Gradient
     );
@@ -1980,12 +1948,12 @@ void Menu::OptionsDrawSetup(Pixel color)
         kListFrameRight,
         kListFrameTop + rowsHeight + kSetupFramePad,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
 
     for (std::size_t row = 0; row < labels.size(); ++row)
     {
-        large.DrawText(owner.drawSurface, kLabelX, kRowY[row], labels[row], color, kPanelStyle);
+        large.DrawText(owner.drawSurface, kLabelX, kRowY[row], labels[row], color, Menu::PanelStyle);
     }
 
     Pixel unchosen = color;
@@ -2007,7 +1975,7 @@ void Menu::OptionsDrawSetup(Pixel color)
                 kRowY[static_cast<std::size_t>(row)],
                 choices[at],
                 shown ? color : unchosen,
-                kPanelStyle
+                Menu::PanelStyle
             );
         }
     }
@@ -2018,8 +1986,8 @@ void Menu::OptionsDrawSetup(Pixel color)
         kHighlightHeight * this->options.setupRow + kHighlightTop,
         kHighlightWidth,
         kHighlightHeight,
-        kHighlightRed,
-        kHighlightGreen,
+        Menu::HighlightRed,
+        Menu::HighlightGreen,
         0,
         FillMode::Gradient
     );
@@ -2038,12 +2006,12 @@ void Menu::OptionsDrawKeys(Pixel color)
     this->DrawBox(kKeysBoxX, kKeysBoxY, kKeysBoxWidth, kKeysBoxHeight, static_cast<int>(FillMode::Eighth), 0, 0, 0);
     this->DrawBox(kKeyListX, kKeyListY, kKeyListWidth, kKeyListHeight, static_cast<int>(FillMode::Eighth), 0, 0, 0);
     this->DrawBox(kButtonsLeft, kButtonsY, kButtonsWidth, kButtonsHeight, static_cast<int>(FillMode::Eighth), 0, 0, 0);
-    medium.DrawText(owner.drawSurface, kButtonsLeft, kButtonsY, kKeyButtons, color, kPanelStyle);
+    medium.DrawText(owner.drawSurface, kButtonsLeft, kButtonsY, kKeyButtons, color, Menu::PanelStyle);
 
     for (std::size_t row = 0; row < Menu::KeyRowSlots.size(); ++row)
     {
         const int y = kKeyRowsY + static_cast<int>(kKeyRowHeight) * static_cast<int>(row);
-        medium.DrawText(owner.drawSurface, kKeyLabelX, y, menu_text::kKeyRows[row], color, kPanelStyle);
+        medium.DrawText(owner.drawSurface, kKeyLabelX, y, menu_text::kKeyRows[row], color, Menu::PanelStyle);
         i32 key = page.keys[Menu::KeyRowSlots[row]];
 
         if (key == kNoKey)
@@ -2051,7 +2019,7 @@ void Menu::OptionsDrawKeys(Pixel color)
             key = 0;
         }
 
-        medium.DrawText(owner.drawSurface, kKeyNameX, y, KeyName(key), color, kPanelStyle);
+        medium.DrawText(owner.drawSurface, kKeyNameX, y, KeyName(key), color, Menu::PanelStyle);
     }
 
     if (page.keyRow >= kApplyButton)
@@ -2063,8 +2031,8 @@ void Menu::OptionsDrawKeys(Pixel color)
             kButtonsY,
             width,
             static_cast<int>(kKeyRowHeight),
-            kHighlightRed,
-            kHighlightGreen,
+            Menu::HighlightRed,
+            Menu::HighlightGreen,
             0,
             FillMode::Gradient
         );
@@ -2075,7 +2043,7 @@ void Menu::OptionsDrawKeys(Pixel color)
 
         if (page.stage == kKeyWaiting)
         {
-            medium.DrawText(owner.drawSurface, kPressKeyX, y, kPressKey, color, kPanelStyle);
+            medium.DrawText(owner.drawSurface, kPressKeyX, y, kPressKey, color, Menu::PanelStyle);
         }
 
         const int left = page.stage == kKeyWaiting ? kKeyHighlightWidth : 0;
@@ -2086,8 +2054,8 @@ void Menu::OptionsDrawKeys(Pixel color)
             y - kKeyHighlightUp,
             width,
             static_cast<int>(kKeyRowHeight),
-            kHighlightRed,
-            kHighlightGreen,
+            Menu::HighlightRed,
+            Menu::HighlightGreen,
             0,
             FillMode::Gradient
         );
@@ -2111,7 +2079,7 @@ void Menu::OptionsDrawKeys(Pixel color)
         if (page.keys[slot] != kNoKey)
         {
             page.stage = kKeys;
-            owner.audio.PlaySound(kChosenSound, settings.soundVolume);
+            owner.audio.PlaySound(SoundEffects::ChosenSound, settings.soundVolume);
             return;
         }
 
@@ -2141,8 +2109,8 @@ void Menu::OptionsDrawKeys(Pixel color)
     {
         if (std::find(kReservedKeys.begin(), kReservedKeys.end(), key) != kReservedKeys.end())
         {
-            owner.audio.PlaySound(kRefusedSound, settings.soundVolume);
-            owner.audio.PlaySound(kRefusedSound, settings.soundVolume);
+            owner.audio.PlaySound(SoundEffects::RefusedSound, settings.soundVolume);
+            owner.audio.PlaySound(SoundEffects::RefusedSound, settings.soundVolume);
         }
         else
         {
@@ -2160,7 +2128,7 @@ void Menu::OptionsDrawKeys(Pixel color)
             {
                 page.keys[slot] = key;
                 page.stage = kKeys;
-                owner.audio.PlaySound(kChosenSound, settings.soundVolume);
+                owner.audio.PlaySound(SoundEffects::ChosenSound, settings.soundVolume);
             }
             else
             {
@@ -2188,7 +2156,7 @@ void Menu::OptionsDraw()
     Painter& painter = owner.painter;
     OptionsPage& page = this->options;
     ActState& panel = owner.battleMessages.panelAct;
-    const auto color = static_cast<Pixel>(painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    const auto color = static_cast<Pixel>(painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
     owner.acts.Run(panel);
     FillBox(
         painter,
@@ -2210,7 +2178,7 @@ void Menu::OptionsDraw()
         kTabsFrameRight,
         kTabsFrameBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     Pixel tabColor = color;
 
@@ -2231,7 +2199,7 @@ void Menu::OptionsDraw()
             raise + kTabY,
             kTabLabels[tab],
             tabColor,
-            kPanelStyle
+            Menu::PanelStyle
         );
     }
 
@@ -2248,7 +2216,7 @@ void Menu::OptionsDraw()
             0
         );
         // The original draws it in the colour of the last tab.
-        owner.largeFont.DrawText(owner.drawSurface, kMessageX, kMessageY, kCannotSaveText, tabColor, kPanelStyle);
+        owner.largeFont.DrawText(owner.drawSurface, kMessageX, kMessageY, kCannotSaveText, tabColor, Menu::PanelStyle);
         return;
     }
 
@@ -2266,7 +2234,7 @@ void Menu::OptionsDraw()
                 kListFrameRight,
                 kNotesFrameBottom,
                 0,
-                kFrameBorder
+                Menu::FrameBorder
             );
 
             if (page.noteCount > kNotesPerPage)
@@ -2314,18 +2282,19 @@ void Menu::OptionsDraw()
                 kQuitFrameRight,
                 kQuitFrameBottom,
                 0,
-                kFrameBorder
+                Menu::FrameBorder
             );
-            owner.largeFont.DrawText(owner.drawSurface, kQuitTextX, kEndTextY, kEndGameText, color, kPanelStyle);
-            owner.largeFont.DrawText(owner.drawSurface, kQuitTextX, kRestartTextY, kRestartText, color, kPanelStyle);
+            owner.largeFont.DrawText(owner.drawSurface, kQuitTextX, kEndTextY, kEndGameText, color, Menu::PanelStyle);
+            owner.largeFont
+                .DrawText(owner.drawSurface, kQuitTextX, kRestartTextY, kRestartText, color, Menu::PanelStyle);
             FillBox(
                 painter,
                 kQuitBoxX,
                 static_cast<int>(kQuitRowHeight) * page.row + kQuitHighlightTop,
                 kQuitBoxWidth,
                 static_cast<int>(kQuitRowHeight),
-                kHighlightRed,
-                kHighlightGreen,
+                Menu::HighlightRed,
+                Menu::HighlightGreen,
                 0,
                 FillMode::Gradient
             );
@@ -2338,7 +2307,7 @@ void Menu::OptionsDraw()
                 return;
             }
 
-            if ((this->flags & kGameSavedFlag) == 0)
+            if ((this->flags & Menu::GameSavedFlag) == 0)
             {
                 FillBox(
                     painter,
@@ -2360,21 +2329,21 @@ void Menu::OptionsDraw()
                     kConfirmFrameRight,
                     kConfirmFrameBottom,
                     0,
-                    kFrameBorder
+                    Menu::FrameBorder
                 );
                 std::string question = Big5(kProgressLost);
                 question += Big5(page.quitKind == kEndGame ? kEndQuestion : kRestartQuestion);
-                owner.largeFont.DrawText(owner.drawSurface, kQuestionX, kQuestionY, question, color, kPanelStyle);
-                owner.largeFont.DrawText(owner.drawSurface, kConfirmX, kChoicesY, kConfirm, color, kPanelStyle);
-                owner.largeFont.DrawText(owner.drawSurface, kGiveUpX, kChoicesY, kGiveUp, color, kPanelStyle);
+                owner.largeFont.DrawText(owner.drawSurface, kQuestionX, kQuestionY, question, color, Menu::PanelStyle);
+                owner.largeFont.DrawText(owner.drawSurface, kConfirmX, kChoicesY, kConfirm, color, Menu::PanelStyle);
+                owner.largeFont.DrawText(owner.drawSurface, kGiveUpX, kChoicesY, kGiveUp, color, Menu::PanelStyle);
                 FillBox(
                     painter,
                     static_cast<int>(kChoiceWidth) * page.choice + static_cast<int>(kChoicesLeft),
                     kChoiceHighlightY,
                     static_cast<int>(kChoiceWidth),
                     kChoiceHighlightHeight,
-                    kHighlightRed,
-                    kHighlightGreen,
+                    Menu::HighlightRed,
+                    Menu::HighlightGreen,
                     0,
                     FillMode::Gradient
                 );

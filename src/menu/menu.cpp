@@ -59,7 +59,6 @@ constexpr i32 kSystemOpenedFrame = 0x40;
 constexpr i32 kOpenedFrame = 0x41;  // the first frame shown: the tabs start sliding in
 constexpr i32 kSlideFrames = 0x4B;  // the background slides until this frame
 constexpr int kSlideGrowth = 2;     // sliding out, the tabs double their offset every frame
-constexpr int kBackgroundX = 0xB4;
 
 constexpr int kShadowRed = 6;  // the shadow of the menu fonts
 constexpr int kShadowGreen = 4;
@@ -67,9 +66,7 @@ constexpr int kShadowBlue = 3;
 constexpr i32 kEscapeDelay = 6;
 
 // Menu::clicks.
-constexpr u32 kLeftClick = 1;
 constexpr u32 kLeftDoubleClick = 2;
-constexpr u32 kRightClick = 4;
 constexpr u32 kRightDoubleClick = 8;
 
 // The title of a role page (0x0043F3B0).
@@ -211,7 +208,6 @@ constexpr int kStatEssence = 0xD;
 constexpr int kStatWisdom = 0xE;
 constexpr int kStatAgility = 0xF;
 
-constexpr int kBoxMargin = 8;
 constexpr int kBoxFrameThickness = 8;
 constexpr int kBoxBorder = static_cast<int>(0x80000000u | kBoxFrameThickness);  // bit 31: the frame only
 
@@ -748,7 +744,7 @@ void Menu::ReadMouse()
     {
         if (leftButton.press == 1)
         {
-            this->clicks = kLeftClick;
+            this->clicks = Menu::LeftClick;
         }
         else if (leftButton.press > 1)
         {
@@ -762,7 +758,7 @@ void Menu::ReadMouse()
     {
         if (rightButton.press == 1)
         {
-            this->clicks |= kRightClick;
+            this->clicks |= Menu::RightClick;
         }
         else if (rightButton.press > 1)
         {
@@ -846,7 +842,7 @@ bool Menu::PaintPage(bool replay)
             offset = 0;
         }
 
-        owner.actDrawer.Draw(this->background, offset + kBackgroundX, 0);
+        owner.actDrawer.Draw(this->background, offset + Menu::BackgroundX, 0);
 
         // The rebuild: the columns left of the sliding background (the tabs panel is clear there) keep what earlier
         // frames drew, in the original as well; they take the background's own first columns.
@@ -855,7 +851,7 @@ bool Menu::PaintPage(bool replay)
             Painter& painter = owner.painter;
             const auto [clipX, clipY, clipWidth, clipHeight] = painter.ClipRect();
             painter.SetClip(clipX, clipY, std::min(clipX + offset, clipX + clipWidth), clipY + clipHeight);
-            owner.actDrawer.DrawShown(this->background, kBackgroundX, 0);
+            owner.actDrawer.DrawShown(this->background, Menu::BackgroundX, 0);
             painter.SetClip(clipX, clipY, clipX + clipWidth, clipY + clipHeight);
         }
     }
@@ -1351,10 +1347,10 @@ void Menu::DrawBox(int x, int y, int width, int height, int mode, int red, int g
     Game& owner = this->game;
     FillBox(
         owner.painter,
-        x - kBoxMargin,
-        y - kBoxMargin,
-        width + 2 * kBoxMargin,
-        height + 2 * kBoxMargin,
+        x - Menu::BoxMargin,
+        y - Menu::BoxMargin,
+        width + 2 * Menu::BoxMargin,
+        height + 2 * Menu::BoxMargin,
         red,
         green,
         blue,
