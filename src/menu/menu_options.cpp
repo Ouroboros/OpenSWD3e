@@ -10,7 +10,6 @@
 #include "game/game.h"
 #include "menu/menu.h"
 #include "menu/menu_text.h"
-#include "menu/settings_constants.h"
 #include "save/save_games.h"
 #include "ui/ui_draw.h"
 
@@ -75,7 +74,7 @@ constexpr int kDownArrowPressed = 2;
 
 // The settings.
 constexpr i32 kCacheSteps = 2;
-constexpr i32 kMaxCache = kMinCache + kCacheSteps * kCacheStep;
+constexpr i32 kMaxCache = Menu::MinCache + kCacheSteps * Menu::CacheStep;
 constexpr i32 kSaveBlockedFlag = GameState::TimerEvent;
 constexpr i32 kNoSaveMap = 0x16;
 
@@ -283,7 +282,7 @@ std::u8string_view KeyName(i32 code)
 // Where the choices of the rows of `setup` start.
 constexpr int SetupChoicesLeft(Setup setup)
 {
-    return setup == Setup::Battle ? kBarStepsLeft + kBattleChoicesShift : kBarStepsLeft;
+    return setup == Setup::Battle ? kBarStepsLeft + Menu::BattleChoicesShift : kBarStepsLeft;
 }
 
 }  // namespace
@@ -301,10 +300,10 @@ std::vector<int> Menu::ChoiceLefts(const std::vector<std::string>& choices, cons
     for (const std::string& choice : choices)
     {
         lefts.push_back(x);
-        x += static_cast<int>(choice.size()) * font.Advance() / 2 + kChoiceGap;
+        x += static_cast<int>(choice.size()) * font.Advance() / 2 + Menu::ChoiceGap;
     }
 
-    lefts.push_back(x - kChoiceGap);
+    lefts.push_back(x - Menu::ChoiceGap);
     return lefts;
 }
 
@@ -428,16 +427,16 @@ std::vector<std::string> Menu::SetupChoices(Setup setup, i32 row, i32& chosen) c
 
     if (setup == Setup::Battle)
     {
-        if (row == kAutoComboRow || row == kActiveTimeRow || row == kStartPoseRow || row == kNoFleeingRow ||
-            row == kCastCountdownRow || row == kFreeCreaturesRow)
+        if (row == Menu::AutoComboRow || row == Menu::ActiveTimeRow || row == Menu::StartPoseRow ||
+            row == Menu::NoFleeingRow || row == Menu::CastCountdownRow || row == Menu::FreeCreaturesRow)
         {
             choices = OnOffChoices();
-            const bool on = row == kAutoComboRow       ? owner.config.autoCombo
-                            : row == kActiveTimeRow    ? owner.config.activeTime
-                            : row == kStartPoseRow     ? owner.config.startPose
-                            : row == kNoFleeingRow     ? owner.config.noFleeing
-                            : row == kCastCountdownRow ? owner.config.castCountdown
-                                                       : owner.config.freeCreatures;
+            const bool on = row == Menu::AutoComboRow       ? owner.config.autoCombo
+                            : row == Menu::ActiveTimeRow    ? owner.config.activeTime
+                            : row == Menu::StartPoseRow     ? owner.config.startPose
+                            : row == Menu::NoFleeingRow     ? owner.config.noFleeing
+                            : row == Menu::CastCountdownRow ? owner.config.castCountdown
+                                                            : owner.config.freeCreatures;
             chosen = on ? 0 : 1;
         }
 
@@ -446,21 +445,21 @@ std::vector<std::string> Menu::SetupChoices(Setup setup, i32 row, i32& chosen) c
 
     switch (row)
     {
-        case kSmoothRow:
-        case kVSyncRow:
-        case kWideMapRow:
-        case kItemHintsRow:
+        case Menu::SmoothRow:
+        case Menu::VSyncRow:
+        case Menu::WideMapRow:
+        case Menu::ItemHintsRow:
         {
-            const bool on = row == kSmoothRow    ? owner.smoothMotion
-                            : row == kVSyncRow   ? owner.vsync
-                            : row == kWideMapRow ? owner.wideMap
-                                                 : owner.itemHints;
+            const bool on = row == Menu::SmoothRow    ? owner.smoothMotion
+                            : row == Menu::VSyncRow   ? owner.vsync
+                            : row == Menu::WideMapRow ? owner.wideMap
+                                                      : owner.itemHints;
             choices = OnOffChoices();
             chosen = on ? 0 : 1;
             break;
         }
 
-        case kFrameRateRow:
+        case Menu::FrameRateRow:
             for (std::size_t at = 0; at < kFrameRates.size(); ++at)
             {
                 const auto rate = static_cast<i32>(kFrameRates[at]);
@@ -474,7 +473,7 @@ std::vector<std::string> Menu::SetupChoices(Setup setup, i32 row, i32& chosen) c
 
             break;
 
-        case kRenderScaleRow:
+        case Menu::RenderScaleRow:
             choices.push_back(text(kAutomatic));
 
             for (int scale = 1; scale <= static_cast<int>(DisplaySettings::MaximumRenderScale); ++scale)
@@ -499,27 +498,27 @@ void Menu::SetupChoose(Setup setup, i32 row, i32 choice)
 
     if (setup == Setup::Battle)
     {
-        if (row == kAutoComboRow)
+        if (row == Menu::AutoComboRow)
         {
             this->OptionsSetAutoCombo(choice == 0);
         }
-        else if (row == kActiveTimeRow)
+        else if (row == Menu::ActiveTimeRow)
         {
             this->OptionsSetActiveTime(choice == 0);
         }
-        else if (row == kStartPoseRow)
+        else if (row == Menu::StartPoseRow)
         {
             this->OptionsSetStartPose(choice == 0);
         }
-        else if (row == kNoFleeingRow)
+        else if (row == Menu::NoFleeingRow)
         {
             this->OptionsSetNoFleeing(choice == 0);
         }
-        else if (row == kCastCountdownRow)
+        else if (row == Menu::CastCountdownRow)
         {
             this->OptionsSetCastCountdown(choice == 0);
         }
-        else if (row == kFreeCreaturesRow)
+        else if (row == Menu::FreeCreaturesRow)
         {
             this->OptionsSetFreeCreatures(choice == 0);
         }
@@ -529,27 +528,27 @@ void Menu::SetupChoose(Setup setup, i32 row, i32 choice)
 
     switch (row)
     {
-        case kSmoothRow:
+        case Menu::SmoothRow:
             owner.smoothMotion = choice == 0;
             break;
 
-        case kVSyncRow:
+        case Menu::VSyncRow:
             owner.vsync = choice == 0;
             break;
 
-        case kFrameRateRow:
+        case Menu::FrameRateRow:
             owner.frameRate = kFrameRates[static_cast<std::size_t>(choice)];
             break;
 
-        case kRenderScaleRow:
+        case Menu::RenderScaleRow:
             owner.renderScaleSetting = choice == 0 ? Game::AutoRenderScale : choice;
             break;
 
-        case kWideMapRow:
+        case Menu::WideMapRow:
             owner.wideMap = choice == 0;
             break;
 
-        case kItemHintsRow:
+        case Menu::ItemHintsRow:
             owner.itemHints = choice == 0;
             break;
 
@@ -764,7 +763,7 @@ void Menu::OptionsFrame()
 
     if (page.stage == kSetup)
     {
-        const i32 backRow = SetupBackRow(page.setup);
+        const i32 backRow = Menu::SetupBackRow(page.setup);
 
         for (i32 row = 0; row <= backRow; ++row)
         {
@@ -853,9 +852,9 @@ void Menu::OptionsFrame()
     }
 
     // The rebuild's launcher switch (deviations.md): the choice under the pointer taken.
-    if (x > kStepsFrom && Inside(y, kSettingsRows[kLauncherRow]))
+    if (x > kStepsFrom && Inside(y, kSettingsRows[Menu::LauncherRow]))
     {
-        page.row = kLauncherRow;
+        page.row = Menu::LauncherRow;
         const std::vector<int> lefts = ChoiceLefts(OnOffChoices(), owner.largeFont, kBarStepsLeft);
 
         for (std::size_t at = 0; at + 1 < lefts.size(); ++at)
@@ -871,8 +870,9 @@ void Menu::OptionsFrame()
 
     if (x > kStepsFrom)
     {
-        int step = (static_cast<int>(x) - kStepsLeft) / kStepWidth;
-        const std::array<i32, 5> rows = {kSoundRow, kMusicRow, kCacheRow, kEffectsRow, kTextSpeedRow};
+        int step = (static_cast<int>(x) - kStepsLeft) / Menu::StepWidth;
+        const std::array<i32, 5> rows =
+            {Menu::SoundRow, Menu::MusicRow, Menu::CacheRow, Menu::EffectsRow, Menu::TextSpeedRow};
 
         for (const i32 row : rows)
         {
@@ -890,23 +890,23 @@ void Menu::OptionsFrame()
 
             switch (row)
             {
-                case kSoundRow:
+                case Menu::SoundRow:
                     step = std::min(step, Config::MaxVolume);
                     settings.soundVolume = step;
                     owner.audio.PlaySound(SoundEffects::MoveSound, step);
                     break;
 
-                case kMusicRow:
+                case Menu::MusicRow:
                     step = std::min(step, Config::MaxVolume);
                     settings.musicVolume = step;
                     owner.audio.Queue().SetVolume(MusicQueue::MaxVolume * step / Config::MaxVolume);
                     break;
 
-                case kCacheRow:
-                    settings.cacheSize = kCacheStep * std::min(step, kCacheSteps) + kMinCache;
+                case Menu::CacheRow:
+                    settings.cacheSize = Menu::CacheStep * std::min(step, kCacheSteps) + Menu::MinCache;
                     break;
 
-                case kEffectsRow:
+                case Menu::EffectsRow:
                     owner.state.SetGameFlag(GameState::PlainScreen);
 
                     if (step != 0)
@@ -917,9 +917,9 @@ void Menu::OptionsFrame()
                     break;
 
                 default:
-                    step = std::min(step, kSlowestText);
-                    settings.textSpeed = kSlowestText - step;
-                    page.textSpeedShown = kSlowestText - step;
+                    step = std::min(step, Menu::SlowestText);
+                    settings.textSpeed = Menu::SlowestText - step;
+                    page.textSpeedShown = Menu::SlowestText - step;
                     break;
             }
 
@@ -998,7 +998,7 @@ void Menu::OptionsDown()
                 // The rebuild goes round to the first row (the original stops at the last; deviations.md).
                 if (++page.row > kBattleRow)
                 {
-                    page.row = kLauncherRow;
+                    page.row = Menu::LauncherRow;
                 }
 
                 owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
@@ -1035,7 +1035,7 @@ void Menu::OptionsDown()
             return;
 
         case kSetup:
-            if (++page.setupRow > SetupBackRow(page.setup))
+            if (++page.setupRow > Menu::SetupBackRow(page.setup))
             {
                 page.setupRow = 0;
             }
@@ -1098,7 +1098,7 @@ void Menu::OptionsUp()
             }
 
             // The rebuild goes round from the first settings row to the last (the original stops; deviations.md).
-            if (page.entry == kSettingsEntry && page.row == kLauncherRow)
+            if (page.entry == kSettingsEntry && page.row == Menu::LauncherRow)
             {
                 page.row = kBattleRow;
             }
@@ -1128,7 +1128,7 @@ void Menu::OptionsUp()
         case kSetup:
             if (--page.setupRow < 0)
             {
-                page.setupRow = SetupBackRow(page.setup);
+                page.setupRow = Menu::SetupBackRow(page.setup);
             }
 
             break;
@@ -1196,7 +1196,7 @@ void Menu::OptionsPageDown()
             return;
 
         case kSetup:
-            page.setupRow = SetupBackRow(page.setup);
+            page.setupRow = Menu::SetupBackRow(page.setup);
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
@@ -1313,11 +1313,11 @@ void Menu::OptionsLeft()
 
             switch (page.row)
             {
-                case kLauncherRow:
+                case Menu::LauncherRow:
                     this->OptionsSetLauncher(true);
                     return;
 
-                case kSoundRow:
+                case Menu::SoundRow:
                 {
                     int volume = --settings.soundVolume;
 
@@ -1331,7 +1331,7 @@ void Menu::OptionsLeft()
                     return;
                 }
 
-                case kMusicRow:
+                case Menu::MusicRow:
                 {
                     int volume = --settings.musicVolume;
 
@@ -1345,28 +1345,28 @@ void Menu::OptionsLeft()
                     return;
                 }
 
-                case kCacheRow:
-                    settings.cacheSize -= kCacheStep;
+                case Menu::CacheRow:
+                    settings.cacheSize -= Menu::CacheStep;
 
-                    if (settings.cacheSize <= kMinCache)
+                    if (settings.cacheSize <= Menu::MinCache)
                     {
-                        settings.cacheSize = kMinCache;
+                        settings.cacheSize = Menu::MinCache;
                     }
 
                     return;
 
-                case kEffectsRow:
+                case Menu::EffectsRow:
                     owner.state.SetGameFlag(GameState::PlainScreen);
                     return;
 
-                case kTextSpeedRow:
+                case Menu::TextSpeedRow:
                 {
                     int level = ++settings.textSpeed;
 
-                    if (settings.textSpeed > kSlowestText)
+                    if (settings.textSpeed > Menu::SlowestText)
                     {
-                        level = kSlowestText;
-                        settings.textSpeed = kSlowestText;
+                        level = Menu::SlowestText;
+                        settings.textSpeed = Menu::SlowestText;
                     }
 
                     page.textSpeedShown = level;
@@ -1453,11 +1453,11 @@ void Menu::OptionsRight()
 
             switch (page.row)
             {
-                case kLauncherRow:
+                case Menu::LauncherRow:
                     this->OptionsSetLauncher(false);
                     return;
 
-                case kSoundRow:
+                case Menu::SoundRow:
                 {
                     int volume = ++settings.soundVolume;
 
@@ -1471,7 +1471,7 @@ void Menu::OptionsRight()
                     return;
                 }
 
-                case kMusicRow:
+                case Menu::MusicRow:
                 {
                     int volume = ++settings.musicVolume;
 
@@ -1485,8 +1485,8 @@ void Menu::OptionsRight()
                     return;
                 }
 
-                case kCacheRow:
-                    settings.cacheSize += kCacheStep;
+                case Menu::CacheRow:
+                    settings.cacheSize += Menu::CacheStep;
 
                     if (settings.cacheSize >= kMaxCache)
                     {
@@ -1495,11 +1495,11 @@ void Menu::OptionsRight()
 
                     return;
 
-                case kEffectsRow:
+                case Menu::EffectsRow:
                     owner.state.ClearGameFlag(GameState::PlainScreen);
                     return;
 
-                case kTextSpeedRow:
+                case Menu::TextSpeedRow:
                     if (--settings.textSpeed < 0)
                     {
                         settings.textSpeed = 0;
@@ -1616,7 +1616,7 @@ void Menu::OptionsSelect()
         case kOpened:
             if (page.entry == kSettingsEntry)
             {
-                if (page.row == kLauncherRow)
+                if (page.row == Menu::LauncherRow)
                 {
                     this->OptionsSetLauncher(!settings.showLauncher);
                 }
@@ -1699,7 +1699,7 @@ void Menu::OptionsSelect()
             return;
 
         case kSetup:
-            if (page.setupRow == SetupBackRow(page.setup))
+            if (page.setupRow == Menu::SetupBackRow(page.setup))
             {
                 page.stage = kOpened;
                 owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
@@ -1771,7 +1771,7 @@ void Menu::OptionsDrawSettings(Pixel color)
     TextFont& large = owner.largeFont;
     TextFont& medium = owner.mediumFont;
     this->gauge.id = Scene::InterfaceAct;
-    this->gauge.action = kStepOff;
+    this->gauge.action = Menu::StepOff;
     FillBox(
         painter,
         kListBoxX,
@@ -1795,9 +1795,9 @@ void Menu::OptionsDrawSettings(Pixel color)
         Menu::FrameBorder
     );
     // The rebuild's launcher switch (deviations.md): its choices, the one in use bright.
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kLauncherRow], kLauncherSetup, color, Menu::PanelStyle);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[Menu::LauncherRow], Menu::LauncherSetup, color, Menu::PanelStyle);
     Pixel unchosen = color;
-    painter.TintPixels(std::span<u16>(&unchosen, 1), kUnchosenTint, kUnchosenTint, kUnchosenTint);
+    painter.TintPixels(std::span<u16>(&unchosen, 1), Menu::UnchosenTint, Menu::UnchosenTint, Menu::UnchosenTint);
     const std::vector<std::string> launcher = OnOffChoices();
     const std::vector<int> launcherLefts = ChoiceLefts(launcher, large, kBarStepsLeft);
     const std::size_t launcherChosen = settings.showLauncher ? 0 : 1;
@@ -1807,23 +1807,43 @@ void Menu::OptionsDrawSettings(Pixel color)
         large.DrawText(
             owner.drawSurface,
             launcherLefts[at],
-            kRowY[kLauncherRow],
+            kRowY[Menu::LauncherRow],
             launcher[at],
             at == launcherChosen ? color : unchosen,
             Menu::PanelStyle
         );
     }
 
+    large.DrawText(
+        owner.drawSurface,
+        kVolumeLabelX,
+        kRowY[Menu::SoundRow],
+        menu_text::kSoundVolume,
+        color,
+        Menu::PanelStyle
+    );
+    large.DrawText(
+        owner.drawSurface,
+        kVolumeLabelX,
+        kRowY[Menu::MusicRow],
+        menu_text::kMusicVolume,
+        color,
+        Menu::PanelStyle
+    );
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[Menu::CacheRow], menu_text::kCacheSize, color, Menu::PanelStyle);
     large
-        .DrawText(owner.drawSurface, kVolumeLabelX, kRowY[kSoundRow], menu_text::kSoundVolume, color, Menu::PanelStyle);
-    large
-        .DrawText(owner.drawSurface, kVolumeLabelX, kRowY[kMusicRow], menu_text::kMusicVolume, color, Menu::PanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kCacheRow], menu_text::kCacheSize, color, Menu::PanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kEffectsRow], menu_text::kMapEffects, color, Menu::PanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kTextSpeedRow], menu_text::kTextSpeed, color, Menu::PanelStyle);
+        .DrawText(owner.drawSurface, kLabelX, kRowY[Menu::EffectsRow], menu_text::kMapEffects, color, Menu::PanelStyle);
+    large.DrawText(
+        owner.drawSurface,
+        kLabelX,
+        kRowY[Menu::TextSpeedRow],
+        menu_text::kTextSpeed,
+        color,
+        Menu::PanelStyle
+    );
     large.DrawText(owner.drawSurface, kLabelX, kRowY[kKeysRow], kKeySetup, color, Menu::PanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kDisplayRow], kDisplaySetup, color, Menu::PanelStyle);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kBattleRow], kBattleSetup, color, Menu::PanelStyle);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[kDisplayRow], Menu::DisplaySetup, color, Menu::PanelStyle);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[kBattleRow], Menu::BattleSetup, color, Menu::PanelStyle);
     medium.DrawText(
         owner.drawSurface,
         kVersionX,
@@ -1837,25 +1857,25 @@ void Menu::OptionsDrawSettings(Pixel color)
     {
         int step = 0;
 
-        for (int x = kBarStepsLeft; x <= kBarStepsRight; x += kStepWidth)
+        for (int x = kBarStepsLeft; x <= kBarStepsRight; x += Menu::StepWidth)
         {
-            this->gauge.action = step > value ? kStepOff : kStepOn;
+            this->gauge.action = step > value ? Menu::StepOff : Menu::StepOn;
             owner.actDrawer.Draw(this->gauge, x, y);
             ++step;
         }
     };
 
-    bar(kRowY[kSoundRow], settings.soundVolume);
-    bar(kRowY[kMusicRow], settings.musicVolume);
-    int size = kMinCache;
+    bar(kRowY[Menu::SoundRow], settings.soundVolume);
+    bar(kRowY[Menu::MusicRow], settings.musicVolume);
+    int size = Menu::MinCache;
 
-    for (int x = kBarStepsLeft; x < kBarStepsLeft + (kCacheSteps + 1) * kStepWidth; x += kStepWidth)
+    for (int x = kBarStepsLeft; x < kBarStepsLeft + (kCacheSteps + 1) * Menu::StepWidth; x += Menu::StepWidth)
     {
-        this->gauge.action = kStepOff;
+        this->gauge.action = Menu::StepOff;
 
         if (size == settings.cacheSize)
         {
-            this->gauge.action = kStepOn;
+            this->gauge.action = Menu::StepOn;
             const std::string line = WinFormat(
                 menu_text::kCacheLine,
                 {static_cast<i32>(
@@ -1863,29 +1883,43 @@ void Menu::OptionsDrawSettings(Pixel color)
                  ),
                  settings.cacheSize}
             );
-            medium.DrawText(owner.drawSurface, kLineX, kRowY[kCacheRow] + kLineDrop, line, color, Menu::PanelStyle);
+            medium.DrawText(
+                owner.drawSurface,
+                kLineX,
+                kRowY[Menu::CacheRow] + Menu::LineDrop,
+                line,
+                color,
+                Menu::PanelStyle
+            );
         }
 
-        owner.actDrawer.Draw(this->gauge, x, kRowY[kCacheRow]);
-        size = static_cast<u16>(size + kCacheStep);
+        owner.actDrawer.Draw(this->gauge, x, kRowY[Menu::CacheRow]);
+        size = static_cast<u16>(size + Menu::CacheStep);
     }
 
     const int effectsOff = owner.state.GameFlag(GameState::PlainScreen) ? 1 : 0;
 
-    for (int step = 0, x = kBarStepsLeft; x < kBarStepsLeft + 2 * kStepWidth; x += kStepWidth, ++step)
+    for (int step = 0, x = kBarStepsLeft; x < kBarStepsLeft + 2 * Menu::StepWidth; x += Menu::StepWidth, ++step)
     {
-        this->gauge.action = step == effectsOff ? kStepOff : kStepOn;
-        owner.actDrawer.Draw(this->gauge, x, kRowY[kEffectsRow]);
+        this->gauge.action = step == effectsOff ? Menu::StepOff : Menu::StepOn;
+        owner.actDrawer.Draw(this->gauge, x, kRowY[Menu::EffectsRow]);
     }
 
     const std::string effects =
         WinFormat(menu_text::kEffectsLine, {effectsOff != 0 ? menu_text::kOff : menu_text::kOn});
-    medium.DrawText(owner.drawSurface, kLineX, kRowY[kEffectsRow] + kLineDrop, effects, color, Menu::PanelStyle);
+    medium.DrawText(
+        owner.drawSurface,
+        kLineX,
+        kRowY[Menu::EffectsRow] + Menu::LineDrop,
+        effects,
+        color,
+        Menu::PanelStyle
+    );
 
-    for (int step = 0, x = kTextStepsRight; x > kBarStepsLeft - kStepWidth; x -= kStepWidth, ++step)
+    for (int step = 0, x = kTextStepsRight; x > kBarStepsLeft - Menu::StepWidth; x -= Menu::StepWidth, ++step)
     {
-        this->gauge.action = step == settings.textSpeed ? kStepOn : kStepOff;
-        owner.actDrawer.Draw(this->gauge, x, kRowY[kTextSpeedRow]);
+        this->gauge.action = step == settings.textSpeed ? Menu::StepOn : Menu::StepOff;
+        owner.actDrawer.Draw(this->gauge, x, kRowY[Menu::TextSpeedRow]);
     }
 
     auto sampleColor = color;
@@ -1893,7 +1927,7 @@ void Menu::OptionsDrawSettings(Pixel color)
     medium.DrawText(
         owner.drawSurface,
         kSampleX,
-        kRowY[kTextSpeedRow] + kLineDrop,
+        kRowY[Menu::TextSpeedRow] + Menu::LineDrop,
         menu_text::kSample,
         sampleColor,
         Menu::PanelStyle
@@ -1904,10 +1938,17 @@ void Menu::OptionsDrawSettings(Pixel color)
     if (--page.sampleDelay <= 0)
     {
         ++page.sampleLength;
-        page.sampleDelay = kSampleDelayFactor * page.textSpeedShown + 1;
+        page.sampleDelay = Menu::SampleDelayFactor * page.textSpeedShown + 1;
     }
 
-    medium.DrawText(owner.drawSurface, kLineX, kRowY[kTextSpeedRow] + kLineDrop, speed, color, Menu::PanelStyle);
+    medium.DrawText(
+        owner.drawSurface,
+        kLineX,
+        kRowY[Menu::TextSpeedRow] + Menu::LineDrop,
+        speed,
+        color,
+        Menu::PanelStyle
+    );
 
     if (menu_text::SampleEnds(static_cast<std::size_t>(std::max(page.sampleLength, 0))))
     {
@@ -1935,7 +1976,7 @@ void Menu::OptionsDrawSetup(Pixel color)
     Painter& painter = owner.painter;
     TextFont& large = owner.largeFont;
     const Setup setup = this->options.setup;
-    const std::span<const std::u8string_view> labels = SetupLabels(setup);
+    const std::span<const std::u8string_view> labels = Menu::SetupLabels(setup);
     const int rowsHeight = kDisplayRowHeight * static_cast<int>(labels.size());
     FillBox(painter, kListBoxX, kListBoxY, kListBoxWidth, rowsHeight + kSetupBoxPad, 0, 0, 0, FillMode::Quarter);
     DrawWindowFrame(
@@ -1956,11 +1997,11 @@ void Menu::OptionsDrawSetup(Pixel color)
     }
 
     Pixel unchosen = color;
-    painter.TintPixels(std::span<u16>(&unchosen, 1), kUnchosenTint, kUnchosenTint, kUnchosenTint);
+    painter.TintPixels(std::span<u16>(&unchosen, 1), Menu::UnchosenTint, Menu::UnchosenTint, Menu::UnchosenTint);
 
-    for (i32 row = 0; row < SetupBackRow(setup); ++row)
+    for (i32 row = 0; row < Menu::SetupBackRow(setup); ++row)
     {
-        const bool counts = SetupRowCounts(setup, row, owner.smoothMotion);
+        const bool counts = Menu::SetupRowCounts(setup, row, owner.smoothMotion);
         i32 chosen = -1;
         const std::vector<std::string> choices = this->SetupChoices(setup, row, chosen);
         const std::vector<int> lefts = ChoiceLefts(choices, large, SetupChoicesLeft(setup));

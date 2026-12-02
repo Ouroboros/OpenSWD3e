@@ -3,14 +3,15 @@
 #include <array>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "config/config.h"
 #include "core/types.h"
 #include "item/item_list.h"
 #include "menu/menu_list.h"
-#include "menu/settings_constants.h"
 #include "org/object_record.h"
 #include "party/party.h"
 #include "res/act_state.h"
@@ -22,6 +23,13 @@ class Game;
 class Menu;
 class TextFont;
 class TextInput;
+
+// A setup opened from the settings (deviations.md): rows of choices, the last going back.
+enum class Setup : i32
+{
+    Display,
+    Battle,
+};
 
 // A role tab of the menus (0x1C bytes, four of them at 0x004BE5D4): the role shown (0xFFFF: none), the box and the
 // three animations of the tab with their actions.
@@ -429,6 +437,84 @@ public:
     static constexpr i32 ItemsBackground = 0x43;
     static constexpr int ItemRows = 0xD;
     static constexpr u16 SaveItem = 0xC10;
+
+    // The tint of the map under the shop (the rebuild's map filling the window tints the map around the menus alike).
+    static constexpr int ShopTintRed = -4;
+    static constexpr int ShopTintGreen = -4;
+    static constexpr int ShopTintBlue = -8;
+
+    // Shared settings rows, bar metrics and setup definitions (menu_options.cpp and menu_system.cpp).
+    static constexpr std::u8string_view LauncherSetup = u8"啟動畫面";
+    static constexpr std::u8string_view DisplaySetup = u8"顯示設定";
+    static constexpr std::u8string_view BattleSetup = u8"戰鬥設定";
+    static constexpr i32 SmoothRow = 0;
+    static constexpr i32 WideMapRow = 1;
+    static constexpr i32 VSyncRow = 2;
+    static constexpr i32 FrameRateRow = 3;
+    static constexpr i32 RenderScaleRow = 4;
+    static constexpr i32 ItemHintsRow = 5;
+    static constexpr i32 DisplayBackRow = 6;
+    static constexpr std::array<std::u8string_view, 7> DisplayLabels = {
+        u8"平滑畫面",
+        u8"地圖填滿",
+        u8"垂直同步",
+        u8"幀率上限",
+        u8"繪製倍率",
+        u8"道具提示",
+        u8"返回",
+    };
+
+    static constexpr i32 AutoComboRow = 0;
+    static constexpr i32 ActiveTimeRow = 1;
+    static constexpr i32 StartPoseRow = 2;
+    static constexpr i32 NoFleeingRow = 3;
+    static constexpr i32 CastCountdownRow = 4;
+    static constexpr i32 FreeCreaturesRow = 5;
+    static constexpr i32 BattleBackRow = 6;
+    static constexpr std::array<std::u8string_view, 7> BattleLabels = {
+        u8"自動連擊",
+        u8"即時行動",
+        u8"開場動作",
+        u8"禁止逃跑",
+        u8"施法倒數",
+        u8"強化煉妖壺",
+        u8"返回",
+    };
+
+    static constexpr int ChoiceGap = 12;     // between the choices of a row
+    static constexpr int UnchosenTint = -6;  // the choices not in use, and all of a row without effect
+    static constexpr i32 LauncherRow = 0;
+    static constexpr i32 SoundRow = 1;
+    static constexpr i32 MusicRow = 2;
+    static constexpr i32 CacheRow = 3;
+    static constexpr i32 EffectsRow = 4;
+    static constexpr i32 TextSpeedRow = 5;
+    static constexpr i32 MinCache = 0x3C;
+    static constexpr i32 CacheStep = 0x28;
+    static constexpr i32 SlowestText = 4;
+    static constexpr i32 SampleDelayFactor = 2;
+    static constexpr i32 StepOff = 0x22;
+    static constexpr i32 StepOn = 0x23;
+    static constexpr int StepWidth = 0x10;
+    static constexpr int LineDrop = 6;
+    // The rebuild's battle setup (deviations.md): its choices a character further right, past its five-character label.
+    static constexpr int BattleChoicesShift = 24;
+
+    static constexpr std::span<const std::u8string_view> SetupLabels(Setup setup)
+    {
+        return setup == Setup::Battle ? std::span<const std::u8string_view>(BattleLabels)
+                                      : std::span<const std::u8string_view>(DisplayLabels);
+    }
+
+    static constexpr i32 SetupBackRow(Setup setup)
+    {
+        return static_cast<i32>(SetupLabels(setup).size()) - 1;
+    }
+
+    static constexpr bool SetupRowCounts(Setup setup, i32 row, bool smoothMotion)
+    {
+        return setup != Setup::Display || smoothMotion || (row != FrameRateRow && row != RenderScaleRow);
+    }
 
     // Menu::clicks bits.
     static constexpr u32 LeftClick = 1;

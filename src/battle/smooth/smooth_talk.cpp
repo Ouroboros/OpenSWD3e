@@ -8,7 +8,6 @@
 #include "game/game.h"
 #include "talk/script_text.h"
 #include "talk/talk.h"
-#include "talk/talk_constants.h"
 #include "talk/talk_event.h"
 #include "ui/ui_draw.h"
 
@@ -17,6 +16,11 @@ namespace swd3e::smooth
 
 namespace
 {
+
+constexpr int kOpenSteps = 4;
+constexpr int kOpenStep = 4;
+constexpr int kFadeStep = 2;
+constexpr int kFadeFrames = 8;
 
 constexpr u16 kChoiceSound = 0xC0;
 constexpr int kAlphaMask = 0xF;

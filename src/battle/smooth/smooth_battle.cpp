@@ -7,7 +7,6 @@
 #include <span>
 #include <string_view>
 
-#include "battle/battle_frame_constants.h"
 #include "battle/smooth/smooth_hud.h"
 #include "battle/smooth/smooth_messages.h"
 #include "battle/smooth/smooth_unit.h"
@@ -22,6 +21,8 @@ namespace swd3e::smooth
 
 namespace
 {
+
+constexpr std::size_t kFieldPixels = static_cast<std::size_t>(Display::Width) * BattleState::FieldHeight;
 
 // swd3e: the panels by place (the three roles of the party; the last two share theirs).
 constexpr std::array<int, Party::Roles> kGaugeX = {0x14C, 0xAC, 0x1EC, 0x1EC};     // 0x004BF12C

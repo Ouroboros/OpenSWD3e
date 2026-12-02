@@ -2,7 +2,6 @@
 
 #include <string_view>
 
-#include "battle/battle_damage_constants.h"
 #include "battle/smooth/smooth_unit.h"
 #include "core/error_box.h"
 #include "game/game.h"
@@ -12,6 +11,10 @@ namespace swd3e::smooth
 
 namespace
 {
+
+constexpr i32 kSpellMaxDamage = 0x270F;
+constexpr i16 kMagicFadeEnd = -0x20;
+constexpr i16 kMagicFadeStep = 8;
 
 constexpr int kSpellShadowShare = 3;
 constexpr std::size_t kSpellShadowShearShift = 2;

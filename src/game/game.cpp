@@ -14,7 +14,6 @@
 #include "core/debug_log.h"
 #include "crt/msvc.h"
 #include "game/screenshot.h"
-#include "menu/shop_constants.h"
 #include "platform/file_system.h"
 #include "platform/system_info.h"
 #include "save/save_games.h"
@@ -1537,7 +1536,7 @@ void Game::CaptureMapBehind()
         return;
     }
 
-    this->painter.TintPixels(around, kShopTintRed, kShopTintGreen, kShopTintBlue);
+    this->painter.TintPixels(around, Menu::ShopTintRed, Menu::ShopTintGreen, Menu::ShopTintBlue);
     this->painter.GrayPixels(around);
     this->display.SetMenuBehind(around, width, height);
 }
@@ -1561,7 +1560,7 @@ void Game::ShowLayout(bool map)
                 this->mapCanvas->Pixels(),
                 static_cast<std::size_t>(this->mapCanvas->Width()) * static_cast<std::size_t>(this->mapCanvas->Height())
             );
-            this->painter.TintPixels(canvas, kShopTintRed, kShopTintGreen, kShopTintBlue);
+            this->painter.TintPixels(canvas, Menu::ShopTintRed, Menu::ShopTintGreen, Menu::ShopTintBlue);
             this->painter.GrayPixels(canvas);
         }
 
