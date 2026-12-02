@@ -34,7 +34,6 @@ constexpr i32 kFieldFadeStep = 2;
 constexpr i32 kFieldFadeEnd = -0x20;
 constexpr i32 kFuryFullBlock = 0x30;  // roleBlock[0] of a full fury gauge (swd3e: 0x30)
 constexpr u16 kHighlightBackground = 0xF000;
-constexpr int kMenuColumnWidth = 0x30;
 constexpr u16 kTwoListedRows = 2;  // with two listed commands or more the cover is taller
 constexpr int kCoverLeft = 4;
 constexpr int kCoverTop = 6;

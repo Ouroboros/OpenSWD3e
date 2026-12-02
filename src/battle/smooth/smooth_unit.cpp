@@ -42,9 +42,7 @@ namespace
 
 constexpr i32 kRoleHomeAction = 0x2F;     // swd3e (swd32: 0x32)
 constexpr u32 kStandsAside = 0x10000000;  // stateFlags: under Confused the unit stands aside and does not walk home
-constexpr int kFixedOriginX = 0xF0;       // HasFixedOrigin: the walk starts from here
-constexpr int kFixedOriginY = 0x12C;
-constexpr int kHomeSteps = 0x1C;  // ReturnHome: line steps per frame and frame followed up
+constexpr int kHomeSteps = 0x1C;          // ReturnHome: line steps per frame and frame followed up
 constexpr int kGhostHomeSteps = 0x18;
 constexpr i32 kHomePose = 0x28;
 constexpr i32 kHomePose1 = 0x30;           // an enemy with attackPose 1
@@ -149,10 +147,6 @@ constexpr i32 kProjectedAngle = 0x5A;
 constexpr i16 kProjectedStep = 2;
 constexpr i32 kProjectedTint = 5;
 constexpr i32 kProjectedGrowth = 4;
-constexpr i32 kWobbles = 6;
-constexpr i16 kWobbleTop = 0x18;
-constexpr i16 kWobbleBottom = -8;
-constexpr i16 kWobbleRise = 4;
 constexpr i32 kStripRight = 0x154;
 constexpr i32 kStripWidth = 0x140;
 constexpr u16 kStripSpeed = 0x18;

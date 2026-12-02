@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "battle/battle_hit_constants.h"
+#include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_unit.h"
 #include "core/fault.h"
 #include "game/game.h"
@@ -22,8 +23,6 @@ constexpr int kRippleShiftX = 0x50;
 constexpr int kRippleShiftY = 0x78;
 constexpr int kRippleSplashDepth = 0xC8;
 constexpr int kRippleSplashRadius = 0xC;
-constexpr int kRippleSplashX = 0x64;
-constexpr int kRippleSplashY = 0x32;
 constexpr int kRippleStartShiftY = 0x96;
 constexpr i32 kRippleWalked = 0x12C;   // HitTargetFrame: the ripple frames once the walk reached the target
 constexpr i32 kAllHitCentreX = 0x190;  // HitAllFrame: the place of a cast that defeats every enemy (allDefeatedByCast)

@@ -90,7 +90,6 @@ constexpr Pixel kMessageTextColor = 0xFFFF;
 constexpr int kMessageAdvance = 0x16;  // swd3e: the advance the messages set on their font
 constexpr int kCodedByteWidth = 10;    // a coloured piece moves the next one 11 pixels a byte
 constexpr int kDecimalBase = 10;
-constexpr char kColorCode = '$';
 constexpr float kNeutralBarLength = 2.0F;
 constexpr int kPanelAdvance = 0x10;  // the usual glyph advance of the panel font
 constexpr int kPanelShadeWidth = 0xB8;

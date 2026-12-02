@@ -14,6 +14,7 @@ constexpr i32 kListPages = 3;
 constexpr std::size_t kFixedCommands = 5;     // the commands of the menu before the accessory ones
 constexpr u16 kFirstAccessoryCommand = 0x15;  // the accessory kinds that add a command
 constexpr int kMenuRowHeight = 0x18;
+constexpr int kMenuColumnWidth = 0x30;
 constexpr int kTabEffect = 0x2394;  // the page tabs of the list of state 2
 constexpr int kTabWidth = 0x2A;
 constexpr int kThrowCategory = 4;

@@ -2,6 +2,7 @@
 
 #include <cstddef>
 
+#include "battle/battle_unit.h"
 #include "core/types.h"
 
 // The constants of the battle units that battle_unit.cpp and smooth/smooth_unit.cpp share.
@@ -54,5 +55,13 @@ constexpr int kZoomUnit = 0x400;
 constexpr i32 kDrainTint = 5;
 constexpr i16 kParticlesDone = 100;
 constexpr u16 kWobbleSound = 0xEB;
+constexpr i32 kWobbles = 6;
+constexpr i16 kWobbleTop = 24;
+constexpr i16 kWobbleBottom = -8;
+constexpr i16 kWobbleRise = 4;
+constexpr int kFixedOriginX = 240;
+constexpr int kFixedOriginY = 300;
+constexpr int kRippleSplashX = 100;
+constexpr int kRippleSplashY = 50;
 constexpr u16 kStripFlags = ParticleEffect::WithinRange | ParticleEffect::Mixed;
 }  // namespace swd3e

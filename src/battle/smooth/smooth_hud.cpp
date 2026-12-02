@@ -6,6 +6,7 @@
 #include "battle/battle_hud.h"
 #include "battle/battle_hud_constants.h"
 #include "battle/battle_services.h"
+#include "battle/battle_state.h"
 #include "config/config.h"
 #include "core/words.h"
 #include "crt/msvc.h"
@@ -94,7 +95,6 @@ constexpr int kTileSize = 0x10;
 constexpr int kTileTop = 1;
 constexpr int kTileTopLeft = 0;
 constexpr int kTileTopRight = 2;
-constexpr u16 kTimingDone = 0x8000;
 constexpr u32 kTimingPicture = 0x2380;
 constexpr int kTopCapStyle = 1;           // DrawScrollBar styles
 constexpr u32 kTopDivisor = 1000000000u;  // DrawNumber: ten digits
@@ -886,7 +886,7 @@ int HudFrame::DrawTimingBarAdvance(int x, int y, Scene& scene)
         return 0;
     }
 
-    hud.timingCounter = static_cast<i32>(MakeWords(HighWord(hud.timingCounter), kTimingDone));
+    hud.timingCounter = static_cast<i32>(MakeWords(HighWord(hud.timingCounter), BattleState::TimingDone));
     return 1;
 }
 

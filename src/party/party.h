@@ -60,6 +60,11 @@ static_assert(sizeof(RoleRecord) == 0x3C);
 // The 0x60-byte battle block of a party role (four of them at 0x004C6700).
 struct RoleBattleBlock
 {
+    static constexpr std::size_t NextSpecial = 3;
+    static constexpr i32 NoSpecial = -1;
+    static constexpr u32 SpecialMark = 0x80000000u;
+    static constexpr u32 SpecialIdMask = 0x7FFFFFFFu;
+
     std::array<i32, 0x18> values = {};  // by the battle's constants (the special points, the next special, ...)
 };
 

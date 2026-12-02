@@ -44,9 +44,8 @@ constexpr u32 kRandomGuard = 0;
 constexpr u32 kRandomLeave = 2;
 constexpr std::size_t kLastTurnUnit = BattleState::RoleUnits - 1;
 
-constexpr u16 kThrownObject = 0x300;  // the object a thrown attack takes (given back unless it lands)
-constexpr i32 kLostEnd = 2;           // frameResult when the party is down
-constexpr i32 kLostQuietly = 0x68;    // a battle state that ends with frameResult 0
+constexpr i32 kLostEnd = 2;         // frameResult when the party is down
+constexpr i32 kLostQuietly = 0x68;  // a battle state that ends with frameResult 0
 constexpr i32 kPromptFrames = 0x12C;
 constexpr i32 kWaitState1 = 1;  // the battle states of the wait pointer
 constexpr i32 kWaitState2 = 2;
@@ -70,7 +69,6 @@ constexpr int kYinYangScale = 0x960;   // YinYangAttack (swd3e): the damage in p
 constexpr int kYinYangPercent = 100;
 constexpr int kYinYangBase = 100;
 constexpr i32 kYinYangAct = 0x1775;  // the act after the cast pose
-constexpr u16 kGrayBandCloses = 2;   // BattleState::grayBandState
 constexpr u16 kYinYangHitPicture = 0x2389;
 constexpr i32 kYinYangMost = 0x270F;  // the number shown is at most 9999
 constexpr u8 kYinYangDefeatPose = 6;
@@ -129,11 +127,7 @@ constexpr std::u8string_view kNewSpellLine = u8"%s學到新奇術";    // 0x004B
 constexpr std::u8string_view kNewSpecialLine = u8"%s學到新絕技";  // 0x004BF840
 
 constexpr std::size_t kNeededBattles = 2;  // RoleBattleBlock::unk00: the battles the next special needs
-constexpr std::size_t kNextSpecial = 3;    // the next special skill with bit 31, -1: none
-constexpr i32 kNoSpecial = -1;
-constexpr u32 kSpecialMark = 0x80000000u;
-constexpr u32 kSpecialIdMask = 0x7FFFFFFF;
-constexpr u16 kSpecialType = 0x14;  // the skill type LearnSpecials reads (swd3e; swd32 0x1F)
+constexpr u16 kSpecialType = 0x14;         // the skill type LearnSpecials reads (swd3e; swd32 0x1F)
 
 constexpr i32 kLastMenuCommand = 9;      // swd3e: the last command of the grid (the up key from below 0, the down key)
 constexpr i32 kFewAimRoles = 3;          // AimStep: fewer roles step through the roles, more through RoleCycle
@@ -152,7 +146,6 @@ constexpr std::u8string_view kStrongAttack = u8"強攻擊";    // 0x004BF3F0
 constexpr std::u8string_view kNormalPact = u8"正常靈契";    // 0x004BF3E4
 constexpr std::u8string_view kAbsolutePact = u8"絕對靈契";  // 0x004BF3D8
 constexpr i16 kRefill = -1;
-constexpr int kFillFury = -1;
 constexpr i16 kDebugAttack = 0x1964;  // swd3e (swd32: 0x26AC)
 constexpr i16 kDebugDefense = 0x9B;
 constexpr i16 kDebugAgility = 0x64;  // swd3e (swd32: 0xC8)
@@ -164,7 +157,6 @@ constexpr int kEnemyHurt = 10;
 constexpr int kDefeatHurt = 0x7530;
 constexpr int kToggleStates = 2;
 constexpr std::size_t kClearedTurnFirst = 10;  // swd3e: W clears turnTaken 10..19 (0x28 bytes from 0x0057604C)
-constexpr std::size_t kClearedTurnUnits = 10;
 constexpr i16 kDebugStep = 10;
 
 constexpr int kPanelsTop = 0x182;  // the pointer over the battle
@@ -190,7 +182,6 @@ constexpr int kElementsHitEnd = 0x194;
 constexpr int kGatherHitTop = 0x2C;  // the two commands of the role that took 蓄勁
 constexpr int kGatherHitBottom = 0x46;
 constexpr int kGatherHitFirst = 0x6A;
-constexpr int kMenuColumnWidth = 0x30;
 constexpr int kTabsHitTop = 0x82;
 constexpr int kTabsHitBottom = 0xA0;
 constexpr int kTabsHitFirst = 0x10A;
@@ -258,8 +249,6 @@ constexpr i32 kBaitOption = 2;             // 誘餌: state 0x50
 constexpr i32 kRefineOptionsSlide = 0x50;  // the menu slides of the choices
 constexpr i32 kGhostOrdersSlide = 0x64;
 constexpr i32 kElementsSlide = 0x32;
-constexpr int kNoticeX = 0x118;  // the notices of MenuConfirm
-constexpr int kNoticeY = 0xA;
 constexpr i16 kNoticeFrames = 0x14;
 constexpr int kNoticeFlags = BattleMessage::BlackBar | BattleMessage::Centered;  // 0x40000002
 constexpr std::u8string_view kGatherRefused = u8"法寶經驗不足,無法繼續蓄勁!!";   // 0x004BF5E8
@@ -279,7 +268,6 @@ constexpr i32 kOnceCommand20 = 0x20;
 constexpr i32 kOnceCommand22 = 0x22;
 constexpr i32 kOnceCommand23 = 0x23;
 constexpr i32 kOnceCommand24 = 0x24;
-constexpr i32 kHealPage = 2;
 constexpr i32 kThrowOrder = 0xD;
 constexpr u16 kNoObjectKind = 0xFFFF;
 constexpr i32 kItemCategory3 = 3;
@@ -881,7 +869,7 @@ void Game::ReturnBattleItems()
 
     for (i32 thrown = 0; thrown < battle.thrownCount; ++thrown)
     {
-        AddOneItem(this->party.inventory, kThrownObject, 0, this->database);
+        AddOneItem(this->party.inventory, BattleRole::ThrownObject, 0, this->database);
     }
 
     battle.escortCount = 0;
@@ -1171,7 +1159,7 @@ int Game::YinYangAttack(int role)
         return 0;
     }
 
-    battle.grayBandState = kGrayBandCloses;
+    battle.grayBandState = BattleState::GrayBandCloses;
 
     for (u32 index = 0; index < battle.enemyCount; ++index)
     {
@@ -3099,14 +3087,14 @@ void Game::LearnSpecials()
 
         // An empty list is read through a null pointer in the original.
         if (role.AutoControl() == 1 || role.GuestControl() == 1 || role.Ghost() == 1 || role.IsDefeated() ||
-            block.values[kNextSpecial] == kNoSpecial || list == nullptr)
+            block.values[RoleBattleBlock::NextSpecial] == RoleBattleBlock::NoSpecial || list == nullptr)
         {
             continue;
         }
 
         for (ItemNode* node = list->next.get(); node != nullptr; node = node->next.get())
         {
-            if (node->record.data.category != kSpecialType || block.values[kNextSpecial] < 0)
+            if (node->record.data.category != kSpecialType || block.values[RoleBattleBlock::NextSpecial] < 0)
             {
                 continue;
             }
@@ -3114,16 +3102,17 @@ void Game::LearnSpecials()
             this->database.LoadObject(battle.lastObject, node->id);
             Database::FreeDescription(battle.lastObject);
             block.values[kNeededBattles] = battle.lastObject.data.counterMax;
-            block.values[kNextSpecial] = static_cast<i32>(battle.lastObject.data.masteryValue | kSpecialMark);
+            block.values[RoleBattleBlock::NextSpecial] =
+                static_cast<i32>(battle.lastObject.data.masteryValue | RoleBattleBlock::SpecialMark);
         }
 
         if (block.values[kBattlesFought] < block.values[kNeededBattles] ||
-            (static_cast<u32>(block.values[kNextSpecial]) & kSpecialIdMask) == 0)
+            (static_cast<u32>(block.values[RoleBattleBlock::NextSpecial]) & RoleBattleBlock::SpecialIdMask) == 0)
         {
             continue;
         }
 
-        const auto id = static_cast<u16>(block.values[kNextSpecial]);
+        const auto id = static_cast<u16>(block.values[RoleBattleBlock::NextSpecial]);
         this->database.LoadObject(battle.lastObject, id);
         Database::FreeDescription(battle.lastObject);
         ItemNode* last = list.get();
@@ -3142,11 +3131,12 @@ void Game::LearnSpecials()
         battle.levelUpRole = static_cast<u8>(index);
         block.values[kBattlesFought] = 0;
         block.values[kNeededBattles] = battle.lastObject.data.counterMax;
-        block.values[kNextSpecial] = static_cast<i32>(battle.lastObject.data.masteryValue | kSpecialMark);
+        block.values[RoleBattleBlock::NextSpecial] =
+            static_cast<i32>(battle.lastObject.data.masteryValue | RoleBattleBlock::SpecialMark);
 
         if (battle.lastObject.data.masteryValue == 0)
         {
-            block.values[kNextSpecial] = kNoSpecial;
+            block.values[RoleBattleBlock::NextSpecial] = RoleBattleBlock::NoSpecial;
         }
 
         return;
@@ -3856,7 +3846,7 @@ int Game::BattleDebugKeys()
                 {
                     BattleRole& role = this->battleRoles[index];
                     role.SetVitals(kRefill, kRefill, kRefill);
-                    role.AddFury(services, kFillFury);
+                    role.AddFury(services, BattleUnit::FillFury);
                 }
 
                 for (u32 index = 0; index < battle.roleCount; ++index)
@@ -3999,7 +3989,7 @@ int Game::BattleDebugKeys()
 
                 battle.felledCount = static_cast<i32>(battle.enemyCount);
                 battle.roleOrder = {};
-                std::fill_n(battle.turnTaken.begin() + kClearedTurnFirst, kClearedTurnUnits, 0);
+                std::fill_n(battle.turnTaken.begin() + kClearedTurnFirst, BattleState::ClearedTurnUnits, 0);
                 battle.slotRecords.fill(BattleSlotRecord{});
                 battle.lastFelled = kNoTalkRole;
                 battle.unk57727C = 1;
@@ -5098,7 +5088,8 @@ void Game::ConfirmCommand()
         {
             if (!role.ChargeBelowProficiency(this->ProficiencyList()))
             {
-                this->battleMessages.Add(kNoticeX, kNoticeY, kNoticeFrames, kGatherRefused, kNoticeFlags);
+                this->battleMessages
+                    .Add(BattleState::NoticeX, BattleState::NoticeY, kNoticeFrames, kGatherRefused, kNoticeFlags);
                 this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
                 return;
             }
@@ -5353,7 +5344,7 @@ void Game::ConfirmSpell()
         battle.choiceReady = 1;
         battle.aimTarget = static_cast<i32>(battle.enemyCount);
 
-        if (battle.listPage == kHealPage || kind == 0)
+        if (battle.listPage == BattleState::HealPage || kind == 0)
         {
             battle.gathersParty = 1;
             order.atParty = 1;
@@ -5546,7 +5537,7 @@ void Game::ConfirmTarget()
         }
         else
         {
-            AddOneItem(this->party.inventory, kThrownObject, 0, this->database);
+            AddOneItem(this->party.inventory, BattleRole::ThrownObject, 0, this->database);
         }
     }
     else if (battle.turnCommand == kSkillCommand && role != nullptr)
@@ -5646,7 +5637,7 @@ void Game::ConfirmItem()
     {
         const i32 category = battle.listRole;
 
-        if (category == kItemCategory3 || category == 0 || category == kHealPage)
+        if (category == kItemCategory3 || category == 0 || category == BattleState::HealPage)
         {
             if (kind == kNoObjectKind)
             {
@@ -5676,7 +5667,7 @@ void Game::ConfirmItem()
         battle.choiceReady = 1;
         order.atParty = 0;
 
-        if (battle.listRole == kHealPage)
+        if (battle.listRole == BattleState::HealPage)
         {
             order.atParty = 1;
             battle.gathersParty = 1;
@@ -6059,7 +6050,8 @@ void Game::ConfirmFusePlace()
 
     if (battle.givenBack[static_cast<std::size_t>(battle.guardCursor)] == 0)
     {
-        this->battleMessages.Add(kNoticeX, kNoticeY, kNoticeFrames, kNoEscortToFuse, kNoticeFlags);
+        this->battleMessages
+            .Add(BattleState::NoticeX, BattleState::NoticeY, kNoticeFrames, kNoEscortToFuse, kNoticeFlags);
         return;
     }
 
@@ -6067,7 +6059,8 @@ void Game::ConfirmFusePlace()
 
     if (escort.Flag2BC0Bit17() == 1)
     {
-        this->battleMessages.Add(kNoticeX, kNoticeY, kNoticeFrames, kFusedAlready, kNoticeFlags);
+        this->battleMessages
+            .Add(BattleState::NoticeX, BattleState::NoticeY, kNoticeFrames, kFusedAlready, kNoticeFlags);
         return;
     }
 
@@ -6076,7 +6069,7 @@ void Game::ConfirmFusePlace()
 
     if (escort.LevelInReach(this->database, role.SelectedItemId(), proficiency) == 0)
     {
-        this->battleMessages.Add(kNoticeX, kNoticeY, kNoticeFrames, kFuseRefused, kNoticeFlags);
+        this->battleMessages.Add(BattleState::NoticeX, BattleState::NoticeY, kNoticeFrames, kFuseRefused, kNoticeFlags);
         return;
     }
 
@@ -6117,7 +6110,8 @@ void Game::ConfirmFuse()
 
     if (battle.escortCount == 0)
     {
-        this->battleMessages.Add(kNoticeX, kNoticeY, kNoticeFrames, kNoEscortToFuse, kNoticeFlags);
+        this->battleMessages
+            .Add(BattleState::NoticeX, BattleState::NoticeY, kNoticeFrames, kNoEscortToFuse, kNoticeFlags);
         return;
     }
 

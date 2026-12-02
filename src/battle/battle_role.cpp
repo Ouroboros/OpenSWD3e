@@ -173,9 +173,7 @@ constexpr u16 kNoUseAct = 0x2000;  // ObjectData::costBits: the use returns no i
 
 // CancelCommand and AddFury.
 constexpr std::size_t kCancelledNameBytes = 0x10;  // only the start of the skill name is cleared
-constexpr int kFillFury = -1;
-constexpr i32 kFuryFull = 0x30;      // swd3e (swd32: 0x38)
-constexpr float kFuryScale = 41.0F;  // 0x004AAE50
+constexpr float kFuryScale = 41.0F;                // 0x004AAE50
 constexpr u16 kFurySound = 0x2FD;
 
 // Regenerate: the gains show 6 frames apart.
@@ -195,10 +193,9 @@ constexpr u32 kStrikeBackArmed = 0x100;  // swd3e: BattleUnit::StrikeBackArmed
 constexpr u16 kAccessoryStep = 5;        // the proficiency steps of an accessory command
 constexpr u16 kDrainStep = 0xC;          // the proficiency the life-drain accessory gains from a drain
 constexpr u32 kCountedKind = 0x8000000;  // ObjectData::kind bit of the objects CountUsableObjects counts
-constexpr u16 kThrownObject = 0x300;
-constexpr u8 kCountedUsers = 5;        // usableBy (low byte) bits 0 and 2
-constexpr u16 kListedObject = 0x2000;  // ObjectData::costBits bit of the objects ListedObject counts
-constexpr u32 kCategory0 = 0x10;       // the kind bits of the list categories (BattleRole::CategoryKinds)
+constexpr u8 kCountedUsers = 5;          // usableBy (low byte) bits 0 and 2
+constexpr u16 kListedObject = 0x2000;    // ObjectData::costBits bit of the objects ListedObject counts
+constexpr u32 kCategory0 = 0x10;         // the kind bits of the list categories (BattleRole::CategoryKinds)
 constexpr u32 kCategory1 = 0xC;
 constexpr u32 kCategory2 = 0x1001;
 constexpr u32 kCategory3 = 0x800;
@@ -224,7 +221,6 @@ constexpr u16 kCostFlag = 0x8000;  // ObjectData::costBits: the low 15 bits are 
 constexpr u16 kCostValueMask = 0x7FFF;
 constexpr u16 kFixedCostBit = 0x800;
 constexpr u16 kFixedCost = 1000;
-constexpr double kCounterPercent = 100.0;  // 0x004AAE10 (a float)
 constexpr u16 kNoSkillChosen = 0xFFFF;
 constexpr u16 kHealPercentBit = 0x200;  // ObjectData::useKind: the heals are percentages
 constexpr u32 kOffensiveKind = 8;
@@ -238,8 +234,7 @@ constexpr int kTreasureLevelX = 0x118;  // StepWornCounters: the message of a tr
 constexpr int kTreasureLevelY = 0xA;
 constexpr i16 kTreasureLevelFrames = 0x28;
 constexpr std::u8string_view kTreasureLevelUp = u8"龍颿法寶升級";  // 0x004BF388
-constexpr u16 kFullPercent = 100;  // StepWornCounters: a counter with no top is done at once
-constexpr std::size_t kClearedNameBytes = 0x10;
+constexpr u16 kFullPercent = 100;     // StepWornCounters: a counter with no top is done at once
 constexpr u32 kSeparateKind = 0x800;  // ObjectData::kind: the object plays its own act (CallsEscort)
 // The rebuild (deviations.md): the objects a taken enemy leaves (mon.dat's creatures, the bestiary's range 1..500)
 // and the users of a 活物 (usableBy bit 0, as theirs 0xF001), which [game] free_creatures gives them all.
@@ -256,7 +251,6 @@ constexpr int kSpiritShare = 5;          // RecoverSpirit: a fifth of the profic
 constexpr u32 kCriticalAttacks = 8;  // a critical may be rolled after 8 attacks, is sure after roleCount more
 constexpr u32 kCriticalRoll = 10;
 constexpr u16 kCriticalChance = 5;           // a roll above it is critical
-constexpr u16 kWalkCommand = 0xC8;           // command A of a walking attack (its command in command B)
 constexpr u16 kTwoCommand = 2;               // PrepareCommand (swd3e): the skill name is kept for command B 2
 constexpr u16 kStillSkill = 0xA6;            // the skill a Regressed role takes in place of its weapon's
 constexpr u32 kStandAsideFlag = 0x10000000;  // stateFlags: under Confused the role stands aside
@@ -287,9 +281,8 @@ constexpr int kAbsorbChanceBase = 20;
 constexpr int kAbsorbChanceStep = 5;  // less per level above
 constexpr int kBelowChanceStep = 10;  // more per level below
 
-constexpr int kOrbPercent = 0x50;   // ApplyAccessory: an orb adds 80% of its proficiency to the resistance
-constexpr i8 kMaxResistance = 100;  // ApplyEquipment keeps the element resistance to 0..100
-constexpr int kPercent = 100;
+constexpr int kOrbPercent = 0x50;       // ApplyAccessory: an orb adds 80% of its proficiency to the resistance
+constexpr i8 kMaxResistance = 100;      // ApplyEquipment keeps the element resistance to 0..100
 constexpr u32 kAttackRingPercent = 10;  // an attack ring adds 10% of the attack bonus besides its proficiency share
 
 // The byte `at` of an object's resistances read as the original does: past the five, the altar, yang and unkA3 after
@@ -522,22 +515,27 @@ void BattleRole::SetupGhost(const UnitPlacement& at, TalismanGhost& ghost, Battl
     if (day <= kGhostYoungDays)
     {
         record.agility = static_cast<i16>(static_cast<u16>(record.agility) >> 1);
-        record.attackBonus = static_cast<u16>(record.attackBonus - kGhostDayPercent * record.attackBonus / kPercent);
+        record.attackBonus =
+            static_cast<u16>(record.attackBonus - kGhostDayPercent * record.attackBonus / BattleUnit::Percent);
     }
 
     if (day > kGhostYoungDays && day <= kGhostMiddleDays)
     {
-        record.agility =
-            static_cast<i16>(record.agility - kGhostDayPercent * static_cast<u16>(record.agility) / kPercent);
+        record.agility = static_cast<i16>(
+            record.agility - kGhostDayPercent * static_cast<u16>(record.agility) / BattleUnit::Percent
+        );
         record.attackBonus = static_cast<u16>(record.attackBonus >> 1);
-        record.wisdom = static_cast<i16>(record.wisdom + kGhostDayPercent * static_cast<u16>(record.wisdom) / kPercent);
+        record.wisdom =
+            static_cast<i16>(record.wisdom + kGhostDayPercent * static_cast<u16>(record.wisdom) / BattleUnit::Percent);
     }
 
     if (day > kGhostMiddleDays && day <= kGhostGrownDays)
     {
-        record.agility =
-            static_cast<i16>(record.agility + kGhostDayPercent * static_cast<u16>(record.agility) / kPercent);
-        record.attackBonus = static_cast<u16>(record.attackBonus + kGhostDayPercent * record.attackBonus / kPercent);
+        record.agility = static_cast<i16>(
+            record.agility + kGhostDayPercent * static_cast<u16>(record.agility) / BattleUnit::Percent
+        );
+        record.attackBonus =
+            static_cast<u16>(record.attackBonus + kGhostDayPercent * record.attackBonus / BattleUnit::Percent);
     }
 
     record.spirit = record.maxSpirit;
@@ -694,7 +692,7 @@ void BattleRole::ApplyAccessory(const ObjectRecord& accessory, CounterList& prof
             }
 
             // The share is worked out in 32 bits from the unsigned percent, its low byte added (0x0047F528).
-            const auto share = static_cast<u8>(kOrbPercent * static_cast<u16>(percent) / kPercent);
+            const auto share = static_cast<u8>(kOrbPercent * static_cast<u16>(percent) / BattleUnit::Percent);
             record.resistances[element] = static_cast<u8>(record.resistances[element] + share);
 
             if (static_cast<i8>(record.resistances[element]) > kMaxResistance)
@@ -710,10 +708,12 @@ void BattleRole::ApplyAccessory(const ObjectRecord& accessory, CounterList& prof
             const auto half = static_cast<u16>(
                 static_cast<u16>(FindCounterPercent(proficiency, static_cast<i16>(accessory.data.act))) >> 1
             );
-            const u16 extra =
-                half != 0 ? static_cast<u16>(half * static_cast<u32>(record.attackBonus) / kPercent) : u16{0};
+            const u16 extra = half != 0
+                                  ? static_cast<u16>(half * static_cast<u32>(record.attackBonus) / BattleUnit::Percent)
+                                  : u16{0};
             record.attackBonus = static_cast<u16>(
-                record.attackBonus + extra + kAttackRingPercent * static_cast<u32>(record.attackBonus) / kPercent
+                record.attackBonus + extra +
+                kAttackRingPercent * static_cast<u32>(record.attackBonus) / BattleUnit::Percent
             );
             break;
         }
@@ -1424,9 +1424,9 @@ void BattleRole::AddFury(BattleServices& services, int damage)
     int carried = damage;
     i32& fury = this->roleBlock[0];
 
-    if (damage == kFillFury)
+    if (damage == BattleUnit::FillFury)
     {
-        fury = kFuryFull;
+        fury = BattleUnit::MaxFury;
     }
     else if (damage == 0)
     {
@@ -1435,7 +1435,7 @@ void BattleRole::AddFury(BattleServices& services, int damage)
 
     const i32 before = fury;
 
-    if (before >= kFuryFull || damage <= 0)
+    if (before >= BattleUnit::MaxFury || damage <= 0)
     {
         return;
     }
@@ -1465,12 +1465,12 @@ void BattleRole::AddFury(BattleServices& services, int damage)
     }
     else
     {
-        fury = kFuryFull;
+        fury = BattleUnit::MaxFury;
     }
 
-    if (fury >= kFuryFull)
+    if (fury >= BattleUnit::MaxFury)
     {
-        fury = kFuryFull;
+        fury = BattleUnit::MaxFury;
         services.audio.PlaySound(kFurySound, services.config.soundVolume);
     }
 }
@@ -1492,7 +1492,7 @@ void BattleRole::Regenerate(BattleServices& services)
 
     auto share = [](u16 bonus, i16 maximum)
     {
-        const auto value = static_cast<u16>(bonus * maximum / kPercent);
+        const auto value = static_cast<u16>(bonus * maximum / BattleUnit::Percent);
         return value == 0 ? u16{1} : value;
     };
 
@@ -1553,7 +1553,7 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
 
     auto share = [](i16 base, u16 percent)
     {
-        return static_cast<u16>(base * percent / kPercent + base / kAccessoryBaseShare);
+        return static_cast<u16>(base * percent / BattleUnit::Percent + base / kAccessoryBaseShare);
     };
 
     switch (static_cast<AccessoryKind>(kind))
@@ -1622,8 +1622,9 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
             this->commandA = 0;
             this->commandB = kind;
             this->AccessoryProficiency(kind, proficiency);
-            this->commandAttack =
-                static_cast<u16>(kMouseHammerScale * this->proficiency / kPercent + 1);  // 0x0047F77B: 32 bits
+            this->commandAttack = static_cast<u16>(
+                kMouseHammerScale * this->proficiency / BattleUnit::Percent + 1
+            );  // 0x0047F77B: 32 bits
             break;
 
         case AccessoryKind::Shield:
@@ -1742,7 +1743,7 @@ int BattleRole::PrepareCommand(BattleServices& services, Database& database)
     auto walk = [this]
     {
         this->commandB = this->commandA;
-        this->commandA = kWalkCommand;
+        this->commandA = BattleUnit::WalkCommand;
     };
 
     auto walkingAttack = [this]
@@ -1830,7 +1831,7 @@ int BattleRole::PrepareCommand(BattleServices& services, Database& database)
         if ((this->command.flags & walking) != 0)
         {
             this->commandB = 1;
-            this->commandA = kWalkCommand;
+            this->commandA = BattleUnit::WalkCommand;
         }
 
         return 1;
@@ -1928,7 +1929,7 @@ int BattleRole::DrainShare(BattleServices& services, i32& amount)
     this->AccessoryProficiency(static_cast<u16>(AccessoryKind::SpiritDrain), proficiency);
     this->StepAccessoryCounters(proficiency, static_cast<u16>(AccessoryKind::SpiritDrain), kDrainStep);
     this->proficiency = static_cast<u16>(this->proficiency >> 1);
-    amount = amount * this->proficiency / kPercent + 1;
+    amount = amount * this->proficiency / BattleUnit::Percent + 1;
     return 1;
 }
 
@@ -1954,7 +1955,7 @@ void BattleRole::CountUsableObjects(u16& count)
     {
         const ObjectData& data = node->record.data;
 
-        if ((data.kind & kCountedKind) != 0 && node->id != kThrownObject &&
+        if ((data.kind & kCountedKind) != 0 && node->id != BattleRole::ThrownObject &&
             (LowByte(data.usableBy) & kCountedUsers) != 0)
         {
             count = static_cast<u16>(count + node->count + node->pending);
@@ -2419,12 +2420,12 @@ int BattleRole::ThrowableObject(int throwable, int index, std::string& name, u16
 
         if (throwable != 0)
         {
-            if ((node->record.data.kind & kCountedKind) != 0 && node->id != kThrownObject)
+            if ((node->record.data.kind & kCountedKind) != 0 && node->id != BattleRole::ThrownObject)
             {
                 ++listed;
             }
         }
-        else if (node->id == kThrownObject)
+        else if (node->id == BattleRole::ThrownObject)
         {
             selected = false;
             break;
@@ -2583,9 +2584,9 @@ int BattleRole::StepWornCounters(BattleServices& services, CounterList& list, u1
                     at->value = data.counterMax;
                 }
 
-                at->percent = static_cast<u16>(
-                    crt::Ftol(static_cast<double>(at->value) / static_cast<double>(data.counterMax) * kCounterPercent)
-                );
+                at->percent = static_cast<u16>(crt::Ftol(
+                    static_cast<double>(at->value) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent
+                ));
             }
 
             continue;
@@ -2596,7 +2597,7 @@ int BattleRole::StepWornCounters(BattleServices& services, CounterList& list, u1
         at->id = id;
         at->value = amount;
         at->percent = static_cast<u16>(
-            crt::Ftol(static_cast<double>(amount) / static_cast<double>(data.counterMax) * kCounterPercent)
+            crt::Ftol(static_cast<double>(amount) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent)
         );
 
         if (data.counterMax == 0)
@@ -2672,7 +2673,7 @@ u16 BattleRole::SelectSkill(Database& database, int category, int type, int inde
         if (wisdom >= kWisdomBonusFrom)
         {
             this->command.castSpeed = static_cast<u16>(
-                this->command.castSpeed + this->command.castSpeed * (wisdom - kWisdomBonusFrom) / kPercent
+                this->command.castSpeed + this->command.castSpeed * (wisdom - kWisdomBonusFrom) / BattleUnit::Percent
             );
         }
 
@@ -2852,7 +2853,7 @@ int BattleRole::SelectObject(
 )
 {
     this->command = UnitCommand{};
-    std::fill_n(this->skillName.begin(), kClearedNameBytes, '\0');
+    std::fill_n(this->skillName.begin(), BattleUnit::ClearedNameBytes, '\0');
     this->usedItem = 0;
     const u32 kinds = BattleRole::CategoryKinds(category, kCountCategories);
 

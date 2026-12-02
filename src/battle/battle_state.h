@@ -80,6 +80,21 @@ class BattleState
 {
 public:
     static constexpr i32 InitialGaugeFull = 900;
+    static constexpr u16 NoUnit = 0xFFFF;
+    static constexpr i32 EndCheckState = 0x63;
+    static constexpr u16 OrderSpell = 0x4000;
+    static constexpr u16 OrderPrepared = 0x8000;
+    static constexpr u16 TalkCountdown = 0x7FFF;
+    static constexpr i32 FacingPanel = 0x80;
+    static constexpr u16 GrayBandCloses = 2;
+    static constexpr std::size_t ClearedTurnUnits = 10;
+    static constexpr int BattleMusicId = 1;
+    static constexpr i32 HealPage = 2;
+    static constexpr int HangDraws = 0x10000;
+    static constexpr int NoticeX = 280;
+    static constexpr int NoticeY = 10;
+    static constexpr int RippleGrid = 200;
+    static constexpr u16 TimingDone = 0x8000;
     static constexpr std::size_t ItemUseIds = 0xFF;  // itemUses entries
     static constexpr u8 StartPoseDone = 0x80;        // startPoseRole: the start pose is over
     static constexpr i32 MenuHomeX = 0xF0;           // menuX, menuY: where the command menu opens (swd3e)

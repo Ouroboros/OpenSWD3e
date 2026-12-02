@@ -36,10 +36,8 @@ constexpr u32 kHalfRoll = 100;  // RollHalf: a roll of 0..99 of 50 or more
 constexpr i16 kHalfRollFrom = 50;
 constexpr i32 kTrustedSkill = 0x33;   // the ghost's trust from which a skill of TakeSkillUsed counts
 constexpr i32 kTrustedAttack = 0x51;  // from which a skill of TakeAttackUsed and TakeHealUsed counts
-constexpr u32 kObeyRoll = 100;
-constexpr u32 kRestoreRoll = 10;  // RestoreGhostSpirit: 5..14 percent of the maximum spirit
+constexpr u32 kRestoreRoll = 10;      // RestoreGhostSpirit: 5..14 percent of the maximum spirit
 constexpr i16 kRestoreBase = 5;
-constexpr int kPercent = 100;
 constexpr u32 kFedSkills = 3;  // ChooseGhostSkill picks one of the first three fed skills
 constexpr u16 kCostMask = 0x7FFF;
 constexpr u32 kHealKind = 4;  // ObjectData::kind bits of the ghost's skills
@@ -57,10 +55,8 @@ constexpr int kAttackMode = 3;          // one of the first two of kind 8 or 0x1
 constexpr u16 kHealPercentUse = 0x200;  // ObjectData::useKind: the heals are percentages
 constexpr std::size_t kClearedName = 0x10;
 constexpr u16 kGhostHeal = 0x237E;  // the spirit gain number
-constexpr int kAttackCommand = 1;
 constexpr int kSkillCommand = 2;
 constexpr u16 kWalkingFlags = 0x18;      // UnitCommand::flags (StepsIn | 0x10): the ghost walks to the target to attack
-constexpr u16 kWalkCommand = 0xC8;       // the walk command (as BattleRole::PrepareCommand)
 constexpr int kSpendShare = 40;          // SpendGhostSpirit: below 40 percent of the cost the ghost does nothing
 constexpr int kElementAccessory = 0x26;  // SetElement: the accessory kind whose proficiency scales the resistance
 constexpr std::size_t kBattleElementAt = 9;  // SetElement: the battle record keeps its element in resistance 9
@@ -189,7 +185,7 @@ int BattleRole::GhostObeys(BattleServices& services)
         return 0;
     }
 
-    if (static_cast<i16>(services.random.Below(kObeyRoll) + 1) > this->ghostRecord->trust)
+    if (static_cast<i16>(services.random.Below(BattleUnit::ObeyRoll) + 1) > this->ghostRecord->trust)
     {
         this->ghostFlags = static_cast<u16>(this->ghostFlags | BattleUnit::WeakStand);
         return 0;
@@ -207,8 +203,8 @@ int BattleRole::RestoreGhostSpirit(BattleServices& services)
         return 0;
     }
 
-    const int gain =
-        static_cast<i16>(services.random.Below(kRestoreRoll) + kRestoreBase) * this->battleRecord->maxSpirit / kPercent;
+    const int gain = static_cast<i16>(services.random.Below(kRestoreRoll) + kRestoreBase) *
+                     this->battleRecord->maxSpirit / BattleUnit::Percent;
     this->PushTarget(kGhostHeal);
     this->SetDamageDigits(services, static_cast<i16>(gain));
     this->StepTargetCount(services, 1);
@@ -513,7 +509,7 @@ void BattleRole::GhostAttackCommand(Database& database)
     std::fill_n(this->skillName.begin(), kClearedName, '\0');
     this->command = UnitCommand{};
     this->LoadCommand(database, this->weapon.data.skillScript);
-    this->SetCommand(kAttackCommand);
+    this->SetCommand(BattleUnit::AttackCommand);
     const u16 flags = this->command.flags;
     this->ghostFlags = static_cast<u16>(this->ghostFlags & ~BattleUnit::WeakStand);
     this->commandAttack = static_cast<u16>(this->commandAttack + this->battleRecord->attackBonus);
@@ -521,7 +517,7 @@ void BattleRole::GhostAttackCommand(Database& database)
     if ((flags & kWalkingFlags) != 0 && this->commandA == 1)
     {
         this->commandB = 1;
-        this->commandA = kWalkCommand;
+        this->commandA = BattleUnit::WalkCommand;
     }
 }
 
@@ -530,14 +526,14 @@ void BattleRole::GhostAttackCommand(Database& database)
 // PaysCost and GhostSpent follow (1).
 int BattleRole::SpendGhostSpirit(int less, int base, int percent)
 {
-    const int cost = percent * base / kPercent - less;
+    const int cost = percent * base / BattleUnit::Percent - less;
     this->restoreHitPoints = static_cast<u16>(cost);
     RoleRecord& record = *this->battleRecord;
     const int spirit = record.spirit;
 
     if (spirit < cost)
     {
-        if (spirit < cost * kSpendShare / kPercent)
+        if (spirit < cost * kSpendShare / BattleUnit::Percent)
         {
             this->restoreHitPoints = 0;
             return 0;
@@ -628,7 +624,7 @@ void BattleRole::SetElement(CounterList& proficiency, i8 element)
     const auto value = static_cast<i8>(battle.unk38[0]);
     const u8 taken = at == static_cast<i8>(battle.resistances[kBattleElementAt])
                          ? static_cast<u8>(value)
-                         : static_cast<u8>(value * this->proficiency / kPercent);
+                         : static_cast<u8>(value * this->proficiency / BattleUnit::Percent);
 
     if (at >= 0 && static_cast<std::size_t>(at) < battle.resistances.size())
     {
@@ -745,9 +741,11 @@ void BattleRole::SpecialActFrame(BattleServices& services)
         services.party.fame.lists[Fame::ProficiencyList]
     );
     RoleRecord& record = *this->roleRecord;
-    record.hitPoints = static_cast<i16>(kSpecialBaseShare * record.maxHitPoints / kPercent);  // 0x00487326: 32 bits
+    record.hitPoints =
+        static_cast<i16>(kSpecialBaseShare * record.maxHitPoints / BattleUnit::Percent);  // 0x00487326: 32 bits
     record.hitPoints = static_cast<i16>(
-        record.hitPoints + this->proficiency * (kSpecialProficiencyShare * record.maxHitPoints / kPercent) / kPercent
+        record.hitPoints +
+        this->proficiency * (kSpecialProficiencyShare * record.maxHitPoints / BattleUnit::Percent) / BattleUnit::Percent
     );
     record.condition = static_cast<u16>(record.condition & ~RoleRecord::Defeated);
     this->PushTarget(BattleUnit::HealTarget);

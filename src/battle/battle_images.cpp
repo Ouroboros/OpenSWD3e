@@ -122,8 +122,6 @@ bool ImageList::Empty() const
 namespace
 {
 
-constexpr i32 kKnockBackAction = 0x3A;
-constexpr i32 kStillAct = 0xFA;  // the act of a unit under mark bit 4
 constexpr i32 kStandAction = 0x24;
 constexpr u16 kKnockBackSound = 5;
 constexpr int kKnockBackStep = 8;  // the unit slides 8 pixels a frame, six frames
@@ -145,11 +143,11 @@ int BattleUnit::KnockBackFrame(BattleServices& services)
     ActState& act = this->attackAct;
     this->inAction = 1;
     act.id = this->actId;
-    act.action = kKnockBackAction;
+    act.action = BattleUnit::KnockBackAction;
 
     if (this->Regressed() == 1)
     {
-        act.id = kStillAct;
+        act.id = BattleUnit::StillAct;
         act.action = kStandAction;
     }
 

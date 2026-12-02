@@ -29,4 +29,5 @@ constexpr int kShadeBlue = 4;
 constexpr int kShadeExtra = 0x28;
 constexpr int kShadeGreen = 4;
 constexpr int kShadeRed = 0;
+constexpr char kColorCode = '$';
 }  // namespace swd3e

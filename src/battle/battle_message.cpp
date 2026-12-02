@@ -40,7 +40,6 @@ namespace
 constexpr i32 kRiseSpeed = 1;              // the speed a rising message starts with
 constexpr i32 kStackStep = 0x20;           // a Stacked message sits this much lower per Centered one shown
 constexpr std::size_t kCodeSearch = 0xFF;  // the bytes Add looks through for colour codes
-constexpr char kColorCode = '$';           // a colour code: $ and its digit
 constexpr i32 kCodeBytes = 2;
 constexpr int kWhite = 0x1F;  // the colours of the codes: white, light yellow, orange and red
 constexpr int kLightGreen = 0x1D;

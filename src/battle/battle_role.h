@@ -65,6 +65,7 @@ public:
     static constexpr std::size_t NoResistanceSlotB = 0xA;
 
     static constexpr std::size_t ExtraActs = 5;
+    static constexpr u16 ThrownObject = 0x300;
     // SwarmSpellFrame: where the swarm acts start around the role, by their number (0x004BF9B0, 0x004BF9C0).
     static constexpr std::array<i16, 8> SwarmOffsetX = {0, 0, -120, 120, -70, 70, -70, 70};
     static constexpr std::array<i16, 8> SwarmOffsetY = {-100, 100, 0, 0, -50, -50, 50, 50};

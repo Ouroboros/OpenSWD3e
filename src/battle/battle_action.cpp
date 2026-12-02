@@ -14,7 +14,6 @@ namespace
 {
 
 constexpr u16 kReleaseControl = 0x63;  // RoleActionFrame: the command A of the acting role
-constexpr u16 kWalkCommand = 0xC8;
 constexpr u16 kDoneCommand = 0x64;
 constexpr u16 kReturnCommand = 0x12C;
 constexpr u16 kChargeCommand = 0x190;
@@ -24,7 +23,6 @@ constexpr u16 kDrainSpellCommand = 0x195;
 constexpr u16 kBeamCommand = 0x196;
 constexpr u16 kLeapCommand = 0x199;
 constexpr u16 kMagicCommand = 0x1F4;
-constexpr int kAttackCommand = 1;  // RoleActionFrame: the command B
 constexpr int kSpellCommand = 2;
 constexpr int kItemCommand = 3;
 constexpr int kMagicAttackCommand = 4;
@@ -84,12 +82,9 @@ constexpr int kSelfSpiritCommand = 0x23;
 constexpr int kSelfStaminaCommand = 0x24;
 constexpr int kAfterAction = 0x12C;
 constexpr std::size_t kSpecialPoints = 1;  // RoleBattleBlock::unk00 [1] (kBattlesFought of battle_turn.cpp)
-constexpr std::size_t kNextSpecial = 3;    // the next special skill (kNoSpecial: none), as in battle_turn.cpp
-constexpr i32 kNoSpecial = -1;
 constexpr i32 kHitPoints = 2;
 constexpr i32 kDefeatPoints = 5;
 constexpr i16 kDarkTint = -12;
-constexpr i32 kEndCheckState = 0x63;
 constexpr i32 kCraftState = 0x62;
 constexpr int kSlotRecordEnemy = 2;
 constexpr u16 kVampireDrain = 8;  // BattleUnit::DrainKind
@@ -112,8 +107,6 @@ constexpr u16 kAbsorbMessage = 2;
 constexpr i16 kKnownAbsorbs = 0x14;
 constexpr u16 kSucceededSound = 0x117;
 constexpr u16 kFailedSound = 0x116;
-constexpr int kNoticeX = 0x118;
-constexpr int kNoticeY = 0xA;
 constexpr i16 kAbsorbFrames = 0x28;
 constexpr i16 kStealFrames = 0x32;
 constexpr i16 kStealFailFrames = 0x1E;
@@ -142,15 +135,11 @@ constexpr u8 kKilledPose = 7;
 constexpr u16 kPoseHit = 0x8000;  // BattleRole::AttackPose: the cast act once the act strikes
 constexpr u16 kPoseAct = 0x7FFF;
 constexpr u16 kPoseDone = 2;
-constexpr i32 kMaxHitDamage = 0x270F;
-constexpr u16 kOrderPrepared = 0x8000;  // BattleState::enemyOrders
-constexpr u16 kOrderSpell = 0x4000;
 constexpr int kTimingX = 0x140;  // RoleActionFrame command 0x1A: the timing bar
 constexpr int kTimingY = 0xC8;
 constexpr i32 kTimingPressed = 1;  // BattleState::timingPress
 constexpr i32 kTimingTaken = 0x8000;
 constexpr i32 kTimingKept = 0xFFF;
-constexpr u16 kTimingDone = 0x8000;
 constexpr u16 kTimingSound = 0x2C;
 constexpr u32 kLowWord = 0xFFFF;
 constexpr u32 kHighWord = 0xFFFF0000;
@@ -164,10 +153,8 @@ constexpr u16 kTimerSound = 0x2E;
 constexpr i32 kNoEscortPanel = 4;  // BattleState::panelFlags: no escort comes on
 constexpr u16 kMaxEscorts = 2;
 constexpr i8 kListGlowOn = static_cast<i8>(0x80);
-constexpr u16 kNoUnit = 0xFFFF;
 constexpr u16 kAnswersStart = 2;
 constexpr i16 kFadeWord = 8;
-constexpr int kRippleGrid = 0xC8;
 constexpr u16 kGaugeFullSound = 0x2C;                      // RoleFrame
 constexpr u32 kUnaimedEffect = SkillScript::StoneAilment;  // an AI role does not aim at a unit with this effect
 constexpr u32 kAimsAtRole = 0x80000000u;                   // BattleState::aiTarget of the ghost aiming at a role
@@ -195,8 +182,6 @@ constexpr std::u8string_view kRetreatFailed = u8"撤退失敗!!";  // 0x004BF37C
 constexpr std::u8string_view kRetreated = u8"撤退成功!!";      // 0x004BF370
 constexpr u16 kRetreatFailedSound = 0x8C;
 constexpr i32 kRetreatedState = 0x68;
-constexpr i32 kFacingPanel = 0x80;
-constexpr u16 kTalkCountdown = 0x7FFF;
 
 }  // namespace
 
@@ -228,14 +213,14 @@ int Game::RoleActionFrame(int role, int target)
         return unit.GetCommandB() == 0 ? 1 : 0;
     }
 
-    if (command == kWalkCommand)
+    if (command == BattleUnit::WalkCommand)
     {
         battle.slideUnit = target;
         unit.WalkToTarget(this->battleServices, this->AimedUnit(target));
         return 0;
     }
 
-    if (command > kWalkCommand)
+    if (command > BattleUnit::WalkCommand)
     {
         return this->RoleSpecialFrame(unit, role, target, command);
     }
@@ -269,7 +254,7 @@ void Game::AddSpellPoints(int role, i32 points)
     const auto partyRole = static_cast<std::size_t>(this->battleState.partyRoles[static_cast<std::size_t>(role)]);
     RoleBattleBlock& block = this->party.battleBlocks[partyRole];
 
-    if (block.values[kNextSpecial] != kNoSpecial)
+    if (block.values[RoleBattleBlock::NextSpecial] != RoleBattleBlock::NoSpecial)
     {
         block.values[kSpecialPoints] += points;
     }
@@ -542,7 +527,7 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
 
     switch (command)
     {
-        case kAttackCommand:
+        case BattleUnit::AttackCommand:
             return this->RoleAttackFrame(unit, target);
 
         case kSpellCommand:
@@ -771,8 +756,8 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             controlled.SetHeld(0);
             controlled.SetFacing(0);
             battle.controlCursor = 1;
-            battle.controlledEnemy = kNoUnit;
-            battle.talkRole = kNoUnit;
+            battle.controlledEnemy = BattleState::NoUnit;
+            battle.talkRole = BattleState::NoUnit;
             battle.controlRows = kAnswersStart;
             battle.darkenUnit = -1;
             return 1;
@@ -927,8 +912,14 @@ int Game::RoleSpellFrame(BattleRole& unit, int role, int target)
         if (unit.CommandRipples() == 1)
         {
             battle.rippleHits = 1;
-            battle.ripple =
-                std::make_unique<ScriptObject>(Display::Width, Display::Height, 0, 0, kRippleGrid, kRippleGrid);
+            battle.ripple = std::make_unique<ScriptObject>(
+                Display::Width,
+                Display::Height,
+                0,
+                0,
+                BattleState::RippleGrid,
+                BattleState::RippleGrid
+            );
         }
 
         if (battle.atParty != 0)
@@ -1088,17 +1079,19 @@ int Game::AbsorbFrame(BattleRole& unit, int target, bool sealed)
             enemy.StartDefeat(1);
             enemy.SetDefeatPoseFixed(0);
             this->audio.PlaySound(kSucceededSound, this->config.soundVolume);
-            this->battleMessages.Add(kNoticeX, kNoticeY, kAbsorbFrames, kAbsorbSucceeded, kNoticeFlags);
+            this->battleMessages
+                .Add(BattleState::NoticeX, BattleState::NoticeY, kAbsorbFrames, kAbsorbSucceeded, kNoticeFlags);
         }
         else
         {
             this->audio.PlaySound(kFailedSound, this->config.soundVolume);
-            this->battleMessages.Add(kNoticeX, kNoticeY, kAbsorbFrames, kAbsorbFailed, kNoticeFlags);
+            this->battleMessages
+                .Add(BattleState::NoticeX, BattleState::NoticeY, kAbsorbFrames, kAbsorbFailed, kNoticeFlags);
             enemy.EnrageCheck(services, kAbsorbFailedCause, 0);
         }
 
         this->EndCommandDarkening();
-        battle.lastFelled = kNoUnit;
+        battle.lastFelled = BattleState::NoUnit;
         battle.sureAbsorb = 0;
 
         if (battle.effectHolds == 0)
@@ -1109,7 +1102,7 @@ int Game::AbsorbFrame(BattleRole& unit, int target, bool sealed)
         if (sealed && static_cast<i32>(battle.enemiesGone) - battle.unk5771EA >= static_cast<i32>(battle.enemyCount))
         {
             battle.autoBattle = 0;
-            battle.result = kEndCheckState;
+            battle.result = BattleState::EndCheckState;
         }
 
         return 1;
@@ -1310,7 +1303,8 @@ int Game::RetreatCommandFrame(BattleRole& unit, int role)
 
         if (unit.BeatsLevel(services, battle.levelUpFrames) != 1)
         {
-            this->battleMessages.Add(kNoticeX, kNoticeY, kRetreatFrames, kRetreatFailed, kRetreatFlags);
+            this->battleMessages
+                .Add(BattleState::NoticeX, BattleState::NoticeY, kRetreatFrames, kRetreatFailed, kRetreatFlags);
             this->audio.PlaySound(kRetreatFailedSound, this->config.soundVolume);
             return 1;
         }
@@ -1392,7 +1386,7 @@ int Game::RetreatCommandFrame(BattleRole& unit, int role)
     }
 
     battle.retreat = 0;
-    this->battleMessages.Add(kNoticeX, kNoticeY, kRetreatFrames, kRetreated, kRetreatFlags);
+    this->battleMessages.Add(BattleState::NoticeX, BattleState::NoticeY, kRetreatFrames, kRetreated, kRetreatFlags);
     return 1;
 }
 
@@ -1472,8 +1466,8 @@ int Game::StealFrame(BattleRole& unit, int target)
         std::copy_n(line.begin(), length, battle.noticeText.begin());
         this->audio.PlaySound(kSucceededSound, this->config.soundVolume);
         this->battleMessages.Add(
-            kNoticeX,
-            kNoticeY,
+            BattleState::NoticeX,
+            BattleState::NoticeY,
             kStealFrames,
             std::span<const char>(battle.noticeText.data(), length),
             kNoticeFlags
@@ -1484,8 +1478,8 @@ int Game::StealFrame(BattleRole& unit, int target)
     {
         this->audio.PlaySound(kFailedSound, this->config.soundVolume);
         this->battleMessages.Add(
-            kNoticeX,
-            kNoticeY,
+            BattleState::NoticeX,
+            BattleState::NoticeY,
             kStealFailFrames,
             stolen == kNothingStolen ? kNothingToSteal : kStealFailed,
             kNoticeFlags
@@ -1519,9 +1513,9 @@ int Game::PoseSweepFrame(BattleRole& unit)
             battle.hitActPending[index] = static_cast<i32>(index);
             battle.lastDamage = unit.HitDamage(services, enemy, battle.spiritDamage, battle.staminaDamage);
 
-            if (battle.lastDamage >= kMaxHitDamage)
+            if (battle.lastDamage >= BattleUnit::MaxHitDamage)
             {
-                battle.lastDamage = kMaxHitDamage;
+                battle.lastDamage = BattleUnit::MaxHitDamage;
             }
 
             battle.hitDamage += battle.lastDamage;
@@ -1560,17 +1554,18 @@ int Game::ControlFrame(BattleRole& unit, int role, int target)
     BattleState& battle = this->battleState;
     BattleServices& services = this->battleServices;
 
-    if (battle.controlledEnemy == kNoUnit)
+    if (battle.controlledEnemy == BattleState::NoUnit)
     {
         BattleEnemy& enemy = this->battleEnemies[static_cast<std::size_t>(target)];
 
         if (unit.CanTarget(enemy) != 1)
         {
-            this->battleMessages.Add(kNoticeX, kNoticeY, kControlFrames, kControlFailed, kNoticeFlags);
+            this->battleMessages
+                .Add(BattleState::NoticeX, BattleState::NoticeY, kControlFrames, kControlFailed, kNoticeFlags);
             return 1;
         }
 
-        this->battleMessages.Add(kNoticeX, kNoticeY, kControlFrames, kControlled, kNoticeFlags);
+        this->battleMessages.Add(BattleState::NoticeX, BattleState::NoticeY, kControlFrames, kControlled, kNoticeFlags);
         enemy.SetFacing(1);
         battle.controlledEnemy = static_cast<u16>(target);
         battle.talkRole = static_cast<u16>(role);
@@ -1586,18 +1581,18 @@ int Game::ControlFrame(BattleRole& unit, int role, int target)
     i32& hitAct = battle.enemyHitActs[controlled];
     battle.enemyAimsAtEnemies = 1;
     battle.aimTarget = battle.actingEnemy + 1;
-    order = kOrderPrepared;
+    order = BattleState::OrderPrepared;
 
     if (battle.orderedSkill != 0)
     {
-        order = kOrderSpell;
+        order = BattleState::OrderSpell;
         enemy.LoadSkillAction(this->database, static_cast<u16>(battle.orderedSkill), hitAct);
         battle.orderedSkill = 0;
     }
 
     if (battle.controlChoice != 0)
     {
-        order = kOrderPrepared;
+        order = BattleState::OrderPrepared;
         u32 act = static_cast<u32>(hitAct);
         enemy.LoadEnemyCommand(this->database, 1, act);
         hitAct = static_cast<i32>(act);
@@ -1687,13 +1682,13 @@ int Game::TimingAttackFrame(BattleRole& unit, int target)
         battle.flashing = 1;
         enemy.SetHeld(1);
         this->FlashFrameWhite();
-        setLow(hud.timingCounter, kTimingDone);
+        setLow(hud.timingCounter, BattleState::TimingDone);
     }
 
     battle.hitDamage = 0;
     unit.SetStatus(kComboStill);
 
-    if ((static_cast<u32>(hud.timingCounter) & kTimingDone) != 0)
+    if ((static_cast<u32>(hud.timingCounter) & BattleState::TimingDone) != 0)
     {
         end();
     }
@@ -1923,7 +1918,8 @@ int Game::RouletteFrame(BattleRole& unit, int target)
             static_cast<u16>(prize + kRoulettePoints)
         ) == 1)
     {
-        this->battleMessages.Add(kNoticeX, kNoticeY, kTreasureFrames, kTreasureGrown, kRetreatFlags);
+        this->battleMessages
+            .Add(BattleState::NoticeX, BattleState::NoticeY, kTreasureFrames, kTreasureGrown, kRetreatFlags);
     }
 
     hud.ResetRoulette();
@@ -1952,9 +1948,9 @@ int Game::MeterAttackFrame(BattleRole& unit, int target)
 
         battle.hitDamage = unit.HitDamage(services, enemy, battle.spiritDamage, battle.staminaDamage);
 
-        if (battle.hitDamage >= kMaxHitDamage)
+        if (battle.hitDamage >= BattleUnit::MaxHitDamage)
         {
-            battle.hitDamage = kMaxHitDamage;
+            battle.hitDamage = BattleUnit::MaxHitDamage;
         }
 
         enemy.Stagger(this->battleState);
@@ -2050,7 +2046,7 @@ int Game::RoleFrame(int role)
     if (this->RemoveDefeated(role, 1) == 1)
     {
         battle.damageShown = 0;
-        battle.lastRoleDefeated = kNoUnit;
+        battle.lastRoleDefeated = BattleState::NoUnit;
     }
 
     return 1;
@@ -2515,12 +2511,12 @@ void Game::RoleTakeTurn(BattleRole& unit, int role)
         return;
     }
 
-    if (battle.lastFelled != kNoUnit && static_cast<i32>(battle.enemyCount) - battle.enemiesGone <= 1)
+    if (battle.lastFelled != BattleState::NoUnit && static_cast<i32>(battle.enemyCount) - battle.enemiesGone <= 1)
     {
         unit.ResetTurn(services);
     }
 
-    if (battle.result == kEndCheckState && battle.pendingActionRow == 0 && battle.pendingAction == 0)
+    if (battle.result == BattleState::EndCheckState && battle.pendingActionRow == 0 && battle.pendingAction == 0)
     {
         unit.ResetTurn(services);
     }
@@ -2858,7 +2854,7 @@ void Game::RoleActFrame(BattleRole& unit, int role)
     {
         if (unit.skillName[0] != '\0')
         {
-            this->battleMessages.Add(kNoticeX, 0, kSkillNameFrames, unit.skillName, BattleMessage::Rise);
+            this->battleMessages.Add(BattleState::NoticeX, 0, kSkillNameFrames, unit.skillName, BattleMessage::Rise);
             battle.listName = {};
         }
 
@@ -2920,7 +2916,7 @@ void Game::RoleAfterAction(BattleRole& unit, int role)
             }
         }
 
-        if ((battle.panelFlags & kFacingPanel) != 0)
+        if ((battle.panelFlags & BattleState::FacingPanel) != 0)
         {
             for (u32 index = 0; index < battle.enemyCount; ++index)
             {
@@ -2932,7 +2928,7 @@ void Game::RoleAfterAction(BattleRole& unit, int role)
                 }
             }
 
-            battle.panelFlags &= ~kFacingPanel;
+            battle.panelFlags &= ~BattleState::FacingPanel;
         }
     }
 
@@ -2958,7 +2954,7 @@ void Game::RoleAfterAction(BattleRole& unit, int role)
     battle.orderSorted = 0;
     battle.enemyFaded = 1;
 
-    if ((this->fightTalk.waitCount & kTalkCountdown) != 0)
+    if ((this->fightTalk.waitCount & BattleState::TalkCountdown) != 0)
     {
         --this->fightTalk.waitCount;
     }
@@ -3057,7 +3053,8 @@ void Game::RoleRetreatFrame(BattleRole& unit, int role)
 
                 if (this->battleMessages.messages == nullptr)
                 {
-                    this->battleMessages.Add(kNoticeX, kNoticeY, kRetreatFrames, kRetreatFailed, kNoticeFlags);
+                    this->battleMessages
+                        .Add(BattleState::NoticeX, BattleState::NoticeY, kRetreatFrames, kRetreatFailed, kNoticeFlags);
                 }
 
                 this->battleRoles[static_cast<std::size_t>(battle.turnUnit - BattleState::FirstRoleUnit)].ResetTurn(
@@ -3104,7 +3101,7 @@ void Game::RoleRetreatFrame(BattleRole& unit, int role)
     if (++battle.defeatedRoles >=
         static_cast<u32>(battle.roleCount - battle.ghostCount - battle.escortCount - battle.guestCount))
     {
-        this->battleMessages.Add(kNoticeX, kNoticeY, kRetreatFrames, kRetreated, kNoticeFlags);
+        this->battleMessages.Add(BattleState::NoticeX, BattleState::NoticeY, kRetreatFrames, kRetreated, kNoticeFlags);
         battle.roleOrder.fill(0);
         battle.slotRecords.fill(BattleSlotRecord{0, 0, 0, 0, 0, 0, 0, 0});
         battle.result = kRetreatedState;

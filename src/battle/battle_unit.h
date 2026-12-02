@@ -239,6 +239,20 @@ class BattleUnit
     friend class smooth::UnitFrame;  // the rebuild's smooth battle: the frame functions split (smooth/smooth_unit.h)
 
 public:
+    static constexpr int Percent = 100;
+    static constexpr u16 WalkCommand = 0xC8;
+    static constexpr u32 ObeyRoll = 100;
+    static constexpr u32 AilmentRoll = 10;
+    static constexpr i32 MaxHitDamage = 9999;
+    static constexpr i8 CounterSpent = -1;
+    static constexpr double CounterPercent = 100.0;
+    static constexpr i32 StillAct = 0xFA;
+    static constexpr i32 KnockBackAction = 0x3A;
+    static constexpr std::size_t ClearedNameBytes = 16;
+    static constexpr i32 MaxFury = 48;
+    static constexpr int FillFury = -1;
+    static constexpr i32 LowShare = 3;
+
     // BattleUnit::marks bits.
     enum Mark : u16
     {

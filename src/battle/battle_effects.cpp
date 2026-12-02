@@ -133,11 +133,9 @@ constexpr std::u8string_view kDamageTransferEnd = u8"$1%s$0傷害轉移效果解
 constexpr std::u8string_view kEarthAttackUpEnd = u8"$1%s$0增加土象攻擊效果解除";  // 0x004C038C
 
 // AddAilment.
-constexpr u32 kAilmentRoll = 10;      // the ailment lands on a roll of 1..10 up to the chance
 constexpr int kResistanceShare = 20;  // the water and wood resistances move the roll by a twentieth
-constexpr int kPercent = 100;
-constexpr i32 kAilmentAct = 0x2AF8;  // the act shown over an ailing unit, by its action
-constexpr i32 kHeldAction = 1;       // ailment 1
+constexpr i32 kAilmentAct = 0x2AF8;   // the act shown over an ailing unit, by its action
+constexpr i32 kHeldAction = 1;        // ailment 1
 constexpr i32 kBlindAction = 2;
 constexpr i32 kConfusionAction = 4;
 constexpr i32 kSealAction = 5;
@@ -252,8 +250,6 @@ constexpr u8 kCounter2FD3Limit = 5;
 constexpr i8 kCounter2FD5Limit = 15;
 constexpr i8 kCounter2FD6Limit = 5;
 constexpr i8 kCounter2FD8Limit = 2;
-constexpr i8 kCounterSpent = -1;    // the byte 0xFF
-constexpr i32 kLowShare = 3;        // enrage condition 1: below a third of the maximum hit points
 constexpr u32 kEnraged = 0x200000;  // stateFlags: the enrage condition was met
 
 // Enrage: the effects (ObjectData::enrageEffect).
@@ -475,7 +471,7 @@ int BattleUnit::AddAilment(BattleServices& services, const SkillScript& skill)
         return 0;
     }
 
-    int roll = static_cast<int>(services.random.Below(kAilmentRoll)) + 1;
+    int roll = static_cast<int>(services.random.Below(BattleUnit::AilmentRoll)) + 1;
     const u8 kind = LowByte(skill.ailment);
 
     // The water (third) and wood (second) resistances move the roll of ailment 4.
@@ -615,13 +611,13 @@ void BattleUnit::StartAilment(BattleServices& services, EffectNode& node)
 
             if (earth != 0)
             {
-                const int cut = node.turns * earth / kPercent;
+                const int cut = node.turns * earth / BattleUnit::Percent;
                 node.turns = node.turns >= cut ? static_cast<u16>(node.turns - cut) : u16{0};
             }
 
             if (metal != 0)
             {
-                node.turns = static_cast<u16>(node.turns + node.turns * metal / kPercent);
+                node.turns = static_cast<u16>(node.turns + node.turns * metal / BattleUnit::Percent);
             }
 
             break;
@@ -700,13 +696,15 @@ void BattleUnit::StartAilment(BattleServices& services, EffectNode& node)
 
             if (this->kind == BattleUnit::PartyRole)
             {
-                record.attackBonus = static_cast<u16>(record.attackBonus - kStatsCut * record.attackBonus / kPercent);
+                record.attackBonus =
+                    static_cast<u16>(record.attackBonus - kStatsCut * record.attackBonus / BattleUnit::Percent);
                 record.defenseBonus =
-                    static_cast<u16>(record.defenseBonus - kStatsCut * record.defenseBonus / kPercent);
-                record.agility =
-                    static_cast<i16>(record.agility - kStatsCut * static_cast<u16>(record.agility) / kPercent);
+                    static_cast<u16>(record.defenseBonus - kStatsCut * record.defenseBonus / BattleUnit::Percent);
+                record.agility = static_cast<i16>(
+                    record.agility - kStatsCut * static_cast<u16>(record.agility) / BattleUnit::Percent
+                );
                 record.wisdom =
-                    static_cast<i16>(record.wisdom - kStatsCut * static_cast<u16>(record.wisdom) / kPercent);
+                    static_cast<i16>(record.wisdom - kStatsCut * static_cast<u16>(record.wisdom) / BattleUnit::Percent);
             }
 
             break;
@@ -761,14 +759,16 @@ int BattleUnit::AddPoison(BattleServices& services, i16 base, u8 level)
     this->effects.next = std::move(added);
     node.turns = kLastingTurns;
     node.bits = SkillScript::PoisonAilment;
-    const int fifth = kPoisonFifth * this->poisonBase / kPercent;
+    const int fifth = kPoisonFifth * this->poisonBase / BattleUnit::Percent;
     node.level = kPoisonStart;
     node.value = static_cast<u16>(this->poisonBase - this->poisonLevel * fifth);
     node.timer = static_cast<u16>(services.state.gaugeFull - 1);
 
     if (this->poisonLevel > kPoisonLevels)
     {
-        node.value = static_cast<u16>(this->poisonBase - kPoisonLevels * (kPoisonFifth * this->poisonBase / kPercent));
+        node.value = static_cast<u16>(
+            this->poisonBase - kPoisonLevels * (kPoisonFifth * this->poisonBase / BattleUnit::Percent)
+        );
     }
 
     if (this->kind == 0 && (this->data->data.kind & ObjectData::Boss) != 0)
@@ -1160,7 +1160,7 @@ void BattleUnit::TickEffects(BattleServices& services)
         {
             node->level += kPoisonRise;
             const i32 damage = crt::Ftol(static_cast<double>(node->value) * static_cast<double>(node->level));
-            this->pendingDamage = static_cast<u16>(damage / kPercent);
+            this->pendingDamage = static_cast<u16>(damage / BattleUnit::Percent);
         }
 
         if ((LowByte(node->bits) & SkillScript::SlowedAilment) != 0)
@@ -1168,7 +1168,7 @@ void BattleUnit::TickEffects(BattleServices& services)
             // The step stays on the FPU stack while the damage (the value times the level) is taken.
             const double step = kSlowedTotal / node->turnsMax;
             const i32 damage = crt::Ftol(static_cast<double>(node->value) * static_cast<double>(node->level));
-            this->pendingDamage = static_cast<u16>(damage / kPercent);
+            this->pendingDamage = static_cast<u16>(damage / BattleUnit::Percent);
 
             if (node->level < kSlowedMost)
             {
@@ -1180,7 +1180,7 @@ void BattleUnit::TickEffects(BattleServices& services)
         {
             const double step = kAilment100Total / node->turnsMax;
             const i32 damage = crt::Ftol(static_cast<double>(node->value) * static_cast<double>(node->level));
-            this->pendingDamage = static_cast<u16>(damage / kPercent);
+            this->pendingDamage = static_cast<u16>(damage / BattleUnit::Percent);
 
             if (node->level > 0.0F)
             {
@@ -1197,10 +1197,14 @@ void BattleUnit::TickEffects(BattleServices& services)
             {
                 RoleRecord& record = *this->battleRecord;
                 // 0x004920E0: each product is taken in 32 bits before the division.
-                record.attackBonus = static_cast<u16>(record.attackBonus - cut * record.attackBonus / kPercent);
-                record.defenseBonus = static_cast<u16>(record.defenseBonus - cut * record.defenseBonus / kPercent);
-                record.agility = static_cast<i16>(record.agility - cut * static_cast<u16>(record.agility) / kPercent);
-                record.wisdom = static_cast<i16>(record.wisdom - cut * static_cast<u16>(record.wisdom) / kPercent);
+                record.attackBonus =
+                    static_cast<u16>(record.attackBonus - cut * record.attackBonus / BattleUnit::Percent);
+                record.defenseBonus =
+                    static_cast<u16>(record.defenseBonus - cut * record.defenseBonus / BattleUnit::Percent);
+                record.agility =
+                    static_cast<i16>(record.agility - cut * static_cast<u16>(record.agility) / BattleUnit::Percent);
+                record.wisdom =
+                    static_cast<i16>(record.wisdom - cut * static_cast<u16>(record.wisdom) / BattleUnit::Percent);
             }
 
             node->level = static_cast<float>(static_cast<double>(cut) + static_cast<double>(node->level));
@@ -1674,7 +1678,7 @@ int BattleUnit::EnrageCheck(BattleServices& services, i16 cause, i16 element)
     switch (condition)
     {
         case LowHitPoints:
-            met = data.hitPoints < data.maxHitPoints / kLowShare;
+            met = data.hitPoints < data.maxHitPoints / BattleUnit::LowShare;
             break;
 
         case Counter2FD3Five:
@@ -1686,7 +1690,7 @@ int BattleUnit::EnrageCheck(BattleServices& services, i16 cause, i16 element)
             break;
 
         case Counter2FD5Spent:
-            met = this->enrageCounter2FD5 == kCounterSpent;
+            met = this->enrageCounter2FD5 == BattleUnit::CounterSpent;
             break;
 
         case Counter2FD6Five:
@@ -1694,7 +1698,7 @@ int BattleUnit::EnrageCheck(BattleServices& services, i16 cause, i16 element)
             break;
 
         case Counter2FD6Spent:
-            met = this->enrageCounter2FD6 == kCounterSpent;
+            met = this->enrageCounter2FD6 == BattleUnit::CounterSpent;
             break;
 
         case ElementMetal:
@@ -1751,7 +1755,7 @@ int BattleUnit::Enrage(BattleServices& services)
 
     auto raise = [](u16& stat)
     {
-        stat = static_cast<u16>(stat + kEnrageRise * stat / kPercent);
+        stat = static_cast<u16>(stat + kEnrageRise * stat / BattleUnit::Percent);
     };
 
     auto halve = [](u16& stat)

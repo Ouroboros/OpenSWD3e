@@ -27,7 +27,6 @@ constexpr int kBottomBarY = 0x180;
 constexpr int kPanelCursor = 0x2391;
 constexpr int kTimerX = 0xA;  // swd3e: one timer
 constexpr int kBattleTimer = 1;
-constexpr u16 kGrayBandCloses = 2;            // grayBandState once the coin toss is over
 constexpr int kCurrentPanelPicture = 0x239F;  // the current role's panel, at its highlight
 // 0x004BF15C by place (BattleFrame reads it at 0x004BF10C + 4 * the current unit)
 constexpr std::array<int, 4> kCurrentPanelX = {0xEF, 0x4F, 0x18F, 0x18F};
@@ -35,12 +34,9 @@ constexpr int kTimerY = 8;
 constexpr int kFadeFrames = 8;
 constexpr int kQuakePanel = 0x100;
 constexpr std::size_t kClearedTurnFrom = 10;  // EndBattle (swd3e): turnTaken[10..19] (0x0057604C, 0x28 bytes)
-constexpr std::size_t kClearedTurnUnits = 10;
 constexpr std::array<i32, 6> kOpeningPlaces = {0x60, 0x60, 0xF0, 0xFA, 0xF2, 0x64};
 constexpr u16 kOpeningPanels = 6;
 constexpr i32 kAnswersStart = 2;
-constexpr i32 kHealPage = 2;
-constexpr u16 kNoUnit = 0xFFFF;
 constexpr u16 kIntroSound = 0xC0;        // BattleIntro
 constexpr u16 kIntroBottomBar = 0x2375;  // swd3e
 constexpr int kIntroBottomBarY = 0x180;
@@ -76,7 +72,6 @@ constexpr int kIntroScaleDivisor = 0xA;
 constexpr u32 kIntroUnusedDraw = 3;
 
 constexpr std::u8string_view kBattleMusic = u8"music\\Battle01.mp3";  // 0x0045AAD0
-constexpr int kBattleMusicId = 1;                                     // the id the battle tune plays as
 
 }  // namespace
 
@@ -373,7 +368,7 @@ int Game::BattleFrame()
     if (battle.coinTossing == 1 && hud.DrawCoinToss() == 1)
     {
         battle.coinTossing = 0;
-        battle.grayBandState = kGrayBandCloses;
+        battle.grayBandState = BattleState::GrayBandCloses;
     }
 
     this->CheckStoneSides();
@@ -558,7 +553,7 @@ void Game::EndBattle()
     battle.background = Picture{};
     battle.roleOrder.fill(0);
     battle.unk5375C8.fill(0);
-    std::fill_n(battle.turnTaken.begin() + kClearedTurnFrom, kClearedTurnUnits, 0);
+    std::fill_n(battle.turnTaken.begin() + kClearedTurnFrom, BattleState::ClearedTurnUnits, 0);
     battle.unk53742C = 0;
     battle.unk537A20.fill(-1);
     battle.enemyOrders.fill(0);
@@ -599,7 +594,7 @@ void Game::EndBattle()
     battle.unk575FCC = 0;
     battle.roleListRows.fill(1);
     battle.controlRows = kAnswersStart;
-    battle.listRole = kHealPage;
+    battle.listRole = BattleState::HealPage;
     messages.panelAct.id = BattleMessages::MenuPanelAct;
     this->talk.choice = 0;
     battle.panelFlags = 0;
@@ -664,10 +659,10 @@ void Game::EndBattle()
     battle.unk5771EA = 0;
     battle.unk5771EC = 0;
     battle.unk5771F0 = 0;
-    battle.lastRoleHit = kNoUnit;
-    battle.lastEnemyHit = kNoUnit;
-    battle.lastRoleDefeated = kNoUnit;
-    battle.lastFelled = kNoUnit;
+    battle.lastRoleHit = BattleState::NoUnit;
+    battle.lastEnemyHit = BattleState::NoUnit;
+    battle.lastRoleDefeated = BattleState::NoUnit;
+    battle.lastFelled = BattleState::NoUnit;
     battle.unk50CE6A = 0;
     battle.unk5377D0 = 0;
     battle.unk4BF1CC = kOpeningPanels;
@@ -686,8 +681,8 @@ void Game::EndBattle()
     battle.listedCommands = 0;
     battle.callingEscort = 0;
     battle.escortCount = 0;
-    battle.controlledEnemy = kNoUnit;
-    battle.anyStateRole = kNoUnit;
+    battle.controlledEnemy = BattleState::NoUnit;
+    battle.anyStateRole = BattleState::NoUnit;
     battle.endFrames = 0;
     battle.unk5770D8 = 0;
     battle.fieldFade = ColorFade{};
@@ -1026,7 +1021,7 @@ void Game::StartBattleMusic()
 
     MusicQueue& queue = this->audio.Queue();
     battle.battleMusic = this->config.installDirectory + std::u8string(kBattleMusic);
-    queue.SetSlot(battle.battleMusic, kBattleMusicId, 0, MusicQueue::ThirdList);
+    queue.SetSlot(battle.battleMusic, BattleState::BattleMusicId, 0, MusicQueue::ThirdList);
     queue.Switch(MusicQueue::ThirdList, MusicQueue::RepeatList, 0);
     queue.SetVolume(MusicQueue::MaxVolume * this->config.musicVolume / Config::MaxVolume);
 }

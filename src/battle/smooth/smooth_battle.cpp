@@ -71,7 +71,6 @@ constexpr int kNormalDigits = 0x2377;
 constexpr int kLowDigits = 0x2378;       // the hit points at most a third of the maximum
 constexpr int kCriticalDigits = 0x2379;  // at most kCriticalHitPoints
 constexpr i32 kCriticalHitPoints = 0xA;
-constexpr i32 kLowShare = 3;
 constexpr i32 kGaugeDownNear = 1;
 constexpr i32 kGaugeDownFar = 3;
 constexpr i32 kBlockDownNear = 2;
@@ -621,7 +620,7 @@ void BattleFrame::DrawRolePanelsAdvance(Scene& scene)
             scene
         );
         const int digits = hitPoints > kCriticalHitPoints
-                               ? (hitPoints > maximum / kLowShare ? kNormalDigits : kLowDigits)
+                               ? (hitPoints > maximum / BattleUnit::LowShare ? kNormalDigits : kLowDigits)
                                : kCriticalDigits;
         hud.DrawSmallNumberAdvance(
             digits,

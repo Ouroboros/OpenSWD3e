@@ -16,8 +16,7 @@ namespace swd3e
 namespace
 {
 
-constexpr int kBattleMusicId = 1;  // the id the battle tune plays as (MusicQueue::SetSlot)
-constexpr u16 kTalkEnd = 0xFFFF;   // FightTalkFrame: the commands of the battle talk
+constexpr u16 kTalkEnd = 0xFFFF;  // FightTalkFrame: the commands of the battle talk
 constexpr u16 kTalkWait = 1;
 constexpr u16 kTalkWindow = 2;
 constexpr u16 kTalkStep = 3;
@@ -39,7 +38,6 @@ constexpr i32 kLastEnemy = BattleState::Enemies - 1;  // swd3e: the units below 
 constexpr i32 kNoActingUnit = -1;                     // BattleState::actingUnit: none
 constexpr u16 kOrderForced = 0x8000;                  // BattleState::enemyOrders
 constexpr int kEnemySlot = 2;
-constexpr int kHangDraws = 0x10000;
 constexpr std::size_t kTalkEnemies = 10;  // the enemies the original walks once a talk window closes
 constexpr u16 kFixedSpeaker = 1000;       // command 2: a speaker from 1000 talks from a fixed place
 constexpr u16 kFixedSpeakerX = 0x1EA;
@@ -52,11 +50,9 @@ constexpr int kEscapeCommand = 0x11;
 constexpr int kAimSelfCommand = 0xB;
 constexpr int kHoldCommand = 0xC;
 constexpr i32 kLastPlayState = 0x61;
-constexpr i32 kEndCheckState = 0x63;
 constexpr i32 kEndLootState = 0x66;
 constexpr u16 kListEnd = 0xFFFF;
 constexpr std::size_t kListTail = 4;
-constexpr u16 kOrderSpell = 0x4000;
 constexpr i32 kSpellOrder = 2;
 constexpr u16 kTalkDefeat = 0xA;
 constexpr u16 kTalkEscape = 0xB;
@@ -914,7 +910,7 @@ int Game::FightTalkWin()
         if (battle.result <= kLastPlayState)
         {
             battle.autoBattle = 0;
-            battle.result = kEndCheckState;
+            battle.result = BattleState::EndCheckState;
         }
     }
 
@@ -1263,7 +1259,7 @@ int Game::FightTalkSkill()
                 order = static_cast<u16>(talk.unk5782A8 - BattleState::FirstRoleUnit);
             }
 
-            order = static_cast<u16>(order | kOrderSpell);
+            order = static_cast<u16>(order | BattleState::OrderSpell);
 
             if (listed)
             {
@@ -1360,7 +1356,7 @@ void Game::TalkStandingRole(i32& unit)
     {
         do
         {
-            if (++draws > kHangDraws)
+            if (++draws > BattleState::HangDraws)
             {
                 Hang();
             }
@@ -2204,7 +2200,7 @@ int Game::FightTalkEnemyCommand()
             battle.enemyHitActs[actor] = static_cast<i32>(act);
         }
 
-        order = static_cast<u16>(order | (loaded == 1 ? kOrderForced : kOrderSpell));
+        order = static_cast<u16>(order | (loaded == 1 ? kOrderForced : BattleState::OrderSpell));
         battle.InsertSlotRecord(1, talk.unk5782A4, 0);
         this->SetTalkCommandUnit(static_cast<u16>(this->TalkCommandUnit() | kWindowShown));
         battle.enemyFaded = 0;
@@ -2576,7 +2572,7 @@ int Game::FightTalkMisc(u16 command)
             battle.enemiesGone = static_cast<u8>(battle.enemyCount);
             battle.unk5771EA = 0;
             battle.victoryWithoutPanel = 1;
-            battle.result = kEndCheckState;
+            battle.result = BattleState::EndCheckState;
             battle.autoBattle = 0;
             this->audio.Queue().Switch(MusicQueue::Silence, MusicQueue::RepeatList, 0);
             talk.wonByTalk = 1;
@@ -3207,7 +3203,7 @@ int Game::FightTalkMusic()
     battle.battleMusic = PathFormat("%smusic\\%s", {this->config.installDirectory, std::string_view(name.c_str())});
     MusicQueue& queue = this->audio.Queue();
     queue.Switch(MusicQueue::Silence, MusicQueue::RepeatList, 0);
-    queue.SetSlot(battle.battleMusic, kBattleMusicId, 0, MusicQueue::ThirdList);
+    queue.SetSlot(battle.battleMusic, BattleState::BattleMusicId, 0, MusicQueue::ThirdList);
     queue.Switch(MusicQueue::ThirdList, MusicQueue::RepeatList, 0);
     queue.SetVolume(MusicQueue::MaxVolume * this->config.musicVolume / Config::MaxVolume);
     this->AudioPump();

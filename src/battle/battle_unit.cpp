@@ -50,12 +50,10 @@ constexpr int kGaugeBase = 0x32;  // a random gauge: kGaugeBase + kGaugeSpread /
 constexpr int kGaugeSpread = 0x168;
 constexpr i32 kRoleGaugeShort = 0x12C;
 constexpr u32 kGaugeDivisors = 0xA;
-constexpr std::size_t kClearedNameBytes = 0x10;  // ClearTurnCommand clears only the start of the skill name
-constexpr int kRoleGaugeBase = 0x32;             // a party role starts a turn at kRoleGaugeBase + 0..kRoleGaugeSpread-1
+constexpr int kRoleGaugeBase = 0x32;  // a party role starts a turn at kRoleGaugeBase + 0..kRoleGaugeSpread-1
 constexpr u32 kRoleGaugeSpread = 0x8C;
 
-constexpr i16 kSpeedMask = 0x7FFF;  // the speed of a command with bit 15 set
-constexpr i32 kFuryFull = 0x30;
+constexpr i16 kSpeedMask = 0x7FFF;      // the speed of a command with bit 15 set
 constexpr u16 kGatherAccessory = 0x27;  // the accessory kind whose proficiency bounds gatheredCharge (swd3e)
 constexpr u16 kGatherShare = 10;        // gatheredCharge is held below a tenth of it
 constexpr int kTens = 10;
@@ -63,17 +61,12 @@ constexpr i8 kHitCancelMissed = -1;  // hitCancelWindow: the space key came too 
 constexpr i8 kHitCancelTaken = -2;   // hitCancelWindow: the hit number was taken back
 constexpr i8 kHitCancelFrames = 2;   // hitCancelWindow: opened by StepTargetCount past a damage number
 constexpr u16 kLastedTurns = 3;      // a lasting poison has lasted once past them
-constexpr int kRippleGrid = 0xC8;
-constexpr int kRippleSplashX = 0x64;
-constexpr int kRippleSplashY = 0x32;
 constexpr int kRippleRadius = 0x20;
 constexpr int kRippleDepth = 0xC8;
 constexpr int kRippleLeft = 0x50;  // the ripple is moved this far left of and kRippleUp above the unit
 constexpr int kRippleUp = 0x78;
 constexpr std::size_t kRippleSlot = 10;
 constexpr i32 kRippleAct = 0x17E7;
-constexpr int kFixedOriginX = 0xF0;  // GetOrigin
-constexpr int kFixedOriginY = 0x12C;
 constexpr u8 kRippleFrames = 0x1E;        // the ripple of StartRipple ends past these frames (DrawEffects)
 constexpr i32 kSlowedEffectAct = 0x1C97;  // DrawEffects: the act over a slowed unit
 constexpr i32 kStatus100Act = 0x1C96;     // and over a unit of status bit 8
@@ -100,7 +93,6 @@ constexpr u16 kCounter2FD5Condition = 4;  // the enrage conditions the counters 
 constexpr u16 kSpent2FD5Condition = 5;
 constexpr u16 kCounter2FD6Condition = 6;
 constexpr u16 kSpent2FD6Condition = 7;
-constexpr i8 kCounterSpent = -1;
 constexpr u32 kSupportBuffs = SkillScript::Invisible | SkillScript::AttackUp | SkillScript::DefenseUp |
                               SkillScript::SpeedUp | SkillScript::Barrier;
 constexpr u8 kSupportKind = 4;                 // ObjectData::kind bit 2
@@ -161,11 +153,10 @@ constexpr u8 kEvadeCounterMiddle = 3;  // at its skill over these counts
 constexpr u8 kEvadeCounterMiddleEnd = 5;
 constexpr u8 kEvadeCounterEarlyEnd = 2;  // at half its skill up to this count
 constexpr u8 kLikelyEvadeStreak = 0xD;   // swd3e: from which a party role rolls
-constexpr int kPercent = 100;
-constexpr i16 kEntranceDark = -12;     // ZoomEntranceFrame (swd3e): the tint steps of the darkened field
-constexpr u32 kEntranceAction = 0x24;  // the action that grows in
-constexpr int kEntranceZoom = 0xC18;   // its zoom at the start, less glowLevel
-constexpr i16 kEntranceGrowth = 0x28;  // glowLevel a frame
+constexpr i16 kEntranceDark = -12;       // ZoomEntranceFrame (swd3e): the tint steps of the darkened field
+constexpr u32 kEntranceAction = 0x24;    // the action that grows in
+constexpr int kEntranceZoom = 0xC18;     // its zoom at the start, less glowLevel
+constexpr i16 kEntranceGrowth = 0x28;    // glowLevel a frame
 constexpr i16 kEntranceGrown = 0x800;
 constexpr u32 kEnteredAct = 0x1C98;    // the act after it
 constexpr u32 kCastPoseAction = 0x34;  // CastPoseFrame (swd3e)
@@ -1010,12 +1001,12 @@ int ApplyElement(const std::array<u8, 5>& resistances, i16 element, i16& value)
 
     if (percent(rule.lessens) != 0)
     {
-        value = static_cast<i16>(value - percent(rule.lessens) * value / kPercent);
+        value = static_cast<i16>(value - percent(rule.lessens) * value / BattleUnit::Percent);
     }
 
     if (percent(rule.raises) != 0)
     {
-        value = static_cast<i16>(value + value * percent(rule.raises) / kPercent);
+        value = static_cast<i16>(value + value * percent(rule.raises) / BattleUnit::Percent);
     }
 
     if (percent(rule.absorbs) == 0)
@@ -1023,7 +1014,7 @@ int ApplyElement(const std::array<u8, 5>& resistances, i16 element, i16& value)
         return 0;
     }
 
-    value = static_cast<i16>(value * percent(rule.absorbs) / -kPercent);
+    value = static_cast<i16>(value * percent(rule.absorbs) / -BattleUnit::Percent);
     return 1;
 }
 
@@ -1280,7 +1271,6 @@ namespace
 constexpr int kAnnounceFlags =
     BattleMessage::BlackBar | BattleMessage::Stacked | BattleMessage::Centered;  // 0x41000002
 constexpr std::u8string_view kResistAllEnd = u8"$1%s$0抵抗所有攻擊解除";         // 0x004BFC7C
-constexpr u32 kAilmentRoll = 10;  // an ailment lands on a roll of 1..kAilmentRoll up to the ailment chance
 
 // The damage of a hit (HitDamage).
 constexpr u32 kAttackFromBonus = 9;  // accessoryCommands bits: the attack is the bonus of the battle record (enraged)
@@ -1367,10 +1357,9 @@ constexpr i16 kFleeNameFrames = 0x28;
 // HurtFrame.
 constexpr i32 kHurtAction = 0x26;
 constexpr i32 kHurtGuardAction = 0x2B;
-constexpr i32 kKnockBackAction = 0x3A;  // the hurt pose of a unit of noHurtAction
-constexpr int kKnockBackFlash = 0xF;    // the red of its flash
-constexpr u16 kHurtSteps = 0xC;         // the stagger lasts past this step
-constexpr u16 kNudgedSteps = 0x16;      // and to this one for a unit nudged in place
+constexpr int kKnockBackFlash = 0xF;  // the red of its flash
+constexpr u16 kHurtSteps = 0xC;       // the stagger lasts past this step
+constexpr u16 kNudgedSteps = 0x16;    // and to this one for a unit nudged in place
 
 // An entry of a stagger table by the step; past the data the tables run on into, 0 (deviations.md).
 template <typename T, std::size_t Size>
@@ -1393,7 +1382,6 @@ constexpr i32 kGuardAction4 = 0x37;
 constexpr i16 kGuardPose1 = 1;
 constexpr i16 kGuardPose2 = 2;
 constexpr i16 kGuardPose4 = 4;
-constexpr i32 kStillAct = 0xFA;  // the act of a unit under Regressed
 constexpr i16 kForcedPlaceX = 0x140;
 constexpr i16 kForcedPlaceY = 0x136;
 constexpr u32 kFlag2BC0Bit30 = 0x40000000;  // keeps the stand pose (IdleFrame)
@@ -1509,7 +1497,6 @@ constexpr u32 kRefinedKind = 0x8000000;
 
 // FadeInvisible and StepAccessoryCounters.
 
-constexpr double kCounterPercent = 100.0;  // 0x004AAE10 (a float)
 constexpr u16 kCounterFull = 100;          // the percent of a full counter
 constexpr u16 kTreasureKind = 0x25;        // the dragon treasure's accessory kind (TreasureLevel)
 constexpr i16 kFirstTreasureLevel = 0x32;  // AddTreasureExperience: the experience of each level
@@ -1524,7 +1511,6 @@ constexpr int kPulseRaise = 30;
 
 // StepGauge.
 constexpr int kAgilityShare = 4;                      // the gauge fills by a quarter of the agility a tick
-constexpr u32 kObeyRoll = 100;                        // the talisman ghost obeys on a roll of 1..100 up to its trust
 constexpr int kDisobeyShare = 3;                      // a disobeying ghost's gauge falls back a third
 constexpr i16 kCastCountdownFull = 0x960;             // StartCastCountdown
 constexpr float kCastCountdownStep = 0.00041666668F;  // 0x004AAE1C: CastCountdownLength scales by 1 / 0x960
@@ -1573,10 +1559,6 @@ constexpr i32 kFlightEndX = 0x15E;  // pose 0x10: the end of the line
 constexpr i32 kFlightEndY = 0x64;
 constexpr int kFlightZoom = 0x200;
 constexpr i16 kFlightStep = 2;
-constexpr i32 kWobbles = 6;  // kParticlePose and kBossPose wobble six times first
-constexpr i16 kWobbleTop = 0x18;
-constexpr i16 kWobbleBottom = -8;
-constexpr i16 kWobbleRise = 4;
 constexpr i32 kBossMusicFloor = 2;  // pose 0x65
 constexpr int kBossShake = 3;
 constexpr i32 kBossDefeatAct = 0x1CB6;
@@ -1810,14 +1792,14 @@ int BattleUnit::Damage(BattleServices& services, int hitPoints, i16 spirit, i16 
 
         if (hitPoints <= 0)
         {
-            share = proficiency * (kMeterHealShare * this->meterSum / kPercent) / kPercent;
+            share = proficiency * (kMeterHealShare * this->meterSum / BattleUnit::Percent) / BattleUnit::Percent;
         }
         else
         {
-            share = kMeterBaseShare * hitPoints / kPercent +
-                    proficiency * (kMeterHitShare * hitPoints / kPercent) / kPercent;
+            share = kMeterBaseShare * hitPoints / BattleUnit::Percent +
+                    proficiency * (kMeterHitShare * hitPoints / BattleUnit::Percent) / BattleUnit::Percent;
 
-            if (proficiency == kPercent)
+            if (proficiency == BattleUnit::Percent)
             {
                 share = hitPoints;
             }
@@ -1965,7 +1947,7 @@ void BattleUnit::Reset(BattleServices& services)
     this->pushedTargets = {};
     this->trails = {};
     this->digitHops = {};
-    std::fill_n(this->skillName.begin(), kClearedNameBytes, '\0');
+    std::fill_n(this->skillName.begin(), BattleUnit::ClearedNameBytes, '\0');
     this->ExpireEffects(services, 1);
 
     if (this->kind == BattleUnit::PartyRole && this->data != nullptr)
@@ -2166,7 +2148,7 @@ int BattleUnit::AdvanceGauge(const BattleServices& services, int boost)
 
         if ((this->status & BattleUnit::Invisible) != 0)
         {
-            loss = step * this->proficiency / kPercent / 2 + kInvisibleLoss;
+            loss = step * this->proficiency / BattleUnit::Percent / 2 + kInvisibleLoss;
         }
 
         this->gaugeFilled = 0;
@@ -2371,7 +2353,7 @@ bool BattleUnit::MarkBit8Clear() const
 // swd3e.exe 0x00499EB0: the role's battle block starts with 0x30
 bool BattleUnit::FuryFull() const
 {
-    return *this->roleBlock == kFuryFull;
+    return *this->roleBlock == BattleUnit::MaxFury;
 }
 
 // swd3e.exe 0x00482350
@@ -2453,7 +2435,7 @@ void BattleUnit::Rewards(u16& first, u16& second) const
 
     if ((this->stateFlags & kFlag2BC0Pulse) != 0)
     {
-        first = static_cast<u16>(first + kPulseRaise * this->data->data.experience / kPercent);
+        first = static_cast<u16>(first + kPulseRaise * this->data->data.experience / BattleUnit::Percent);
     }
 }
 
@@ -2670,8 +2652,8 @@ void BattleUnit::ClearMoveAxes(u16& x, u16& y) const
 // swd3e.exe 0x00485AD0: a roll of 0..99 at most 70% of `percent` plus 10 (16-bit compare)
 bool RollChance(Random& random, int percent)
 {
-    return static_cast<u16>(kChanceScale * percent / kPercent + kChanceBase) >=
-           static_cast<u16>(random.Below(kPercent));
+    return static_cast<u16>(kChanceScale * percent / BattleUnit::Percent + kChanceBase) >=
+           static_cast<u16>(random.Below(BattleUnit::Percent));
 }
 
 // swd3e.exe 0x00497900: the damage of this unit's hit on `target` (negative: healing; -1 shows no number), with the
@@ -2735,7 +2717,8 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
         defense = targetRecord->defenseBonus;
         std::copy_n(targetRecord->resistances.begin(), resistances.size(), resistances.begin());
 
-        if (static_cast<u16>(services.random.Below(kAilmentRoll)) > static_cast<u16>(targetRecord->ailmentChance))
+        if (static_cast<u16>(services.random.Below(BattleUnit::AilmentRoll)) >
+            static_cast<u16>(targetRecord->ailmentChance))
         {
             target.AddAilment(services, this->CommandSkill());
         }
@@ -2800,7 +2783,7 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
                 }
             };
 
-            if (static_cast<u16>(services.random.Below(kAilmentRoll)) < raise + object.ailmentChance)
+            if (static_cast<u16>(services.random.Below(BattleUnit::AilmentRoll)) < raise + object.ailmentChance)
             {
                 if ((object.kind & ObjectData::Boss) != 0)
                 {
@@ -2880,9 +2863,9 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
     {
         if (targetRecord != nullptr)
         {
-            healHitPoints = targetRecord->maxHitPoints * static_cast<i16>(this->restoreHitPoints) / kPercent;
-            healSpirit = targetRecord->maxSpirit * static_cast<i16>(this->restoreSpirit) / kPercent;
-            healStamina = targetRecord->maxStamina * static_cast<i16>(this->restoreStamina) / kPercent;
+            healHitPoints = targetRecord->maxHitPoints * static_cast<i16>(this->restoreHitPoints) / BattleUnit::Percent;
+            healSpirit = targetRecord->maxSpirit * static_cast<i16>(this->restoreSpirit) / BattleUnit::Percent;
+            healStamina = targetRecord->maxStamina * static_cast<i16>(this->restoreStamina) / BattleUnit::Percent;
         }
     }
     else
@@ -2928,7 +2911,7 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
 
             if ((this->ghostFlags & BattleUnit::GhostGuards) != 0)
             {
-                attack = kGuardingGhostPercent * this->battleRecord->attackBonus / kPercent;
+                attack = kGuardingGhostPercent * this->battleRecord->attackBonus / BattleUnit::Percent;
             }
         }
 
@@ -2946,17 +2929,17 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
 
         if (this->HasEffectKind(static_cast<i16>(element)) == 1)
         {
-            raise = kAttackBuffPercent * static_cast<i16>(attack) / kPercent;
+            raise = kAttackBuffPercent * static_cast<i16>(attack) / BattleUnit::Percent;
         }
 
         if ((this->status & BattleUnit::AttackUp) != 0)
         {
-            raise += static_cast<i16>(attack) * this->attackShift / kPercent;
+            raise += static_cast<i16>(attack) * this->attackShift / BattleUnit::Percent;
         }
 
         if ((this->status & BattleUnit::AttackDown) != 0 && (this->accessoryCommands & kAttackDownIgnored) == 0)
         {
-            cut = static_cast<i16>(attack) * this->attackShift / kPercent;
+            cut = static_cast<i16>(attack) * this->attackShift / BattleUnit::Percent;
         }
 
         attack += raise - cut;
@@ -2998,12 +2981,12 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
                     }
 
                     case kWeakAct:
-                        attack = kWeakPercent * static_cast<i16>(attack) / kPercent;
+                        attack = kWeakPercent * static_cast<i16>(attack) / BattleUnit::Percent;
                         target.SetDefeatPose(kWeakPose);
                         break;
 
                     case kStrongAct:
-                        attack = kStrongPercent * static_cast<i16>(attack) / kPercent;
+                        attack = kStrongPercent * static_cast<i16>(attack) / BattleUnit::Percent;
                         target.SetDefeatPose(kStrongPose);
                         break;
 
@@ -3025,8 +3008,9 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
         if ((this->accessoryCommands & kAttackFromBonus) != 0)
         {
             // 0x00498090: 40 times the attack word in 32 bits, divided, then kept to 16 bits.
-            const auto share = static_cast<u16>(kEnragedSharePercent * static_cast<i16>(attack) / kPercent);
-            attack = kEnragedPercent * static_cast<i16>(attack) / kPercent + this->proficiency * share / kPercent;
+            const auto share = static_cast<u16>(kEnragedSharePercent * static_cast<i16>(attack) / BattleUnit::Percent);
+            attack = kEnragedPercent * static_cast<i16>(attack) / BattleUnit::Percent +
+                     this->proficiency * share / BattleUnit::Percent;
         }
 
         if ((this->equipmentFlags & BattleUnit::BladeReturn) != 0)
@@ -3102,7 +3086,7 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
 
         if (this->HasEffectKind(static_cast<i16>(element)) == 1)
         {
-            attack += kAttackBuffPercent * static_cast<i16>(attack) / kPercent;
+            attack += kAttackBuffPercent * static_cast<i16>(attack) / BattleUnit::Percent;
         }
 
         if ((this->commandFlags & BattleUnit::UsesObject) == 0)
@@ -3584,9 +3568,9 @@ int BattleUnit::StepAccessoryCounters(CounterList& list, u16 kind, u16 amount)
             }
 
             // A counterMax of 0 leaves the value 0: 0/0 is a NaN, and _ftol and Ftol both give 0x80000000 (percent 0).
-            at->percent = static_cast<u16>(
-                crt::Ftol(static_cast<double>(at->value) / static_cast<double>(data.counterMax) * kCounterPercent)
-            );
+            at->percent = static_cast<u16>(crt::Ftol(
+                static_cast<double>(at->value) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent
+            ));
             continue;
         }
 
@@ -3595,7 +3579,7 @@ int BattleUnit::StepAccessoryCounters(CounterList& list, u16 kind, u16 amount)
         at->id = id;
         at->value = amount;
         at->percent = static_cast<u16>(
-            crt::Ftol(static_cast<double>(amount) / static_cast<double>(data.counterMax) * kCounterPercent)
+            crt::Ftol(static_cast<double>(amount) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent)
         );
 
         if (data.counterMax == 0)
@@ -3646,7 +3630,7 @@ int BattleUnit::StepGauge(BattleServices& services, int boost)
 
         if ((status & BattleUnit::Invisible) != 0)
         {
-            cut = speed * this->proficiency / kPercent / 2 + kInvisibleSlowdown;
+            cut = speed * this->proficiency / BattleUnit::Percent / 2 + kInvisibleSlowdown;
         }
 
         this->gaugeFilled = 0;
@@ -3656,7 +3640,7 @@ int BattleUnit::StepGauge(BattleServices& services, int boost)
 
     if (this->Ghost() == 1)
     {
-        if (static_cast<i16>(services.random.Below(kObeyRoll) + 1) > this->ghostRecord->trust)
+        if (static_cast<i16>(services.random.Below(BattleUnit::ObeyRoll) + 1) > this->ghostRecord->trust)
         {
             this->ghostFlags = static_cast<u16>(this->ghostFlags | BattleUnit::WeakStand);
             this->gauge = static_cast<u16>(this->gauge + full / -kDisobeyShare);
@@ -3738,12 +3722,12 @@ int BattleUnit::Defense() const
 
     if ((status & BattleUnit::DefenseUp) != 0)
     {
-        up = base * this->defenseShift / kPercent;
+        up = base * this->defenseShift / BattleUnit::Percent;
     }
 
     if ((status & BattleUnit::DefenseDown) != 0)
     {
-        down = base * this->defenseShift / kPercent;
+        down = base * this->defenseShift / BattleUnit::Percent;
     }
 
     if (this->kind != 1)
@@ -3755,14 +3739,14 @@ int BattleUnit::Defense() const
 
     if ((status & BattleUnit::Barrier) != 0)
     {
-        barrier = kBarrierPercent * base / kPercent;
+        barrier = kBarrierPercent * base / BattleUnit::Percent;
     }
 
     int defense = static_cast<u16>(base - down) + barrier + up;
 
     if (this->gatheredCharge > 0)
     {
-        defense = static_cast<i16>(defense) * this->gatheredCharge * kGatherDefenseTenths / kPercent;
+        defense = static_cast<i16>(defense) * this->gatheredCharge * kGatherDefenseTenths / BattleUnit::Percent;
     }
 
     return (defense & kSignBit16) != 0 ? 0 : defense;
@@ -4617,7 +4601,7 @@ int BattleUnit::HurtFrame(BattleServices& services)
     {
         if (this->Regressed() != 0)
         {
-            act.id = kStillAct;
+            act.id = BattleUnit::StillAct;
             act.action = kShadowAction;
         }
         else
@@ -4637,7 +4621,7 @@ int BattleUnit::HurtFrame(BattleServices& services)
 
         if (this->noHurtAction == 1)
         {
-            act.action = kKnockBackAction;
+            act.action = BattleUnit::KnockBackAction;
         }
     }
 
@@ -4987,7 +4971,7 @@ void BattleUnit::IdleFrameBody(BattleServices& services, smooth::Scene& scene)
 
     if (this->Regressed() == 1)
     {
-        act.id = kStillAct;
+        act.id = BattleUnit::StillAct;
         act.action = kShadowAction;
     }
 
@@ -5610,7 +5594,7 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
     }
 
     this->command = UnitCommand{};
-    std::fill_n(this->skillName.begin(), kClearedNameBytes, '\0');
+    std::fill_n(this->skillName.begin(), BattleUnit::ClearedNameBytes, '\0');
     int choice = kNoChoice;
 
     if (this->healChoice != 0)
@@ -5932,7 +5916,7 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
     }
 
     Database::FreeDescription(this->object);
-    std::fill_n(this->skillName.begin(), kClearedNameBytes, '\0');
+    std::fill_n(this->skillName.begin(), BattleUnit::ClearedNameBytes, '\0');
 
     if (!chosen)
     {
@@ -5948,8 +5932,9 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
 
     if (data.wisdom >= kWiseEnemy)
     {
-        this->command.castSpeed =
-            static_cast<u16>(this->command.castSpeed + this->command.castSpeed * (data.wisdom - kWiseEnemy) / kPercent);
+        this->command.castSpeed = static_cast<u16>(
+            this->command.castSpeed + this->command.castSpeed * (data.wisdom - kWiseEnemy) / BattleUnit::Percent
+        );
     }
 
     const bool special = (this->command.actionFlags & UnitCommand::Summons) != 0;
@@ -6203,8 +6188,8 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
         const i32 attack = roll + 1 + damage;
         const bool up = (this->status & BattleUnit::AttackUp) != 0;
         const bool down = (this->status & BattleUnit::AttackDown) != 0;
-        i32 raise = up ? static_cast<i16>(attack) * this->attackShift / kPercent : 0;
-        i32 cut = down ? static_cast<i16>(attack) * this->attackShift / kPercent : 0;
+        i32 raise = up ? static_cast<i16>(attack) * this->attackShift / BattleUnit::Percent : 0;
+        i32 cut = down ? static_cast<i16>(attack) * this->attackShift / BattleUnit::Percent : 0;
         const i32 raised = raise - cut + attack;
 
         if (static_cast<i16>(raised) > static_cast<i32>(static_cast<u16>(defense)))
@@ -6217,12 +6202,12 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
 
             if (up)
             {
-                raise = static_cast<i16>(bare) * this->attackShift / kPercent;
+                raise = static_cast<i16>(bare) * this->attackShift / BattleUnit::Percent;
             }
 
             if (down)
             {
-                cut = static_cast<i16>(bare) * this->attackShift / kPercent;
+                cut = static_cast<i16>(bare) * this->attackShift / BattleUnit::Percent;
             }
 
             damage = raise - static_cast<i32>(defense) - cut + bare;
@@ -6256,7 +6241,7 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
     if (target.GetGuard() == 1)
     {
         const auto share = static_cast<u16>(random.Below(kGuardCutRoll) + kGuardCutBase);
-        damage = static_cast<i16>(damage) * share / -kPercent + damage;
+        damage = static_cast<i16>(damage) * share / -BattleUnit::Percent + damage;
     }
 
     if (target.kind == BattleUnit::PartyRole && static_cast<i16>(damage) > 0)
@@ -6341,9 +6326,9 @@ int BattleUnit::StepOrbCounters(CounterList& list, const UnitCommand& command)
                 at->value = data.counterMax;
             }
 
-            at->percent = static_cast<u16>(
-                crt::Ftol(static_cast<double>(at->value) / static_cast<double>(data.counterMax) * kCounterPercent)
-            );
+            at->percent = static_cast<u16>(crt::Ftol(
+                static_cast<double>(at->value) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent
+            ));
             continue;
         }
 
@@ -6352,7 +6337,7 @@ int BattleUnit::StepOrbCounters(CounterList& list, const UnitCommand& command)
         at->id = id;
         at->value = kOrbStep;
         at->percent = static_cast<u16>(
-            crt::Ftol(static_cast<double>(kOrbStep) / static_cast<double>(data.counterMax) * kCounterPercent)
+            crt::Ftol(static_cast<double>(kOrbStep) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent)
         );
 
         if (data.counterMax == 0)
@@ -6683,8 +6668,14 @@ void BattleUnit::StartRipple(BattleServices& services)
     services.state.effectHolds = 1;
     services.state.battleBusy = 1;
     this->stateFlags |= kFlag2BC0Ripple;
-    services.state.ripple =
-        std::make_unique<ScriptObject>(Display::Width, Display::Height, 0, 0, kRippleGrid, kRippleGrid);
+    services.state.ripple = std::make_unique<ScriptObject>(
+        Display::Width,
+        Display::Height,
+        0,
+        0,
+        BattleState::RippleGrid,
+        BattleState::RippleGrid
+    );
     services.state.ripple->Splash(kRippleSplashX, kRippleSplashY, kRippleRadius, kRippleDepth, services.crtRandom);
     services.state.ripple->MoveTo(this->placement.x - kRippleLeft, this->placement.y - kRippleUp);
     this->slotActs[kRippleSlot].id = kRippleAct;
@@ -7012,7 +7003,7 @@ int BattleUnit::CountEnrageEvent(int event)
         case kEnrageEvent1:
             if (condition == kSpent2FD5Condition)
             {
-                this->enrageCounter2FD5 = kCounterSpent;
+                this->enrageCounter2FD5 = BattleUnit::CounterSpent;
             }
 
             break;
@@ -7028,7 +7019,7 @@ int BattleUnit::CountEnrageEvent(int event)
         case kEnrageEvent3:
             if (condition == kSpent2FD6Condition)
             {
-                this->enrageCounter2FD6 = kCounterSpent;
+                this->enrageCounter2FD6 = BattleUnit::CounterSpent;
             }
 
             break;
@@ -7179,7 +7170,7 @@ void BattleUnit::ClearTurnCommand()
     this->readyAction = 0;
     this->aimed = 0;
     this->target = 0;
-    std::fill_n(this->skillName.begin(), kClearedNameBytes, '\0');
+    std::fill_n(this->skillName.begin(), BattleUnit::ClearedNameBytes, '\0');
 }
 
 // swd3e.exe 0x0049A9B0
@@ -7341,9 +7332,9 @@ int BattleUnit::AddTreasureExperience(CounterList& list, u16 kind, u16 amount)
             at->id = id;
             at->value = amount >= data.counterMax ? data.counterMax : amount;
             at->toNext = static_cast<i16>(kFirstTreasureLevel - amount);
-            at->percent = static_cast<u16>(
-                crt::Ftol(static_cast<double>(at->value) / static_cast<double>(data.counterMax) * kCounterPercent)
-            );
+            at->percent = static_cast<u16>(crt::Ftol(
+                static_cast<double>(at->value) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent
+            ));
             ++list.id;
             continue;
         }
@@ -7404,9 +7395,9 @@ int BattleUnit::AddTreasureExperience(CounterList& list, u16 kind, u16 amount)
             leveled = 1;
         }
 
-        at->percent = static_cast<u16>(
-            crt::Ftol(static_cast<double>(at->value) / static_cast<double>(data.counterMax) * kCounterPercent)
-        );
+        at->percent = static_cast<u16>(crt::Ftol(
+            static_cast<double>(at->value) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent
+        ));
     }
 
     return leveled;
