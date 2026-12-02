@@ -1,9 +1,7 @@
 #include "save/save_slots.h"
 
-#include <array>
 #include <climits>
 #include <cstddef>
-#include <cstring>
 #include <span>
 
 #include "codec/lzo.h"

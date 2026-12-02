@@ -1,7 +1,6 @@
 #include "battle/battle_unit.h"
 
 #include <algorithm>
-#include <cstdlib>
 #include <cstring>
 #include <optional>
 #include <string>

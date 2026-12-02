@@ -1,5 +1,4 @@
 #include <algorithm>
-#include <bit>
 #include <climits>
 #include <cstdio>
 #include <span>

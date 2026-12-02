@@ -1,13 +1,14 @@
 #include "party/party.h"
-#include "core/byte_reader.h"
-#include "org/database.h"
-#include "org/object_record.h"
-#include "text/big5.h"
 
 #include <algorithm>
 #include <cstddef>
 #include <string>
 #include <string_view>
+
+#include "core/byte_reader.h"
+#include "org/database.h"
+#include "org/object_record.h"
+#include "text/big5.h"
 
 namespace swd3e
 {

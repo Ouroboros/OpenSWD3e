@@ -1,8 +1,4 @@
 #include <cstdio>
-#include <fstream>
-#include <functional>
-#include <map>
-#include <string>
 
 #include "core/types.h"
 #include "draw/painter.h"

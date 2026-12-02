@@ -1,7 +1,6 @@
 #include "draw/painter.h"
 
 #include <array>
-#include <cstring>
 
 #include "core/byte_reader.h"
 #include "core/words.h"

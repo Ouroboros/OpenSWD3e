@@ -2,7 +2,6 @@
 
 #include <iterator>
 #include <memory>
-#include <span>
 
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"

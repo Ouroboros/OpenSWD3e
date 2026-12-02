@@ -1,11 +1,10 @@
 #include "battle/smooth/smooth_talk.h"
 
-#include "battle/battle_services.h"
-
 #include <climits>
 #include <span>
 #include <string>
 
+#include "battle/battle_services.h"
 #include "core/debug_log.h"
 #include "game/direction.h"
 #include "game/game.h"

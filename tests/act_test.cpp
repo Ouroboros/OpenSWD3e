@@ -1,11 +1,6 @@
 #include <algorithm>
-#include <array>
 #include <cstdio>
 #include <cstring>
-#include <fstream>
-#include <functional>
-#include <map>
-#include <string>
 
 #include "core/types.h"
 #include "game_data.h"

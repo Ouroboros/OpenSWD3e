@@ -1,10 +1,9 @@
-#include "battle/battle_unit.h"
+#include "battle/smooth/smooth_unit.h"
 
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <optional>
-#include <string>
 #include <utility>
 
 #include "audio/audio_manager.h"
@@ -14,9 +13,9 @@
 #include "battle/battle_role.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
+#include "battle/battle_unit.h"
 #include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_projector.h"
-#include "battle/smooth/smooth_unit.h"
 #include "config/config.h"
 #include "core/error_box.h"
 #include "core/format.h"

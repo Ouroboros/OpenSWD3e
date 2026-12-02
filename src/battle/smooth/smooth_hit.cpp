@@ -1,7 +1,5 @@
 #include "battle/smooth/smooth_hit.h"
 
-#include <algorithm>
-
 #include "battle/battle_hit_constants.h"
 #include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_unit.h"

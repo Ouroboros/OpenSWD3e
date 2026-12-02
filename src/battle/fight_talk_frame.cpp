@@ -1,7 +1,6 @@
 #include "game/game.h"
 
 #include <algorithm>
-#include <cstring>
 
 #include "core/error_box.h"
 #include "core/fault.h"

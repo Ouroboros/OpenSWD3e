@@ -1,9 +1,4 @@
 #include "battle/battle_message.h"
-#include "text/big5.h"
-
-#include <array>
-#include <cstring>
-#include <string>
 
 #include "battle/battle_hud.h"
 #include "battle/battle_message_constants.h"
@@ -18,6 +13,7 @@
 #include "org/object_record.h"
 #include "platform/display.h"
 #include "res/act_archive.h"
+#include "text/big5.h"
 #include "ui/ui_draw.h"
 
 namespace swd3e

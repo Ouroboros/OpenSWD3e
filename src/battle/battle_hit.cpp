@@ -1,4 +1,5 @@
 #include "game/game.h"
+
 #include <algorithm>
 
 #include "battle/battle_hit_constants.h"

@@ -1,7 +1,5 @@
 #include "game/notices.h"
 
-#include <cstring>
-
 #include "draw/painter.h"
 #include "font/text_font.h"
 #include "game/game_state.h"

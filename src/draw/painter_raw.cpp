@@ -1,5 +1,3 @@
-#include <cstring>
-
 #include "core/byte_reader.h"
 #include "draw/painter.h"
 

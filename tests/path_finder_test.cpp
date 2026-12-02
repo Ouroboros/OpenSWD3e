@@ -1,9 +1,6 @@
 #include <array>
 #include <cstdio>
-#include <fstream>
-#include <functional>
 #include <map>
-#include <string>
 #include <vector>
 
 #include "game/game_state.h"

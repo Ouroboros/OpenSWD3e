@@ -1,7 +1,6 @@
 #include "item/item_list.h"
 
 #include <algorithm>
-#include <cstring>
 
 #include "core/debug_log.h"
 #include "core/error_box.h"

@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <climits>
-#include <cstring>
 #include <memory>
 
 #include "audio/audio_manager.h"

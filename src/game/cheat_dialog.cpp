@@ -1,7 +1,6 @@
 #include "game/cheat_dialog.h"
 
 #include <algorithm>
-#include <cstring>
 
 #include "core/format.h"
 #include "game/game.h"

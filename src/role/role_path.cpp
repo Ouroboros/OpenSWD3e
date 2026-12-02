@@ -1,6 +1,5 @@
 #include "role/role_path.h"
 
-#include <climits>
 #include <cmath>
 #include <cstdlib>
 #include <span>

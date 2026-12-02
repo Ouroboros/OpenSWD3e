@@ -1,7 +1,6 @@
 #include "ghost/talisman_ghost.h"
 
 #include <algorithm>
-#include <cstring>
 #include <string>
 
 #include "file/file.h"
