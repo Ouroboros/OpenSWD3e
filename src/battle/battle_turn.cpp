@@ -16,8 +16,6 @@ namespace
 
 constexpr i32 kTurnsRunning = 1;  // BattleState::result while no side has lost
 
-constexpr i32 kTurnState = 3;
-
 }  // namespace
 
 // swd3e.exe 0x004729B0: role unit `unit` that may not choose (Confused) acts by chance: one in three guards (the
@@ -612,11 +610,6 @@ void Game::CheckBattleEnd()
 void Game::DrawBattlePrompt()
 {
     constexpr i32 kPromptFrames = 0x12C;
-    constexpr i32 kWaitState1 = 1;  // the battle states of the wait pointer
-    constexpr i32 kWaitState2 = 2;
-    constexpr i32 kWaitState4 = 4;
-    constexpr i32 kWaitState8 = 8;
-    constexpr i32 kWaitState1B = 0x1B;
     constexpr int kNoUnitPointer = 0x238C;
     constexpr int kUnitPointer = 0x238D;
     constexpr int kWaitPointer = 0x238E;
@@ -635,12 +628,12 @@ void Game::DrawBattlePrompt()
 
     switch (battle.result)
     {
-        case kWaitState1:
-        case kWaitState2:
-        case kWaitState4:
+        case BattleState::MenuState:
+        case BattleState::ListState2:
+        case BattleState::ListState4:
         case BattleState::WaitState5:
-        case kWaitState8:
-        case kWaitState1B:
+        case BattleState::SkillListState:
+        case BattleState::ListState1B:
         case BattleState::WaitState1E:
         case BattleState::WaitState29:
         case BattleState::WaitState50:
@@ -650,7 +643,7 @@ void Game::DrawBattlePrompt()
             break;
         }
 
-        case kTurnState:
+        case BattleState::TargetState:
         case BattleState::TurnState9:
             if (battle.mouseMode == 1)
             {
@@ -1311,7 +1304,7 @@ void Game::AutoBattleTurn()
 {
     BattleState& battle = this->battleState;
 
-    if (battle.autoBattle != 1 || battle.currentUnit == 0 || battle.result == kTurnState)
+    if (battle.autoBattle != 1 || battle.currentUnit == 0 || battle.result == BattleState::TargetState)
     {
         return;
     }
@@ -1339,7 +1332,7 @@ void Game::AutoBattleTurn()
         }
 
         battle.choiceReady = 1;
-        battle.result = kTurnState;
+        battle.result = BattleState::TargetState;
         return;
     }
 
@@ -2064,9 +2057,6 @@ void Game::DrawCastCountdowns()
 // kEndPanelFrames.
 void Game::BattleEndFrame()
 {
-    constexpr i32 kEndBack = 0x60;  // BattleEndFrame
-    constexpr i32 kEndGlow = 0x61;
-    constexpr i32 kEndCheck = 0x63;
     constexpr i32 kEndPanelFrames = 0x96;
     constexpr i32 kEndQuietFrames = 0x1E;
     constexpr i16 kLevelUpPose = 2;
@@ -2091,13 +2081,13 @@ void Game::BattleEndFrame()
 
     switch (battle.result)
     {
-        case kEndBack:
+        case BattleState::EndBack:
             battle.turnPending = 0;
             battle.choiceReady = 0;
             battle.result = 0;
             return;
 
-        case kEndGlow:
+        case BattleState::EndGlow:
         {
             // The original reads the unit after the roles even with every place taken.
             if (battle.roleCount >= this->battleRoles.size())
@@ -2120,7 +2110,7 @@ void Game::BattleEndFrame()
             messages.DrawCraftResultPanel();
             return;
 
-        case kEndCheck:
+        case BattleState::EndCheckState:
             this->EndCheckFrame();
             return;
 

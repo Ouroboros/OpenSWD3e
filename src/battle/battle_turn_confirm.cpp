@@ -1432,7 +1432,6 @@ void Game::ConfirmBait()
 // a level-up shows 0x6E, a learned skill 0x6F; none ends), 0xC8 closes the menu and unmarks every unit.
 void Game::ConfirmEnd()
 {
-    constexpr i32 kCloseMenuState = 0xC8;
     constexpr i32 kEndLevelUpFrames = 0x1E;
 
     BattleState& battle = this->battleState;
@@ -1572,7 +1571,7 @@ void Game::ConfirmEnd()
 
             return;
 
-        case kCloseMenuState:
+        case BattleState::CloseMenuState:
         {
             battle.turnCommand = 0;
             battle.menuCommand = 1;

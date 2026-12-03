@@ -80,11 +80,9 @@ constexpr int kSelfDamageCommand = 0x22;
 constexpr int kSelfSpiritCommand = 0x23;
 constexpr int kSelfStaminaCommand = 0x24;
 constexpr int kAfterAction = 0x12C;
-constexpr std::size_t kSpecialPoints = 1;  // RoleBattleBlock::unk00 [1] (kBattlesFought of battle_turn.cpp)
 constexpr i32 kHitPoints = 2;
 constexpr i32 kDefeatPoints = 5;
 constexpr i16 kDarkTint = -12;
-constexpr i32 kCraftState = 0x62;
 constexpr int kSlotRecordEnemy = 2;
 constexpr u16 kVampireDrain = 8;  // BattleUnit::DrainKind
 constexpr u16 kVampireRing = 0x38;
@@ -97,7 +95,6 @@ constexpr u16 kVampireDelay = 8;
 constexpr i32 kComboStarted = 1;  // BattleState::unk53BF2C
 constexpr i32 kComboRunning = 2;
 constexpr u16 kComboCount = 0x7FFF;
-constexpr i32 kComboMark = 4;  // marks set on every other unit while the combo runs
 constexpr i32 kComboStill = 0x40;
 constexpr u16 kComboBand = 1;
 constexpr u16 kAbsorbWait = 0x28;   // RoleActionFrame command 6: the frames shown after a failed absorb
@@ -145,7 +142,6 @@ constexpr i32 kTimerPressed = 1;
 constexpr int kTimerSeconds = 5;
 constexpr int kTimerFlag = 0x4B;
 constexpr int kTimerDefeatFlag = 0x4A;
-constexpr i32 kNoEscortPanel = 4;  // BattleState::panelFlags: no escort comes on
 constexpr u16 kMaxEscorts = 2;
 constexpr i8 kListGlowOn = static_cast<i8>(0x80);
 constexpr u16 kAnswersStart = 2;
@@ -168,13 +164,9 @@ constexpr i16 kLowStaminaCause = 0x1A;
 constexpr i16 kRetreatFailedCause = 0x16;
 constexpr i16 kSkillNameFrames = 0x23;
 constexpr u16 kRetreatLevel = 0xC8;
-constexpr u16 kRetreatAsked = 0x4000;  // BattleState::retreat
-constexpr u16 kRetreating = 0x8000;
-constexpr u16 kRetreatRoles = 0x7FFF;
 constexpr i16 kRetreatFrames = 0x1E;
 constexpr std::u8string_view kRetreatFailed = u8"撤退失敗!!";  // 0x004BF37C
 constexpr std::u8string_view kRetreated = u8"撤退成功!!";      // 0x004BF370
-constexpr i32 kRetreatedState = 0x68;
 
 }  // namespace
 
@@ -238,7 +230,7 @@ BattleUnit& Game::AimedUnit(int target)
 void Game::AddSpecialPoints(int role, i32 points)
 {
     const auto partyRole = static_cast<std::size_t>(this->battleState.partyRoles[static_cast<std::size_t>(role)]);
-    this->party.battleBlocks[partyRole].values[kSpecialPoints] += points;
+    this->party.battleBlocks[partyRole].values[RoleBattleBlock::BattlesFought] += points;
 }
 
 // The special-move points of a spell (inline in 0x0045BEA0): only while the party role has a next special.
@@ -249,7 +241,7 @@ void Game::AddSpellPoints(int role, i32 points)
 
     if (block.values[RoleBattleBlock::NextSpecial] != RoleBattleBlock::NoSpecial)
     {
-        block.values[kSpecialPoints] += points;
+        block.values[RoleBattleBlock::BattlesFought] += points;
     }
 }
 
@@ -433,8 +425,8 @@ int Game::RoleSpecialFrame(BattleRole& unit, int role, int target, u16 command)
 }
 
 // The combo of RoleSpecialFrame (inline in the original): its first frame marks every other role not guarding and
-// every enemy still (kComboMark, kComboStill), the next opens the grey band (grayBandState 2, grayBand 1); then the
-// magic attack lands like the other special attacks and the band and every mark are cleared again.
+// every enemy still (BattleUnit::ComboMark, kComboStill), the next opens the grey band (grayBandState 2, grayBand 1);
+// then the magic attack lands like the other special attacks and the band and every mark are cleared again.
 int Game::ComboFrame(BattleRole& unit, int role, int target)
 {
     BattleState& battle = this->battleState;
@@ -450,7 +442,7 @@ int Game::ComboFrame(BattleRole& unit, int role, int target)
 
             if (static_cast<int>(index) != role && !other.IsGuarding())
             {
-                other.SetStatus(kComboMark);
+                other.SetStatus(BattleUnit::ComboMark);
                 other.SetStatus(kComboStill);
             }
         }
@@ -458,7 +450,7 @@ int Game::ComboFrame(BattleRole& unit, int role, int target)
         for (u32 index = 0; index < battle.enemyCount; ++index)
         {
             this->battleEnemies[index].SetStatus(kComboStill);
-            this->battleEnemies[index].SetStatus(kComboMark);
+            this->battleEnemies[index].SetStatus(BattleUnit::ComboMark);
         }
     }
 
@@ -496,14 +488,14 @@ int Game::ComboFrame(BattleRole& unit, int role, int target)
     {
         if (static_cast<int>(index) != role)
         {
-            this->battleRoles[index].ClearStatus(kComboMark);
+            this->battleRoles[index].ClearStatus(BattleUnit::ComboMark);
             this->battleRoles[index].ClearStatus(kComboStill);
         }
     }
 
     for (u32 index = 0; index < battle.enemyCount; ++index)
     {
-        this->battleEnemies[index].ClearStatus(kComboMark);
+        this->battleEnemies[index].ClearStatus(BattleUnit::ComboMark);
         this->battleEnemies[index].ClearStatus(kComboStill);
     }
 
@@ -621,7 +613,7 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
                 return 0;
             }
 
-            battle.result = kCraftState;
+            battle.result = BattleState::EndCraft;
             this->EndCommandDarkening();
             battle.undarkening = 1;
             return 1;
@@ -1213,7 +1205,7 @@ int Game::SummonEscortFrame(BattleRole& unit, int role)
             --battle.unk5771E9;
         }
 
-        if ((battle.panelFlags & kNoEscortPanel) == 0 && battle.escortCount < kMaxEscorts)
+        if ((battle.panelFlags & BattleState::EscortReturnedPanel) == 0 && battle.escortCount < kMaxEscorts)
         {
             ++battle.escortCount;
             ++battle.roleCount;
@@ -1246,7 +1238,7 @@ int Game::SummonEscortFrame(BattleRole& unit, int role)
     }
 
     battle.RemoveSlotRecord(battle.callingEscort + BattleState::FirstRoleUnit);
-    battle.panelFlags &= ~kNoEscortPanel;
+    battle.panelFlags &= ~BattleState::EscortReturnedPanel;
     battle.unk5376B8[battle.callingEscort] = 0;
     battle.callingEscort = 0;
     escortOf = 0;
@@ -1375,7 +1367,7 @@ int Game::RetreatCommandFrame(BattleRole& unit, int role)
 
     if (static_cast<u32>(battle.defeatedRoles) >= battle.roleCount - battle.ghostCount - battle.escortCount)
     {
-        battle.result = kRetreatedState;
+        battle.result = BattleState::LostQuietly;
     }
 
     battle.retreat = 0;
@@ -2967,12 +2959,12 @@ void Game::RoleAfterAction(BattleRole& unit, int role)
     unit.ClearAim();
 }
 
-// The retreat of RoleFrame (inline in the original). While asked (kRetreatAsked) each role steps back; once all have
-// (sweptUnits), the first role's level is rolled against the highest level of the enemies standing (200 while the
-// removal of the enemy of the role's index is pending, kept; none standing: level 0 and the retreat is dropped): won,
-// the retreat runs (kRetreating); lost, the roles come back with 撤退失敗!!, the role of the turn resets and the
-// enemies enrage (0x16). While retreating role 0 holds the talisman ghost still and guarding, each role leaves once
-// (its bit), and with every role gone 撤退成功!! ends the battle (state 0x68).
+// The retreat of RoleFrame (inline in the original). While asked (BattleState::RetreatMark) each role steps back; once
+// all have (sweptUnits), the first role's level is rolled against the highest level of the enemies standing (200 while
+// the removal of the enemy of the role's index is pending, kept; none standing: level 0 and the retreat is dropped):
+// won, the retreat runs (BattleState::Retreating); lost, the roles come back with 撤退失敗!!, the role of the turn
+// resets and the enemies enrage (0x16). While retreating role 0 holds the talisman ghost still and guarding, each role
+// leaves once (its bit), and with every role gone 撤退成功!! ends the battle (state 0x68).
 void Game::RoleRetreatFrame(BattleRole& unit, int role)
 {
     BattleState& battle = this->battleState;
@@ -2984,7 +2976,7 @@ void Game::RoleRetreatFrame(BattleRole& unit, int role)
                battle.guestCount;
     };
 
-    if ((battle.retreat & kRetreatAsked) != 0)
+    if ((battle.retreat & BattleState::RetreatMark) != 0)
     {
         battle.battleBusy = 1;
         battle.turnPending = 1;
@@ -3034,7 +3026,7 @@ void Game::RoleRetreatFrame(BattleRole& unit, int role)
                 battle.panelWaiting = 0;
                 battle.currentUnit = 0;
                 battle.levelUpFrames = 0;
-                battle.retreat = kRetreating;
+                battle.retreat = BattleState::Retreating;
                 battle.sweptUnits = static_cast<u16>(standing());
             }
             else
@@ -3064,7 +3056,7 @@ void Game::RoleRetreatFrame(BattleRole& unit, int role)
         }
     }
 
-    if ((battle.retreat & kRetreating) == 0)
+    if ((battle.retreat & BattleState::Retreating) == 0)
     {
         return;
     }
@@ -3083,7 +3075,7 @@ void Game::RoleRetreatFrame(BattleRole& unit, int role)
 
     const auto bit = static_cast<u16>(1 << role);
 
-    if ((battle.retreat & kRetreatRoles & bit) != 0 || unit.StepBack(services, 1) != 1)
+    if ((battle.retreat & BattleState::RetreatRoles & bit) != 0 || unit.StepBack(services, 1) != 1)
     {
         return;
     }
@@ -3097,7 +3089,7 @@ void Game::RoleRetreatFrame(BattleRole& unit, int role)
         this->battleMessages.Add(BattleState::NoticeX, BattleState::NoticeY, kRetreatFrames, kRetreated, kNoticeFlags);
         battle.roleOrder.fill(0);
         battle.slotRecords.fill(BattleSlotRecord{0, 0, 0, 0, 0, 0, 0, 0});
-        battle.result = kRetreatedState;
+        battle.result = BattleState::LostQuietly;
         battle.retreat = 0;
         battle.actingUnit = -1;
     }

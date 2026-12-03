@@ -67,8 +67,6 @@ constexpr i16 kCallY = 0xC8;  // swd3e
 constexpr i16 kSecondCallY = 0x154;
 constexpr int kEnemySlotRecord = 2;
 constexpr int kOrderTargetShift = 8;  // BattleState::enemyOrders: the high byte holds the bits, the low the target
-constexpr u16 kOrderTarget = 0xFF;
-constexpr u16 kOrderDrain = 0x2000;
 constexpr int kRunCommand = 0x11;
 constexpr i16 kRunWord = 2;
 constexpr int kEnemySkillX = 0x118;
@@ -2558,7 +2556,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
 
     if ((order >> kOrderTargetShift) != 0)
     {
-        battle.enemyTarget = order & kOrderTarget;
+        battle.enemyTarget = order & BattleState::OrderTargetMask;
     }
 
     const u8 level = this->party.roles[static_cast<std::size_t>(battle.partyRoles[0])].level;
@@ -2602,7 +2600,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
         }
     };
 
-    if (static_cast<i16>(order) < 0 || (order & (BattleState::OrderSpell | kOrderDrain)) != 0)
+    if (static_cast<i16>(order) < 0 || (order & (BattleState::OrderSpell | BattleState::OrderDrain)) != 0)
     {
         if (battle.enemyAimsAtEnemies == 1)
         {
@@ -2624,7 +2622,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
             waitCast();
         }
 
-        if ((order & kOrderDrain) != 0)
+        if ((order & BattleState::OrderDrain) != 0)
         {
             unit.SetCommand(kEnemyDrainCommand);
             battle.darkenUnit = static_cast<i16>(enemy);

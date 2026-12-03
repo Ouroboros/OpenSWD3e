@@ -82,9 +82,58 @@ class BattleState
 public:
     static constexpr i32 InitialGaugeFull = 900;
     static constexpr u16 NoUnit = 0xFFFF;
-    static constexpr i32 EndCheckState = 0x63;
-    static constexpr u16 OrderSpell = 0x4000;
-    static constexpr u16 OrderPrepared = 0x8000;
+
+    // Values of `battleState` (turn, menu, list, waiting and battle-end states).
+    enum State : i32
+    {
+        MenuState = 1,  // command menu
+        ListState2 = 2,
+        TargetState = 3,
+        ListState4 = 4,
+        WaitState5 = 5,
+        LeaveState = 6,
+        TalkState = 7,
+        SkillListState = 8,
+        TurnState9 = 9,    // swd3e: prompts as TargetState
+        WaitStateA = 0xA,  // swd3e: 融合 places its escort (keys as WaitState5)
+        ListState1B = 0x1B,
+        WaitState1E = 0x1E,
+        WaitState29 = 0x29,  // swd3e
+        WaitState50 = 0x50,  // swd3e
+        EndBack = 0x60,      // BattleEndFrame states
+        EndGlow = 0x61,
+        EndCraft = 0x62,
+        EndCheckState = 0x63,
+        BattleWon = 0x63,
+        EndVictory = 0x64,
+        EndLevelUps = 0x65,
+        EndLoot = 0x66,
+        BattleLost = 0x67,
+        LostQuietly = 0x68,  // ends with frameResult 0 (retreat / quiet loss)
+        EndStats = 0x6E,
+        EndNewSpell = 0x6F,
+        EndSpecials = 0x70,
+        EndMastery = 0x71,
+        CloseMenuState = 0xC8,
+    };
+
+    // Bits of `enemyOrders` (low byte: target, high bits: flags).
+    enum EnemyOrderBit : u16
+    {
+        OrderTargetMask = 0xFF,
+        OrderDrain = 0x2000,
+        OrderSpell = 0x4000,
+        OrderPrepared = 0x8000,
+    };
+
+    // Bits of `retreat`.
+    enum RetreatBit : u16
+    {
+        RetreatMark = 0x4000,
+        RetreatRoles = 0x7FFF,
+        Retreating = 0x8000,
+    };
+
     static constexpr u16 TalkCountdown = 0x7FFF;
     static constexpr i32 FacingPanel = 0x80;
     static constexpr u16 GrayBandCloses = 2;
@@ -165,22 +214,9 @@ public:
     static constexpr u16 ShowNow = 0x64;   // BattleState::levelUpFrames: the new values show at once
     static constexpr u16 RollStart = 0x1E;
     static constexpr i32 MenuOpened = 6;  // the confirm key of the menu
-    static constexpr i32 BattleWon = 0x63;
-    static constexpr i32 BattleLost = 0x67;
-    static constexpr i32 LostQuietly = 0x68;  // a battle state that ends with frameResult 0
-    static constexpr i32 WaitState5 = 5;
-    static constexpr i32 WaitState1E = 0x1E;
-    static constexpr i32 WaitState29 = 0x29;  // swd3e
-    static constexpr i32 WaitState50 = 0x50;  // swd3e
-    static constexpr i32 WaitStateA = 0xA;    // swd3e: 融合 places its escort (the keys as state 5)
-    static constexpr i32 TurnState9 = 9;      // swd3e: prompts as kTurnState
     static constexpr int TurnPointer = 0x238F;
     static constexpr int NoTurnPointer = 0x2393;
-    static constexpr i32 ListState2 = 2;
-    static constexpr i32 ListState4 = 4;
-    static constexpr i32 ListState1B = 0x1B;
     static constexpr u16 NoPanelRole = 0xFFFF;
-    static constexpr i32 MenuState = 1;          // the command menu
     static constexpr i32 MenuFixedCommands = 5;  // before the accessory commands
     static constexpr i32 MenuStepMost = 10;
     static constexpr i32 GatheringCommands = 2;  // the role that took 蓄勁 has commands 1 and 2
@@ -188,10 +224,7 @@ public:
     static constexpr u16 GatherCommand = 0x27;      // 蓄勁: below kGatherLeast percent the command is off
     static constexpr u16 StrikeBackCommand = 0x28;  // 逆攻 (釋放 while the meter shows)
     static constexpr u16 FuseCommand = 0x29;        // 融合: off without escorts
-    static constexpr i32 TargetState = 3;           // battle states of the menu
-    static constexpr i32 TalkState = 7;
-    static constexpr i32 SkillListState = 8;
-    static constexpr i32 SpellCommand = 2;  // the menu commands that open a list
+    static constexpr i32 SpellCommand = 2;          // the menu commands that open a list
     static constexpr i32 ItemCommand = 3;
     static constexpr i32 SkillCommand = 4;
     static constexpr u16 NoTalkRole = 0xFFFF;
@@ -208,21 +241,11 @@ public:
     static constexpr int FuseCategory = 3;  // the object categories of SelectObject for 融合 and 誘餌
     static constexpr int BaitCategory = 6;
     static constexpr i32 LeaveCommand = 0x11;
-    static constexpr i32 LeaveState = 6;
     static constexpr i32 GroupAttackCommand = 0x18;  // 群攻 (AccessoryKind::GroupAttack): aims at the whole enemy side
     static constexpr int RefusalMessageFlags = BattleMessage::BlackBar | BattleMessage::Centered;
     static constexpr i32 TalkOrder = 0x63;
-    static constexpr i32 EndCraft = 0x62;  // battle states of the end
-    static constexpr i32 EndVictory = 0x64;
-    static constexpr i32 EndLevelUps = 0x65;
-    static constexpr i32 EndLoot = 0x66;
-    static constexpr i32 EndStats = 0x6E;
-    static constexpr i32 EndNewSpell = 0x6F;
-    static constexpr i32 EndSpecials = 0x70;
-    static constexpr i32 EndMastery = 0x71;
     static constexpr i32 EndMessageFrames = 0x14;
     static constexpr i16 LearnedPose = 4;  // the pose of a learned skill (0x00471B93, 0x00475FAC, 0x0047606C)
-    static constexpr u16 RetreatMark = 0x4000;
     static constexpr std::size_t TextBytes = 64;
     static constexpr u16 DefaultLevelCap = 0x3C;
     static constexpr int FieldHeight = 0x180;  // the rows of the battle field above the panels
@@ -280,14 +303,17 @@ public:
     // BattleState::panelFlags bits.
     enum PanelFlag : i32
     {
+        BackgroundPanel = 1,
         AbsolutePactPanel = 2,    // 絕對靈契: toggled with sureAbsorb by the debug key Ctrl+F2; never read
-        EscortReturnedPanel = 4,  // an escort was sent back (ConfirmEscort)
+        EscortReturnedPanel = 4,  // an escort was sent back (ConfirmEscort) / no escort comes on
         QuietLossPanel = 8,       // the battle ends with frameResult 0 even when lost (CheckBattleEnd)
-        QuakingPanel = 0x100,     // the screen quakes all the time (QuakeFrame)
+        LostPanel = 0x10,
         ResistancePanel = 0x20,
+        UnkPanel40 = 0x40,         // set by FightTalk::TalkPanel40 (swd32: no first strike)
+        QuakingPanel = 0x100,      // the screen quakes all the time (QuakeFrame)
         NoRetreat = 0x200,         // the party cannot retreat
-        NoHitCancelPanel = 0x800,  // swd3e: no hit number is taken back (CancelHitNumber)
         MusicGiven = 0x400,        // swd3e: a battle talk set the battle music (BattleIntro keeps it, then clears this)
+        NoHitCancelPanel = 0x800,  // swd3e: no hit number is taken back (CancelHitNumber)
     };
 
     // Bits of spellStage.
