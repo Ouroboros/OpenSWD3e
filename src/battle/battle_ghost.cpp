@@ -47,7 +47,6 @@ constexpr int kThirdMode = 1;   // ChooseGhostSkillOf: the third fed skill
 constexpr int kHealMode = 2;    // one of the first two of kind 4
 constexpr int kAttackMode = 3;  // one of the first two of kind 8 or 0x10
 constexpr std::size_t kClearedName = 0x10;
-constexpr u16 kGhostHeal = 0x237E;  // the spirit gain number
 constexpr int kSkillCommand = 2;
 constexpr u16 kWalkingFlags = 0x18;      // UnitCommand::flags (StepsIn | 0x10): the ghost walks to the target to attack
 constexpr int kSpendShare = 40;          // SpendGhostSpirit: below 40 percent of the cost the ghost does nothing
@@ -198,7 +197,7 @@ int BattleRole::RestoreGhostSpirit(BattleServices& services)
 
     const int gain = static_cast<i16>(services.random.Below(kRestoreRoll) + kRestoreBase) *
                      this->battleRecord->maxSpirit / BattleUnit::Percent;
-    this->PushTarget(kGhostHeal);
+    this->PushTarget(BattleUnit::SpiritGainTarget);
     this->SetDamageDigits(services, static_cast<i16>(gain));
     this->StepTargetCount(services, 1);
     this->Damage(services, 0, static_cast<i16>(gain), 0);

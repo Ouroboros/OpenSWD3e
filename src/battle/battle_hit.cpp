@@ -33,23 +33,9 @@ constexpr int kAllHitLeftX = 0xA0;  // HitAllFrame: the place of a picture witho
 constexpr int kAllHitRightX = 0x1E0;
 constexpr int kAllHitY = 0xEB;
 
-constexpr u16 kEnemyAttack = 1;  // EnemyActionFrame: the command A of the acting enemy
-constexpr u16 kEnemySpell = 2;
-constexpr u16 kEnemyDrain = 6;
-constexpr u16 kEnemySkill = 4;       // swd3e: the enemy's skill act (EnemySkillFrame)
-constexpr u16 kEnemyDefeatRole = 9;  // swd3e (swd32: 7)
-constexpr u16 kEnemyFadeOut = 0xA;
-constexpr u16 kEnemyFadeIn = 0xB;
-constexpr u16 kEnemyHide = 0xC;
-constexpr u16 kEnemyCall = 0xF;
-constexpr u16 kEnemyEscape = 0x11;
-constexpr u16 kEnemyDone = 100;
-constexpr u16 kEnemyWalk = 200;
-constexpr u16 kEnemyReturn = 300;
 constexpr i16 kDrainDark = -12;
 constexpr i32 kDefeatedUnitShift = 4;
 constexpr i16 kFadedWord = 8;
-constexpr int kAfterAttackCommand = 0x12C;
 constexpr u16 kCallStarted = 0x8000;
 constexpr u16 kCallCount = 0x7FFF;
 constexpr u16 kCallFrames = 0x19;
@@ -60,21 +46,16 @@ constexpr int kStealNoticeY = 0xA;
 constexpr i16 kStealNoticeFrames = 0x32;
 constexpr std::u8string_view kEnemyStoleFormat = u8"敵人成功偷走了[%s]";  // 0x004BF3A4
 constexpr std::u8string_view kEnemyStealFailed = u8"偷竊失敗";            // 0x004BF398
-constexpr u16 kEnrageHitPicture = 0x2389;                                 // the picture of the enrage damage
 constexpr i32 kSpellMusicFloor = 5;  // the battle music fades down to this during an enemy spell
 constexpr i16 kCallX = 0xF0;
 constexpr i16 kCallY = 0xC8;  // swd3e
 constexpr i16 kSecondCallY = 0x154;
 constexpr int kEnemySlotRecord = 2;
 constexpr int kOrderTargetShift = 8;  // BattleState::enemyOrders: the high byte holds the bits, the low the target
-constexpr int kRunCommand = 0x11;
 constexpr i16 kRunWord = 2;
 constexpr int kEnemySkillX = 0x118;
 constexpr i16 kEnemySkillFrames = 0x23;
-constexpr int kEnemySpellCommand = 2;
-constexpr int kEnemyDrainCommand = 6;
 constexpr i32 kLastAimedUnit = 0x14;
-constexpr int kStepHomeCommand = 0x12C;                    // CatchRoll 0: the enemy only shows its name and steps home
 constexpr u32 kUnaimedEffect = SkillScript::StoneAilment;  // an enemy does not aim at a unit with this effect
 constexpr u32 kTauntEffect = SkillScript::SleepAilment;    // the enemies aim past a role with it while others are free
 constexpr i32 kSameTargetLimit = 3;     // an enemy aims at the same role at most this many times in a row
@@ -1620,21 +1601,21 @@ int Game::EnemyActionFrame(int enemy, int target)
 
     switch (unit.GetCommandA())
     {
-        case kEnemyAttack:
+        case BattleUnit::AttackCommand:
             return this->EnemyAttackAction(enemy, unit, target);
 
-        case kEnemySpell:
+        case BattleUnit::SkillCommand:
             return this->EnemySpellAction(enemy, unit, target);
 
-        case kEnemySkill:
+        case BattleUnit::MagicAttackCommand:
             if (this->EnemySkillFrame(unit, this->battleRoles[at]) == 1)
             {
-                unit.SetCommand(kAfterAttackCommand);
+                unit.SetCommand(BattleUnit::ReturnCommand);
             }
 
             return 0;
 
-        case kEnemyDrain:
+        case BattleUnit::AbsorbCommand:
         {
             BattleRole& role = this->battleRoles[at];
 
@@ -1666,7 +1647,7 @@ int Game::EnemyActionFrame(int enemy, int target)
             return 1;
         }
 
-        case kEnemyDefeatRole:
+        case BattleUnit::DefeatCommand:
         {
             BattleRole& role = this->battleRoles[at];
 
@@ -1698,11 +1679,11 @@ int Game::EnemyActionFrame(int enemy, int target)
             return 1;
         }
 
-        case kEnemyFadeOut:
+        case BattleUnit::EnemyFadeOutCommand:
             unit.FadeMainOut(services);
             return 0;
 
-        case kEnemyFadeIn:
+        case BattleUnit::FadeInCommand:
             if (unit.DrawFadeIn(services, unit) != 1)
             {
                 return 0;
@@ -1714,7 +1695,7 @@ int Game::EnemyActionFrame(int enemy, int target)
             battle.enemyFaded = 1;
             return 1;
 
-        case kEnemyHide:
+        case BattleUnit::FadeOutCommand:
             if (unit.DrawFadeOut(services) != 1)
             {
                 return 0;
@@ -1733,10 +1714,10 @@ int Game::EnemyActionFrame(int enemy, int target)
 
             return 1;
 
-        case kEnemyCall:
+        case BattleUnit::SummonCommand:
             return this->CallEnemies(unit);
 
-        case kEnemyEscape:
+        case BattleUnit::LeaveCommand:
             if (unit.RunAway(services) != 1)
             {
                 return 0;
@@ -1750,14 +1731,14 @@ int Game::EnemyActionFrame(int enemy, int target)
             battle.enemyFaded = 1;
             return 1;
 
-        case kEnemyDone:
+        case BattleUnit::DoneCommand:
             return 1;
 
-        case kEnemyWalk:
+        case BattleUnit::WalkCommand:
             unit.WalkToTarget(services, this->battleRoles[at]);
             return 0;
 
-        case kEnemyReturn:
+        case BattleUnit::ReturnCommand:
             if (unit.ReturnHome(services, this->battleRoles[at], -1, 0) == 1)
             {
                 battle.darkenUnit = -1;
@@ -1870,7 +1851,7 @@ int Game::EnemyAttackAction(int enemy, BattleEnemy& unit, int target)
         battle.spiritDamage = 0;
         battle.darkenUnit = -1;
         role.ClearHitCancel();
-        unit.SetCommand(kAfterAttackCommand);
+        unit.SetCommand(BattleUnit::ReturnCommand);
 
         if (battle.stepInFelled != 1)
         {
@@ -1879,7 +1860,7 @@ int Game::EnemyAttackAction(int enemy, BattleEnemy& unit, int target)
 
         role.Stagger(battle);
         role.SetDamageDigits(services, battle.enrageDamage);
-        role.PushTarget(kEnrageHitPicture);
+        role.PushTarget(BattleUnit::DamageTarget);
         role.StepTargetCount(services, 1);
         role.Damage(services, battle.enrageDamage, 0, 0);
         battle.stepInFelled = 0;
@@ -2567,7 +2548,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
     if (caught == 1 && !this->config.noFleeing)
     {
         unit.Retarget(0);
-        unit.SetCommand(kRunCommand);
+        unit.SetCommand(BattleUnit::LeaveCommand);
         unit.SetFadeStep(kRunWord);
         return;
     }
@@ -2575,7 +2556,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
     if (caught == 0)
     {
         unit.Retarget(0);
-        unit.SetCommand(kStepHomeCommand);
+        unit.SetCommand(BattleUnit::ReturnCommand);
         return;
     }
 
@@ -2616,7 +2597,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
 
         if ((order & BattleState::OrderSpell) != 0)
         {
-            unit.SetCommand(kEnemySpellCommand);
+            unit.SetCommand(BattleUnit::SkillCommand);
             battle.darkenUnit = static_cast<i16>(enemy);
             battle.skillNamePending[at] = 1;
             waitCast();
@@ -2624,7 +2605,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
 
         if ((order & BattleState::OrderDrain) != 0)
         {
-            unit.SetCommand(kEnemyDrainCommand);
+            unit.SetCommand(BattleUnit::AbsorbCommand);
             battle.darkenUnit = static_cast<i16>(enemy);
         }
 

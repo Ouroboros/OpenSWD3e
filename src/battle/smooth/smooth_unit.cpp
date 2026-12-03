@@ -30,7 +30,6 @@ namespace swd3e::smooth
 namespace
 {
 
-constexpr u32 kWalksHome = 4;  // accessoryCommands bit 2 (Steal): a party role walks home after its attack
 constexpr i32 kEnemyHomeAction = 0x24;
 constexpr u16 kSecondHomePose = 2;
 constexpr i16 kNumberFadeEnd = 0x30;
@@ -227,7 +226,7 @@ int UnitFrame::HomeAdvance(BattleServices& services, const BattleUnit& target, i
 
     if (unit.kind != 0)
     {
-        if ((unit.accessoryCommands & kWalksHome) == 0 &&
+        if ((unit.accessoryCommands & BattleUnit::WalksHome) == 0 &&
             (unit.command.flags & (UnitCommand::StepsIn | UnitCommand::WaitsToWalk)) == 0)
         {
             return 1;
@@ -395,7 +394,7 @@ int UnitFrame::HomeAdvance(BattleServices& services, const BattleUnit& target, i
         line = LineWalker{};
         pose = ActState{};
         act = ActState{};
-        unit.accessoryCommands &= ~kWalksHome;
+        unit.accessoryCommands &= ~BattleUnit::WalksHome;
         return 1;
     }
 

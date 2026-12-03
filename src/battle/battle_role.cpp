@@ -154,15 +154,6 @@ constexpr float kFuryScale = 41.0F;                // 0x004AAE50
 constexpr u16 kRegenerateDelay = 6;
 
 // UseAccessorySkill: the accessoryCommands bit of each accessory kind (RepeatAttack is BattleRole::RepeatAttackBit).
-constexpr u32 kAccessoryBit16 = 0x2;
-constexpr u32 kAccessoryBit17 = 0x4;
-constexpr u32 kAccessoryBit18 = 0x8;
-constexpr u32 kAccessoryBit19 = 0x10;
-constexpr u32 kAccessoryBit1A = 0x20;
-constexpr u32 kAccessoryBit1B = 0x40;
-constexpr u32 kAccessoryBit1D = 0x100;
-constexpr u32 kAccessoryBit1E = 0x200;
-constexpr u32 kStrikeBackTaken = 0x400;  // swd3e: the armed StrikeBack taken as command A (write only)
 constexpr u32 kStrikeBackArmed = 0x100;  // swd3e: BattleUnit::StrikeBackArmed
 constexpr u16 kAccessoryStep = 5;        // the proficiency steps of an accessory command
 constexpr u16 kDrainStep = 0xC;          // the proficiency the life-drain accessory gains from a drain
@@ -1523,36 +1514,36 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
 
         case AccessoryKind::Thunder:
             this->commandA = 0;
-            this->accessoryCommands |= kAccessoryBit16;
+            this->accessoryCommands |= BattleUnit::AccessoryBit16;
             this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UsesAccessory);
             this->commandB = kind;
             break;
 
         case AccessoryKind::Steal:
             this->commandA = kind;
-            this->accessoryCommands |= kAccessoryBit17;
+            this->accessoryCommands |= BattleUnit::AccessoryBit17;
             break;
 
         case AccessoryKind::GroupAttack:
-            this->accessoryCommands |= kAccessoryBit18;
+            this->accessoryCommands |= BattleUnit::AccessoryBit18;
             this->commandA = kind;
             this->AccessoryProficiency(kind, proficiency);
             break;
 
         case AccessoryKind::Control:
             this->commandA = 0;
-            this->accessoryCommands |= kAccessoryBit19;
+            this->accessoryCommands |= BattleUnit::AccessoryBit19;
             this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UsesAccessory);
             this->commandB = kind;
             break;
 
         case AccessoryKind::SureHit:
             this->commandA = kind;
-            this->accessoryCommands |= kAccessoryBit1A;
+            this->accessoryCommands |= BattleUnit::AccessoryBit1A;
             break;
 
         case AccessoryKind::Throw:
-            this->accessoryCommands |= kAccessoryBit1B;
+            this->accessoryCommands |= BattleUnit::AccessoryBit1B;
             this->commandA = kind;
             this->AccessoryProficiency(kind, proficiency);
             break;
@@ -1564,12 +1555,12 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
 
         case AccessoryKind::BreakJade:
             this->commandA = kind;
-            this->accessoryCommands |= kAccessoryBit1D;
+            this->accessoryCommands |= BattleUnit::AccessoryBit1D;
             break;
 
         case AccessoryKind::RefineTalisman:
             this->commandA = kind;
-            this->accessoryCommands |= kAccessoryBit1E;
+            this->accessoryCommands |= BattleUnit::AccessoryBit1E;
             break;
 
         case AccessoryKind::MouseHammer:
@@ -1619,7 +1610,7 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
             {
                 this->equipmentFlags &= ~kStrikeBackArmed;
                 this->commandA = kind;
-                this->accessoryCommands |= kStrikeBackTaken;
+                this->accessoryCommands |= BattleUnit::StrikeBackTaken;
             }
             else
             {

@@ -834,10 +834,8 @@ int Game::YinYangAttack(int role)
 {
     constexpr int kYinYangScale = 0x960;  // YinYangAttack (swd3e): the damage in percent of the proficiency
     constexpr int kYinYangBase = 100;
-    constexpr i32 kYinYangAct = 0x1775;  // the act after the cast pose
-    constexpr u16 kYinYangHitPicture = 0x2389;
+    constexpr i32 kYinYangAct = 0x1775;   // the act after the cast pose
     constexpr i32 kYinYangMost = 0x270F;  // the number shown is at most 9999
-    constexpr u8 kYinYangDefeatPose = 6;
 
     BattleState& battle = this->battleState;
     BattleServices& services = this->battleServices;
@@ -867,7 +865,7 @@ int Game::YinYangAttack(int role)
         }
 
         battle.lastDamage = battle.hitDamage;
-        enemy.PushTarget(kYinYangHitPicture);
+        enemy.PushTarget(BattleUnit::DamageTarget);
         const bool healed = yang ? enemy.ObjectYang() == 1 : enemy.ObjectYang() == 0;
 
         if (healed)
@@ -893,7 +891,7 @@ int Game::YinYangAttack(int role)
             battle.lastFelled = static_cast<u16>(index);
             battle.felledUnits[index] = static_cast<i32>(index);
             battle.flashing = 1;
-            enemy.SetDefeatPose(kYinYangDefeatPose);
+            enemy.SetDefeatPose(BattleUnit::FadePose);
             std::fill_n(
                 this->drawSurface,
                 static_cast<std::size_t>(Display::Width) * Display::Height,

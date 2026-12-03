@@ -66,12 +66,15 @@ public:
 
     static constexpr std::size_t ExtraActs = 5;
     static constexpr u16 ThrownObject = 0x300;
+
     // ListObject flags.
-    static constexpr u16 ShownObject = 0x8000;
-    static constexpr u16 CostlyObject = 0x4000;
-    static constexpr u16 MoreCostlyObject = 0x2000;  // swd3e: the cost is a third more (its third use)
-    static constexpr u32 RepeatAttackBit =
-        1;  // accessoryCommands bit 0: the attack repeats extraAttacks times (skill 0x15)
+    enum ListObjectFlag : u16
+    {
+        MoreCostlyObject = 0x2000,  // swd3e: the cost is a third more (its third use)
+        CostlyObject = 0x4000,
+        ShownObject = 0x8000,
+    };
+
     static constexpr i32 AbsorbTint = 5;
     // SwarmSpellFrame: where the swarm acts start around the role, by their number (0x004BF9B0, 0x004BF9C0).
     static constexpr std::array<i16, 8> SwarmOffsetX = {0, 0, -120, 120, -70, 70, -70, 70};

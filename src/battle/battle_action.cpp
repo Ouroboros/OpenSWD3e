@@ -13,45 +13,6 @@ namespace swd3e
 namespace
 {
 
-constexpr u16 kReleaseControl = 0x63;  // RoleActionFrame: the command A of the acting role
-constexpr u16 kDoneCommand = 0x64;
-constexpr u16 kReturnCommand = 0x12C;
-constexpr u16 kChargeCommand = 0x190;
-constexpr u16 kSwarmCommand = 0x192;
-constexpr u16 kComboCommand = 0x194;
-constexpr u16 kDrainSpellCommand = 0x195;
-constexpr u16 kBeamCommand = 0x196;
-constexpr u16 kLeapCommand = 0x199;
-constexpr u16 kMagicCommand = 0x1F4;
-constexpr int kSpellCommand = 2;
-constexpr int kItemCommand = 3;
-constexpr int kMagicAttackCommand = 4;
-constexpr int kGuardCommand = 5;
-constexpr int kAbsorbCommand = 6;
-constexpr int kDefeatCommand = 9;
-constexpr int kFadeInCommand = 0xB;
-constexpr int kFadeOutCommand = 0xC;
-constexpr int kThrowCommand = 0xD;
-constexpr int kCatchCommand = 0xE;
-constexpr int kEscortCommand = 0xF;
-constexpr int kLeaveCommand = 0x11;
-constexpr int kCoinCommand = 0x16;
-constexpr int kStealCommand = 0x17;
-constexpr int kPoseCommand = 0x18;
-constexpr int kControlCommand = 0x19;
-constexpr int kTimingCommand = 0x1A;
-constexpr int kDirectCommand = 0x1B;
-constexpr int kHideCommand = 0x1C;
-constexpr int kSlowCommand = 0x1D;
-constexpr int kTimerCommand = 0x1F;
-constexpr int kBarrierCommand = 0x20;
-constexpr int kKillCommand = 0x21;
-constexpr int kRouletteCommand = 0x25;
-constexpr int kCastCommand26 = 0x26;  // casts at the role itself (kCast26, kCast27)
-constexpr int kCastCommand27 = 0x27;
-constexpr int kMeterCommand = 0x28;
-constexpr int kObjectFormCommand = 0x29;
-constexpr int kSealCommand = 0x50;
 constexpr i32 kCast26 = 0x17BB;
 constexpr i32 kCast27 = 0x17BF;
 constexpr i32 kMeterCast = 0x1776;         // command 0x28: the meter shown
@@ -60,13 +21,10 @@ constexpr int kSealCategory = 6;           // the item category command 0x50 use
 constexpr i16 kAbsorbFailedCause = 0xF;    // the enrage cause of a failed taking
 constexpr i32 kMusicFloor = 5;             // the lowest level the battle music sinks to while a role casts
 constexpr int kSpellEnrageEvent = 2;       // CountEnrageEvent of a spell on an enemy
-constexpr u8 kCastDefeatPose = 0x10;       // the defeat pose of a cast with CommandDefeatsAll
 constexpr i32 kRetreatedStatus = 0x2000;   // a role that retreated
 constexpr i32 kGhostAloneStatus = 0x5008;  // the talisman ghost when role 0 retreated
 constexpr int kRouletteX = 0x168;
 constexpr int kRouletteY = 0x64;
-constexpr u16 kRouletteTarget = 0x2389;
-constexpr u16 kRouletteTreasure = 0x25;  // the treasure kind of the roulette (AddTreasureExperience)
 constexpr u16 kRoulettePoints = 5;
 constexpr i32 kRouletteSetUp = 0x40000000;  // BattleState::timerAttack while the roulette runs
 constexpr i32 kRouletteStopped = 0x20000000;
@@ -76,21 +34,13 @@ constexpr i16 kTreasureFrames = 0x28;
 constexpr std::u8string_view kTreasureGrown = u8"龍颿法寶升級";  // 0x004BF388
 constexpr int kListedCategory = 4;         // the item category a direct attack uses its object from (UseSelectedItem)
 constexpr i32 kKillBoomerangAct = 0x1C87;  // swd3e: the act command 0x21 throws (BoomerangFrame)
-constexpr int kSelfDamageCommand = 0x22;
-constexpr int kSelfSpiritCommand = 0x23;
-constexpr int kSelfStaminaCommand = 0x24;
-constexpr int kAfterAction = 0x12C;
 constexpr i32 kHitPoints = 2;
 constexpr i32 kDefeatPoints = 5;
 constexpr i16 kDarkTint = -12;
 constexpr int kSlotRecordEnemy = 2;
-constexpr u16 kVampireDrain = 8;  // BattleUnit::DrainKind
-constexpr u16 kVampireRing = 0x38;
 constexpr u16 kVampireStep = 5;
-constexpr u16 kVampireKind = 0x38;  // the accessory kind of 吸血鬼指環 (AccessoryKind::LifeDrain)
 constexpr i32 kTenthPercent = 10;
 constexpr i32 kPercent = 100;
-constexpr u16 kVampireTarget = 0x237D;
 constexpr u16 kVampireDelay = 8;
 constexpr i32 kComboStarted = 1;  // BattleState::unk53BF2C
 constexpr i32 kComboRunning = 2;
@@ -119,13 +69,8 @@ constexpr int kQueueSlots = 8;
 constexpr int kSpellCast = 0x1965;  // the cast acts of the accessory commands (CastAt)
 constexpr int kSlowCast = 0x1791;
 constexpr int kSelfCast = 0x17B7;
-constexpr u16 kHideAccessory = 0x1C;
-constexpr u16 kSlowAccessory = 0x1D;
-constexpr u16 kBarrierAccessory = 0x20;
-constexpr u16 kKillAccessory = 0x21;
 constexpr u32 kBuffTurnsScale = 4;
 constexpr u8 kBuffTurnsBase = 2;
-constexpr u8 kKilledPose = 7;
 constexpr u16 kPoseHit = 0x8000;  // BattleRole::AttackPose: the cast act once the act strikes
 constexpr u16 kPoseAct = 0x7FFF;
 constexpr u16 kPoseDone = 2;
@@ -325,13 +270,13 @@ int Game::RoleSpecialFrame(BattleRole& unit, int role, int target, u16 command)
         {
             battle.hitDamage = -1;
             this->RoleDefeated(target);
-            unit.SetCommand(kAfterAction);
+            unit.SetCommand(BattleUnit::ReturnCommand);
             this->AddSpecialPoints(role, kDefeatPoints);
         }
 
         battle.hitDamage = 0;
         unit.AddFury(this->battleServices, 0);
-        unit.SetCommand(kAfterAction);
+        unit.SetCommand(BattleUnit::ReturnCommand);
         return 0;
     };
 
@@ -349,7 +294,7 @@ int Game::RoleSpecialFrame(BattleRole& unit, int role, int target, u16 command)
 
     switch (command)
     {
-        case kReturnCommand:
+        case BattleUnit::ReturnCommand:
             if (unit.ReturnHome(services, this->AimedUnit(target), -1, 0) != 1)
             {
                 return 0;
@@ -358,10 +303,10 @@ int Game::RoleSpecialFrame(BattleRole& unit, int role, int target, u16 command)
             battle.darkenUnit = -1;
             return 1;
 
-        case kChargeCommand:
+        case BattleUnit::ChargeCommand:
             return landed(unit.ChargeAttackFrame(services, enemy, 0));
 
-        case kSwarmCommand:
+        case BattleUnit::SwarmCommand:
             this->DarkenForCommand();
             battle.darkenByTint = 1;
 
@@ -373,16 +318,16 @@ int Game::RoleSpecialFrame(BattleRole& unit, int role, int target, u16 command)
             this->AddSpecialPoints(role, kHitPoints);
             return damage();
 
-        case kComboCommand:
+        case BattleUnit::ComboCommand:
             return this->ComboFrame(unit, role, target);
 
-        case kDrainSpellCommand:
+        case BattleUnit::DrainSpellCommand:
             return landed(this->DrainSpellFrame(unit, enemy));
 
-        case kBeamCommand:
+        case BattleUnit::BeamCommand:
             return landed(unit.BeamSpellFrame(services, enemy));
 
-        case kLeapCommand:
+        case BattleUnit::LeapCommand:
             if (unit.LeapSpellFrame(services, enemy) != 1)
             {
                 return 0;
@@ -399,11 +344,11 @@ int Game::RoleSpecialFrame(BattleRole& unit, int role, int target, u16 command)
 
             battle.hitDamage = 0;
             battle.darkenUnit = -1;
-            unit.SetCommand(kAfterAction);
+            unit.SetCommand(BattleUnit::ReturnCommand);
             unit.AddFury(services, 0);
             return 1;
 
-        case kMagicCommand:
+        case BattleUnit::MagicCommand:
             this->LowerBattleMusic();
 
             if (unit.MagicFrame(services, enemy) != 1)
@@ -416,7 +361,7 @@ int Game::RoleSpecialFrame(BattleRole& unit, int role, int target, u16 command)
             this->RoleHitLanded(target);
             battle.hitDamage = 0;
             unit.AddFury(services, 0);
-            unit.SetCommand(kAfterAction);
+            unit.SetCommand(BattleUnit::ReturnCommand);
             return 0;
 
         default:
@@ -473,7 +418,7 @@ int Game::ComboFrame(BattleRole& unit, int role, int target)
     {
         battle.hitDamage = -1;
         this->RoleDefeated(target);
-        unit.SetCommand(kAfterAction);
+        unit.SetCommand(BattleUnit::ReturnCommand);
         this->AddSpecialPoints(role, kDefeatPoints);
     }
 
@@ -482,7 +427,7 @@ int Game::ComboFrame(BattleRole& unit, int role, int target)
     battle.grayBand = 0;
     battle.grayBandShown = 0;
     unit.AddFury(this->battleServices, 0);
-    unit.SetCommand(kAfterAction);
+    unit.SetCommand(BattleUnit::ReturnCommand);
 
     for (u32 index = 0; index < battle.roleCount; ++index)
     {
@@ -515,13 +460,13 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
         case BattleUnit::AttackCommand:
             return this->RoleAttackFrame(unit, target);
 
-        case kSpellCommand:
+        case BattleUnit::SkillCommand:
             return this->RoleSpellFrame(unit, role, target);
 
-        case kItemCommand:
+        case BattleUnit::ItemCommand:
             return this->RoleItemFrame(unit, role, target);
 
-        case kMagicAttackCommand:
+        case BattleUnit::MagicAttackCommand:
         {
             BattleEnemy& enemy = this->battleEnemies[at];
             this->LowerBattleMusic();
@@ -538,28 +483,28 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             {
                 battle.hitDamage = -1;
                 this->RoleDefeated(target);
-                unit.SetCommand(kAfterAction);
+                unit.SetCommand(BattleUnit::ReturnCommand);
                 this->AddSpellPoints(role, kDefeatPoints);
             }
 
             this->RestoreBattleMusic();
             battle.hitDamage = 0;
             unit.AddFury(services, 0);
-            unit.SetCommand(kAfterAction);
+            unit.SetCommand(BattleUnit::ReturnCommand);
             return 0;
         }
 
-        case kGuardCommand:
+        case BattleUnit::GuardCommand:
             battle.darkenUnit = -1;
             return 1;
 
-        case kAbsorbCommand:
+        case BattleUnit::AbsorbCommand:
             return this->AbsorbFrame(unit, target, false);
 
-        case kSealCommand:
+        case BattleUnit::SealCommand:
             return this->AbsorbFrame(unit, target, true);
 
-        case kDefeatCommand:
+        case BattleUnit::DefeatCommand:
         {
             BattleEnemy& enemy = this->battleEnemies[at];
 
@@ -579,10 +524,10 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             return 1;
         }
 
-        case kFadeInCommand:
-        case kFadeOutCommand:
+        case BattleUnit::FadeInCommand:
+        case BattleUnit::FadeOutCommand:
         {
-            const bool fadeIn = command == kFadeInCommand;
+            const bool fadeIn = command == BattleUnit::FadeInCommand;
 
             if ((fadeIn ? unit.DrawFadeIn(services, unit) : unit.DrawFadeOut(services)) != 1)
             {
@@ -596,10 +541,10 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             return 1;
         }
 
-        case kThrowCommand:
+        case BattleUnit::ThrowTalismanCommand:
             return this->ThrowTalismanFrame(unit, role, target);
 
-        case kCatchCommand:
+        case BattleUnit::CatchCommand:
             if (battle.pushFrames == 0)
             {
                 this->DarkenForCommand();
@@ -618,28 +563,28 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             battle.undarkening = 1;
             return 1;
 
-        case kEscortCommand:
+        case BattleUnit::SummonCommand:
             return this->SummonEscortFrame(unit, role);
 
-        case kLeaveCommand:
+        case BattleUnit::LeaveCommand:
             return this->RetreatCommandFrame(unit, role);
 
-        case kCoinCommand:
+        case BattleUnit::ThunderCommand:
             return this->CoinTossFrame(role);
 
-        case kStealCommand:
+        case BattleUnit::StealCommand:
             return this->StealFrame(unit, target);
 
-        case kPoseCommand:
+        case BattleUnit::GroupAttackCommand:
             return this->PoseSweepFrame(unit);
 
-        case kControlCommand:
+        case BattleUnit::ControlCommand:
             return this->ControlFrame(unit, role, target);
 
-        case kTimingCommand:
+        case BattleUnit::SureHitCommand:
             return this->TimingAttackFrame(unit, target);
 
-        case kDirectCommand:
+        case BattleUnit::ThrowCommand:
         {
             BattleEnemy& enemy = this->battleEnemies[at];
 
@@ -660,15 +605,15 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             return 1;
         }
 
-        case kHideCommand:
-        case kSlowCommand:
-        case kBarrierCommand:
+        case BattleUnit::InvisibilityCommand:
+        case BattleUnit::BreakJadeCommand:
+        case BattleUnit::BarrierCommand:
             return this->AccessoryBuffFrame(unit, target, command);
 
-        case kTimerCommand:
+        case BattleUnit::MouseHammerCommand:
             return this->TimerAttackFrame(unit, target);
 
-        case kKillCommand:
+        case BattleUnit::DismantleCommand:
         {
             BattleEnemy& enemy = this->battleEnemies[at];
 
@@ -686,9 +631,12 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
                 return 1;
             }
 
-            if (RollChance(this->random, unit.AccessoryProficiency(kKillAccessory, this->ProficiencyList())))
+            if (RollChance(
+                    this->random,
+                    unit.AccessoryProficiency(static_cast<u16>(AccessoryKind::Dismantle), this->ProficiencyList())
+                ))
             {
-                enemy.SetDefeatPose(kKilledPose);
+                enemy.SetDefeatPose(BattleUnit::QuartersPose);
                 enemy.StartDefeat(1);
                 this->RoleDefeated(target);
             }
@@ -696,17 +644,17 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             return 1;
         }
 
-        case kSelfDamageCommand:
-        case kSelfSpiritCommand:
-        case kSelfStaminaCommand:
+        case BattleUnit::FocusCommand:
+        case BattleUnit::RecoverSpiritCommand:
+        case BattleUnit::MeditateCommand:
             return this->SelfHitFrame(unit, command);
 
-        case kRouletteCommand:
+        case BattleUnit::RouletteCommand:
             return this->RouletteFrame(unit, target);
 
-        case kCastCommand26:
-        case kCastCommand27:
-            if (unit.CastAt(services, unit, command == kCastCommand26 ? kCast26 : kCast27) != 1)
+        case BattleUnit::CastCommand26:
+        case BattleUnit::CastCommand27:
+            if (unit.CastAt(services, unit, command == BattleUnit::CastCommand26 ? kCast26 : kCast27) != 1)
             {
                 return 0;
             }
@@ -714,10 +662,10 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             battle.darkenUnit = -1;
             return 1;
 
-        case kMeterCommand:
+        case BattleUnit::StrikeBackCommand:
             return this->MeterAttackFrame(unit, target);
 
-        case kObjectFormCommand:
+        case BattleUnit::FuseCommand:
         {
             BattleRole& other = this->battleRoles[at];
 
@@ -734,7 +682,7 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             return 1;
         }
 
-        case kReleaseControl:
+        case BattleUnit::ReleaseControlCommand:
         {
             BattleEnemy& controlled =
                 this->battleEnemies[static_cast<std::size_t>(static_cast<i16>(battle.controlledEnemy))];
@@ -748,7 +696,7 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             return 1;
         }
 
-        case kDoneCommand:
+        case BattleUnit::DoneCommand:
             return 1;
 
         default:
@@ -791,7 +739,7 @@ int Game::RoleAttackFrame(BattleRole& unit, int target)
     if (battle.enemiesUnhurt == 0 && aimed.Damage(services, battle.hitDamage, 0, 0) == 1)
     {
         this->RoleDefeated(target);
-        unit.SetCommand(kAfterAction);
+        unit.SetCommand(BattleUnit::ReturnCommand);
     }
 
     if (battle.atParty != 0)
@@ -799,9 +747,11 @@ int Game::RoleAttackFrame(BattleRole& unit, int target)
         this->ApplyDrain(battle.hitDamage, unit, enemy);
     }
 
-    if (unit.DrainKind() == kVampireDrain)
+    if (unit.DrainKind() == BattleUnit::DrainedLife)
     {
-        const i32 share = static_cast<u16>(unit.AccessoryProficiency(kVampireRing, this->ProficiencyList()));
+        const i32 share = static_cast<u16>(
+            unit.AccessoryProficiency(static_cast<u16>(AccessoryKind::LifeDrain), this->ProficiencyList())
+        );
         const i32 tenth = battle.hitDamage * kTenthPercent / kPercent;
 
         if (battle.atParty != 0)
@@ -813,7 +763,7 @@ int Game::RoleAttackFrame(BattleRole& unit, int target)
         {
             battle.lastDamage = 0;
             battle.hitDamage = tenth + (battle.hitDamage - tenth) * share / kPercent;
-            unit.PushTarget(kVampireTarget);
+            unit.PushTarget(BattleUnit::HealTarget);
             battle.hitDamage = -battle.hitDamage;
             unit.SetDamageDigits(services, battle.hitDamage);
             unit.Damage(services, battle.hitDamage, 0, 0);
@@ -821,7 +771,7 @@ int Game::RoleAttackFrame(BattleRole& unit, int target)
             unit.StepTargetCount(services, 1);
         }
 
-        unit.StepAccessoryCounters(this->ProficiencyList(), kVampireKind, kVampireStep);
+        unit.StepAccessoryCounters(this->ProficiencyList(), static_cast<u16>(AccessoryKind::LifeDrain), kVampireStep);
     }
 
     if (battle.atParty == 0)
@@ -832,7 +782,7 @@ int Game::RoleAttackFrame(BattleRole& unit, int target)
     battle.hitDamage = 0;
     battle.staminaDamage = 0;
     battle.spiritDamage = 0;
-    unit.SetCommand(kAfterAction);
+    unit.SetCommand(BattleUnit::ReturnCommand);
     return 0;
 }
 
@@ -868,7 +818,7 @@ void Game::DefeatAllByCast(BattleRole& unit)
         {
             battle.felledUnits[index] = static_cast<i32>(index);
             enemy.StartDefeat(1);
-            enemy.SetDefeatPose(kCastDefeatPose);
+            enemy.SetDefeatPose(BattleUnit::FlightPose);
         }
     }
 }
@@ -983,7 +933,7 @@ int Game::RoleSpellFrame(BattleRole& unit, int role, int target)
         battle.undarkening = 1;
     }
 
-    unit.SetCommand(kAfterAction);
+    unit.SetCommand(BattleUnit::ReturnCommand);
     this->TryRetreat(role);
     return 0;
 }
@@ -1035,7 +985,7 @@ int Game::RoleItemFrame(BattleRole& unit, int role, int target)
         battle.undarkening = 1;
     }
 
-    unit.SetCommand(kAfterAction);
+    unit.SetCommand(BattleUnit::ReturnCommand);
     this->TryRetreat(role);
     return 0;
 }
@@ -1471,7 +1421,7 @@ int Game::StealFrame(BattleRole& unit, int target)
         );
     }
 
-    unit.SetCommand(kAfterAction);
+    unit.SetCommand(BattleUnit::ReturnCommand);
     return 0;
 }
 
@@ -1610,7 +1560,7 @@ int Game::TimingAttackFrame(BattleRole& unit, int target)
     auto end = [&unit, &battle, &hud, &setLow]
     {
         unit.ClearStatus(kComboStill);
-        unit.SetCommand(kAfterAction);
+        unit.SetCommand(BattleUnit::ReturnCommand);
         hud.timingHit = 0;
         battle.timingBarShown = 0;
         setLow(hud.numberFont, 0);
@@ -1699,32 +1649,32 @@ int Game::AccessoryBuffFrame(BattleRole& unit, int target, int command)
         skill.turns = static_cast<u8>(kBuffTurnsScale * proficiency / kPercent + kBuffTurnsBase);
     };
 
-    if (command == kSlowCommand)
+    if (command == BattleUnit::BreakJadeCommand)
     {
         if (unit.CastAt(services, enemy, kSlowCast) != 1)
         {
             return 0;
         }
 
-        buff(kSlowAccessory, SkillScript::AttackDown);
+        buff(static_cast<u16>(AccessoryKind::BreakJade), SkillScript::AttackDown);
         enemy.AddBuff(services, skill);
         enemy.Stagger(this->battleState);
         battle.darkenUnit = -1;
         return 1;
     }
 
-    if (unit.CastAt(services, unit, command == kHideCommand ? kSpellCast : kSelfCast) != 1)
+    if (unit.CastAt(services, unit, command == BattleUnit::InvisibilityCommand ? kSpellCast : kSelfCast) != 1)
     {
         return 0;
     }
 
-    if (command == kHideCommand)
+    if (command == BattleUnit::InvisibilityCommand)
     {
-        buff(kHideAccessory, SkillScript::Invisible);
+        buff(static_cast<u16>(AccessoryKind::Invisibility), SkillScript::Invisible);
     }
     else
     {
-        buff(kBarrierAccessory, SkillScript::Barrier);
+        buff(static_cast<u16>(AccessoryKind::Shield), SkillScript::Barrier);
     }
 
     unit.AddBuff(services, skill);
@@ -1807,14 +1757,14 @@ int Game::SelfHitFrame(BattleRole& unit, int command)
 
     switch (command)
     {
-        case kSelfDamageCommand:
+        case BattleUnit::FocusCommand:
             unit.SetDamageDigits(services, battle.lastDamage);
             unit.StepTargetCount(services, 1);
             unit.Damage(services, battle.lastDamage, 0, 0);
             battle.lastDamage = 0;
             break;
 
-        case kSelfSpiritCommand:
+        case BattleUnit::RecoverSpiritCommand:
             unit.SetDamageDigits(services, battle.spiritDamage);
             unit.StepTargetCount(services, 1);
             unit.Damage(services, 0, battle.spiritDamage, 0);
@@ -1884,7 +1834,7 @@ int Game::RouletteFrame(BattleRole& unit, int target)
     }
 
     BattleEnemy& enemy = this->battleEnemies[static_cast<std::size_t>(target)];
-    enemy.PushTarget(kRouletteTarget);
+    enemy.PushTarget(BattleUnit::DamageTarget);
     enemy.Stagger(this->battleState);
     enemy.SetDamageDigits(services, battle.hitDamage);
     enemy.StepTargetCount(services, 1);
@@ -1899,7 +1849,7 @@ int Game::RouletteFrame(BattleRole& unit, int target)
 
     if (unit.AddTreasureExperience(
             this->ProficiencyList(),
-            kRouletteTreasure,
+            static_cast<u16>(AccessoryKind::Roulette),
             static_cast<u16>(prize + kRoulettePoints)
         ) == 1)
     {
@@ -2423,7 +2373,7 @@ void Game::RoleAutoCommand(BattleRole& unit, int role)
     // swd3e: nothing sets guestControl).
     if (unit.LevelGapRoll(services, static_cast<u16>(levels / battle.enemyCount)) == 1 && !this->config.noFleeing)
     {
-        unit.SetCommand(kLeaveCommand);
+        unit.SetCommand(BattleUnit::LeaveCommand);
         return;
     }
 
@@ -2742,7 +2692,7 @@ void Game::RoleTakeOrder(BattleRole& unit, int role)
     battle.unk57725C = 0;
     unit.SetTarget(0);
 
-    if (command == kMagicAttackCommand)
+    if (command == BattleUnit::MagicAttackCommand)
     {
         unit.TakeMagicCommand();
     }

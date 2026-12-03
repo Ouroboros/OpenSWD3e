@@ -240,7 +240,6 @@ class BattleUnit
 
 public:
     static constexpr int Percent = 100;
-    static constexpr u16 WalkCommand = 0xC8;
     static constexpr u32 ObeyRoll = 100;
     static constexpr u32 AilmentRoll = 10;
     static constexpr i32 MaxHitDamage = 9999;
@@ -253,18 +252,71 @@ public:
     static constexpr int FillFury = -1;
     static constexpr i32 LowShare = 3;
     static constexpr u16 ShadowAction = 0x24;
-    static constexpr u32 StaggeringFlag = 0x80000000u;
-    static constexpr u32 Flag2BC0Blocked = 0x4000000;  // the unit does not stagger (swd3e)
-    static constexpr u32 Flag2BC0Poison = 0x20000000;  // a lasting poison holds (swd3e)
-    static constexpr u32 AttackDownIgnored = 0x100;    // accessoryCommands bit: AttackDown does not cut the attack
-    static constexpr int FadePan = 0x30;               // swd3e: every battle sound pans by 0x30 (swd32 0x10)
-    static constexpr int PanCentre = 0x140;            // the sound pans right from the middle of the 640-pixel screen
-    static constexpr int ShadowShare = 3;              // the shadow is a third of the picture height high
+
+    // Bits of BattleUnit::flag2BC0 (swd3e).
+    enum Flag2BC0 : u32
+    {
+        Flag2BC0Damage = 0x2000,       // set with StaggeringFlag when damage is pending
+        Flag2BC0Bit16 = 0x10000,       // defeat takes strong defeat action
+        Flag2BC0Unk17 = 0x20000,       // 0x004875E0
+        Flag2BC0Tinted = 0x80000,      // unit is drawn tinted (SetTinted / DrawTint)
+        Flag2BC0Ripple = 0x100000,     // unit's ripple runs (StartRipple)
+        Flag2BC0MagicWard = 0x800000,  // enrage 0x3F2: no element scaling, spells halved
+        Flag2BC0Blocked = 0x4000000,   // unit does not stagger
+        Flag2BC0Spell = 0x8000000,     // hit under DamageTransfer outside a cast spell
+        Flag2BC0Bit28 = 0x10000000,    // 0x0049B980
+        Flag2BC0Poison = 0x20000000,   // a lasting poison holds
+        StaggeringFlag = 0x80000000u,
+    };
+
+    // Bits of BattleUnit::accessoryCommands (each accessory kind's command flag).
+    enum AccessoryBit : u32
+    {
+        RepeatAttackBit = 1,   // bit 0: RepeatAttack (0x15)
+        AccessoryBit16 = 0x2,  // bit 1: Thunder (0x16)
+        AccessoryBit17 = 0x4,  // bit 2: Steal (0x17) / party role walks home after attack
+        WalksHome = 0x4,
+        AccessoryBit18 = 0x8,    // bit 3: GroupAttack (0x18)
+        AccessoryBit19 = 0x10,   // bit 4: Control (0x19)
+        AccessoryBit1A = 0x20,   // bit 5: SureHit (0x1A)
+        AccessoryBit1B = 0x40,   // bit 6: Throw (0x1B)
+        AccessoryBit1D = 0x100,  // bit 8: BreakJade (0x1D) / AttackDown does not cut attack
+        AttackDownIgnored = 0x100,
+        AccessoryBit1E = 0x200,   // bit 9: RefineTalisman (0x1E)
+        StrikeBackTaken = 0x400,  // bit 10: armed StrikeBack taken as command A (write only)
+    };
+
+    // Values of BattleUnit::defeatPose (DefeatFrame).
+    enum DefeatPose : u8
+    {
+        RisingPose = 1,
+        BurstPose = 2,
+        SplitRowsPose = 3,
+        SplitColumnsPose = 4,
+        FillPose = 5,
+        FadePose = 6,
+        QuartersPose = 7,
+        SweepPose = 8,
+        WavePose = 9,
+        BlueFillPose = 0xA,
+        SinkPose = 0xB,
+        ZoomPose = 0xC,
+        StripsPose = 0xD,
+        HalvesPose = 0xE,
+        SlidePose = 0xF,
+        FlightPose = 0x10,
+        HopPose = 0x32,
+        ProjectedPose = 0x33,
+        ParticlePose = 0x64,
+        BossPose = 0x65,
+    };
+
+    static constexpr int FadePan = 0x30;     // swd3e: every battle sound pans by 0x30 (swd32 0x10)
+    static constexpr int PanCentre = 0x140;  // the sound pans right from the middle of the 640-pixel screen
+    static constexpr int ShadowShare = 3;    // the shadow is a third of the picture height high
     static constexpr std::size_t ShadowShearShift = 2;
     static constexpr int ShadowTint = -6;
     static constexpr int InvisibleShadowTint = -1;
-    static constexpr u8 BlueFillPose = 0xA;
-    static constexpr u8 BurstPose = 2;
     static constexpr int ZoomUnit = 0x400;
     static constexpr i32 DrainTint = 5;
     static constexpr i32 Wobbles = 6;
@@ -362,28 +414,51 @@ public:
     // BattleUnit::commandA / commandB values: the commands RoleActionFrame and EnemyActionFrame dispatch on.
     enum Command : u16
     {
-        AttackCommand = 1,       // the attack (ChooseAttack; fades in with action 0x28)
-        SkillCommand = 2,        // a skill or a spell (LoadSkillAction, ChooseCommand)
-        ItemCommand = 3,         // an item (RoleItemFrame)
-        MagicAttackCommand = 4,  // a role's magic attack (MagicAttackFrame); an enemy's skill act (EnemySkillFrame),
-                                 // which takes the anchor of its stand act (GetOffset)
-        AbsorbCommand = 6,       // 收化 (AbsorbFrame); an enemy's drain; drawn with the spark act
-        ThrowTalismanCommand = 0xD,  // a talisman thrown (ThrowTalismanFrame)
-        CatchCommand = 0xE,          // a catch (CatchAct)
-        SummonCommand = 0xF,         // an escort summoned (SummonEscortFrame); an enemy's call (CallEnemies)
-        FuseCommand = 0x29,          // 融合 (ZoomEntranceFrame); goes to commandB (SetCommand)
-        ThunderCommand = 0x16,       // 天雷 (CoinTossFrame), hits as a spell
-        GroupAttackCommand = 0x18,   // 群攻 (PoseSweepFrame)
-        SureHitCommand = 0x1A,       // 命中 (TimingAttackFrame)
-        ThrowCommand = 0x1B,         // 投擲 (an item thrown at the enemy, DirectAttack)
-        InvisibilityCommand = 0x1C,  // 隱形 (AccessoryBuffFrame)
-        SealCommand = 0x50,  // an absorb that uses up a category 6 item (AbsorbFrame); drawn with the spark act like
-                             // AbsorbCommand
+        AttackCommand = 1,            // attack (ChooseAttack; fades in with action 0x28)
+        SkillCommand = 2,             // skill or spell (LoadSkillAction, ChooseCommand)
+        ItemCommand = 3,              // item (RoleItemFrame)
+        MagicAttackCommand = 4,       // role magic attack (MagicAttackFrame) / enemy skill act (EnemySkillFrame)
+        GuardCommand = 5,             // guard
+        AbsorbCommand = 6,            // 收化 (AbsorbFrame) / enemy drain
+        DefeatCommand = 9,            // defeat role/unit (swd3e; swd32: 7)
+        EnemyFadeOutCommand = 0xA,    // enemy fade out
+        FadeInCommand = 0xB,          // fade in / aim self
+        FadeOutCommand = 0xC,         // role fade out / enemy hide
+        ThrowTalismanCommand = 0xD,   // talisman thrown (ThrowTalismanFrame)
+        CatchCommand = 0xE,           // catch (CatchAct)
+        SummonCommand = 0xF,          // escort summoned (SummonEscortFrame) / enemy call (CallEnemies)
+        LeaveCommand = 0x11,          // retreat / enemy escape
+        ThunderCommand = 0x16,        // 天雷 (CoinTossFrame), hits as a spell
+        StealCommand = 0x17,          // 乾坤袋 steal
+        GroupAttackCommand = 0x18,    // 群攻 (PoseSweepFrame)
+        ControlCommand = 0x19,        // 控制
+        SureHitCommand = 0x1A,        // 命中 (TimingAttackFrame)
+        ThrowCommand = 0x1B,          // 投擲 (item thrown at enemy, DirectAttack)
+        InvisibilityCommand = 0x1C,   // 隱形 (AccessoryBuffFrame)
+        BreakJadeCommand = 0x1D,      // 斷玉 / slow
         MouseHammerCommand = 0x1F,    // 鼠槌 (TimerAttackFrame)
-        FocusCommand = 0x22,          // 氣合: the role's own hit points (SelfHitFrame)
-        RecoverSpiritCommand = 0x23,  // 回氣: its spirit
-        MeditateCommand = 0x24,       // 運功: its stamina
-        StrikeBackCommand = 0x28,     // 逆攻: the hit is the meter's sum (MeterAttackFrame, HitDamage)
+        BarrierCommand = 0x20,        // 護罩
+        DismantleCommand = 0x21,      // 分解 (BoomerangFrame)
+        FocusCommand = 0x22,          // 氣合: role's own hit points (SelfHitFrame)
+        RecoverSpiritCommand = 0x23,  // 回氣: spirit
+        MeditateCommand = 0x24,       // 運功: stamina
+        RouletteCommand = 0x25,       // 龍颿 roulette
+        CastCommand26 = 0x26,         // casts at role itself
+        CastCommand27 = 0x27,         // casts at role itself
+        StrikeBackCommand = 0x28,     // 逆攻: hit is the meter's sum (MeterAttackFrame, HitDamage)
+        FuseCommand = 0x29,           // 融合 (ZoomEntranceFrame); goes to commandB (SetCommand)
+        SealCommand = 0x50,           // absorb using a category 6 item (AbsorbFrame)
+        ReleaseControlCommand = 0x63,
+        DoneCommand = 0x64,     // action finished
+        WalkCommand = 0xC8,     // enemy walk
+        ReturnCommand = 0x12C,  // step back / return home
+        ChargeCommand = 0x190,
+        SwarmCommand = 0x192,
+        ComboCommand = 0x194,
+        DrainSpellCommand = 0x195,
+        BeamCommand = 0x196,
+        LeapCommand = 0x199,
+        MagicCommand = 0x1F4,
     };
 
     // BattleUnit::stage bits: the stages of an attack (AttackFrame).
@@ -421,10 +496,14 @@ public:
     };
 
     // The pictures a hit pushes on its unit (PushTarget): the damage number, healing, a spirit or stamina gain.
-    static constexpr u16 DamageTarget = 0x2389;
-    static constexpr u16 HealTarget = 0x237D;
-    static constexpr u16 SpiritGainTarget = 0x237E;
-    static constexpr u16 StaminaGainTarget = 0x237F;
+    enum TargetPicture : u16
+    {
+        HealTarget = 0x237D,
+        SpiritGainTarget = 0x237E,
+        StaminaGainTarget = 0x237F,
+        DamageTarget = 0x2389,
+    };
+
     static constexpr u16 ReviveBit = 0x8000;  // CureEffects: revives a defeated party role
 
     static constexpr std::size_t Trails = 8;

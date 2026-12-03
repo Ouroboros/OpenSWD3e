@@ -42,17 +42,10 @@ namespace
 {
 
 constexpr u16 kDefeatedShadowAction = 0x27;
-constexpr u32 kFlag2BC0Damage = 0x2000;       // set with BattleUnit::StaggeringFlag when damage is pending (swd3e)
-constexpr u32 kFlag2BC0Spell = 0x8000000;     // a hit under DamageTransfer outside a cast spell (swd3e)
-constexpr u32 kFlag2BC0Bit17 = 0x20000;       // swd3e (0x004875E0)
-constexpr u32 kFlag2BC0Tinted = 0x80000;      // swd3e: the unit is drawn tinted (SetTinted 0x0049C310, DrawTint)
-constexpr u32 kFlag2BC0Ripple = 0x100000;     // swd3e: the unit's ripple runs (StartRipple)
-constexpr u32 kFlag2BC0MagicWard = 0x800000;  // swd3e: enrage 0x3F2: no element scaling, spells halved (HitDamage)
-constexpr u32 kFlag2BC0Bit28 = 0x10000000;    // swd3e (0x0049B980)
-constexpr u16 kStaggerBlockingEffect = 2;     // an effect with this bit keeps the unit from staggering (swd3e)
-constexpr int kHurtFlash = 0x10;              // the red flash over the picture
-constexpr u16 kRising = 2;                    // lifts to the top
-constexpr u16 kDropping = 3;                  // drops back to its saved place
+constexpr u16 kStaggerBlockingEffect = 2;  // an effect with this bit keeps the unit from staggering (swd3e)
+constexpr int kHurtFlash = 0x10;           // the red flash over the picture
+constexpr u16 kRising = 2;                 // lifts to the top
+constexpr u16 kDropping = 3;               // drops back to its saved place
 
 constexpr double kGaugePixels = 62.0;
 constexpr int kSlotActsPerTurn = 8;
@@ -488,13 +481,13 @@ void BattleUnit::Stagger(const BattleState& battle)
 
     if ((this->status & BattleUnit::DamageTransfer) != 0 && (battle.spellStage & BattleState::SpellCast) == 0)
     {
-        this->stateFlags |= kFlag2BC0Spell;
+        this->stateFlags |= BattleUnit::Flag2BC0Spell;
         return;
     }
 
     if (this->pendingDamage != 0)
     {
-        this->stateFlags |= kFlag2BC0Damage;
+        this->stateFlags |= BattleUnit::Flag2BC0Damage;
     }
 
     this->hurtStep = 0;
@@ -621,7 +614,7 @@ int BattleUnit::ResetTurn(BattleServices& services)
     if (result == 1)
     {
         result = this->SetFacing(0);
-        this->stateFlags &= ~kFlag2BC0Bit28;
+        this->stateFlags &= ~BattleUnit::Flag2BC0Bit28;
     }
 
     return result;
@@ -1328,13 +1321,6 @@ constexpr int kSignShift = 31;
 constexpr i8 kQueuedTrailImages = 3;
 
 // TickEffects, CanUseAccessory, the drain effects and CatchRoll.
-constexpr u16 kAccessory19 = 0x19;
-constexpr u32 kAccessory19Bit = 0x10;
-constexpr u16 kAccessory1C = 0x1C;
-constexpr u16 kAccessory1D = 0x1D;
-constexpr u32 kAccessory1DBit = 0x100;
-constexpr u16 kAccessory20 = 0x20;
-constexpr u16 kSpiritFanKind = 0x39;
 constexpr int kDrainLeft = 0x32;
 constexpr int kDrainDown = 0x28;
 constexpr u16 kDrainSpeed = 0x28;
@@ -1523,28 +1509,8 @@ constexpr int kSignBit16 = 0x8000;  // Defense: a role's defence negative in 16 
 // DefeatFrame: the defeat poses (defeatPose) and their timing.
 constexpr i32 kDefeatAction = 0x24;
 constexpr i16 kDefeatedAtOnce = 0x3E8;
-constexpr u8 kRisingPose = 1;
 
-constexpr u8 kSplitRowsPose = 3;
-constexpr u8 kSplitColumnsPose = 4;
-constexpr u8 kFillPose = 5;
-constexpr u8 kFadePose = 6;
-constexpr u8 kQuartersPose = 7;
-constexpr u8 kSweepPose = 8;
-constexpr u8 kWavePose = 9;
-
-constexpr u8 kSinkPose = 0xB;
-constexpr u8 kZoomPose = 0xC;
-constexpr u8 kStripsPose = 0xD;
-constexpr u8 kHalvesPose = 0xE;
-constexpr u8 kSlidePose = 0xF;
-constexpr u8 kHopPose = 0x32;
-constexpr u8 kProjectedPose = 0x33;
-constexpr u8 kParticlePose = 0x64;
-constexpr u32 kFlag2BC0Bit16 = 0x10000;  // the defeat takes kStrongDefeatAction
 constexpr i32 kStrongDefeatAction = 0x28;
-constexpr u8 kFlightPose = 0x10;
-constexpr u8 kBossPose = 0x65;
 constexpr std::u8string_view kDecodeFailed = u8"圖形還原失敗";  // 0x004BFC48
 constexpr std::string_view kRoleFile = "C:\\cpp\\SWD102e\\role.cpp";
 constexpr i16 kZoomFrames = 0x10;  // pose 0xC
@@ -3752,8 +3718,9 @@ int BattleUnit::Defense() const
 // swd3e.exe 0x0048CA10: one frame of the unit's defeat while `dying` (none for the talisman ghost); 1 once it is over
 // (the cast act cleared, the turn reset, the unit defeated). A party role or a unit with standingAside (not forced)
 // ends at once: a role is marked Defeated in its record, flags 2BC0 and gatheredCharge are cleared and its effects
-// expire. Others play the defeat pose (the fixed pose, or kParticlePose for an Boss object; pose 0 ends at once) on the
-// picture of the cast act's action kDefeatAction (0x28 under flag 2BC0 bit 16), glowLevel counting the frames.
+// expire. Others play the defeat pose (the fixed pose, or BattleUnit::ParticlePose for an Boss object; pose 0 ends at
+// once) on the picture of the cast act's action kDefeatAction (0x28 under flag 2BC0 bit 16), glowLevel counting the
+// frames.
 int BattleUnit::DefeatFrame(BattleServices& services)
 {
     if (this->dying == 0 || this->ghost == 1)
@@ -3767,7 +3734,7 @@ int BattleUnit::DefeatFrame(BattleServices& services)
     act.id = this->actId;
     act.action = kDefeatAction;
 
-    if ((this->stateFlags & kFlag2BC0Bit16) != 0)
+    if ((this->stateFlags & BattleUnit::Flag2BC0Bit16) != 0)
     {
         act.action = kStrongDefeatAction;
     }
@@ -3827,7 +3794,7 @@ int BattleUnit::DefeatFrame(BattleServices& services)
 
     if ((this->data->data.kind & ObjectData::Boss) != 0)
     {
-        this->defeatPose = kParticlePose;
+        this->defeatPose = BattleUnit::ParticlePose;
     }
 
     if (this->fixedPose != 0)
@@ -3844,60 +3811,60 @@ int BattleUnit::DefeatFrame(BattleServices& services)
             this->glowLevel = 0;
             return this->EndDefeat(services);
 
-        case kRisingPose:
+        case BattleUnit::RisingPose:
             return this->DefeatRising(services, picture, x, y);
 
         case BattleUnit::BurstPose:
-        case kSweepPose:
+        case BattleUnit::SweepPose:
             return this->DefeatBurst(services, picture, x, y);
 
-        case kSplitRowsPose:
+        case BattleUnit::SplitRowsPose:
             return this->DefeatSplitRows(services, picture, x, y);
 
-        case kSplitColumnsPose:
+        case BattleUnit::SplitColumnsPose:
             return this->DefeatSplitColumns(services, picture, x, y);
 
-        case kFillPose:
+        case BattleUnit::FillPose:
         case BattleUnit::BlueFillPose:
             return this->DefeatFill(services, picture, x, y);
 
-        case kFadePose:
+        case BattleUnit::FadePose:
             return this->DefeatFadeOut(services, picture);
 
-        case kQuartersPose:
+        case BattleUnit::QuartersPose:
             return this->DefeatQuarters(services, picture, x, y);
 
-        case kWavePose:
+        case BattleUnit::WavePose:
             return this->DefeatWave(services, picture);
 
-        case kSinkPose:
+        case BattleUnit::SinkPose:
             return this->DefeatSink(services, picture);
 
-        case kZoomPose:
+        case BattleUnit::ZoomPose:
             return this->DefeatZoom(services, picture);
 
-        case kStripsPose:
+        case BattleUnit::StripsPose:
             return this->DefeatStrips(services, picture, x, y);
 
-        case kHalvesPose:
+        case BattleUnit::HalvesPose:
             return this->DefeatHalves(services, picture, x, y);
 
-        case kSlidePose:
+        case BattleUnit::SlidePose:
             return this->DefeatSlide(services, picture);
 
-        case kFlightPose:
+        case BattleUnit::FlightPose:
             return this->DefeatFlight(services, picture);
 
-        case kHopPose:
+        case BattleUnit::HopPose:
             return this->DefeatHop(services, picture, x, y);
 
-        case kProjectedPose:
+        case BattleUnit::ProjectedPose:
             return this->DefeatProjected(services, picture);
 
-        case kParticlePose:
+        case BattleUnit::ParticlePose:
             return this->DefeatParticles(services, picture, x, y);
 
-        case kBossPose:
+        case BattleUnit::BossPose:
             return this->DefeatBoss(services, picture);
 
         default:
@@ -4200,10 +4167,10 @@ int BattleUnit::DefeatFlight(BattleServices& services, const Picture& picture)
     return this->EndDefeat(services);
 }
 
-// Pose 0x65 (swd3e): a boss. It first wobbles brighter and dimmer like kParticlePose (sound 0x31 when done), then
-// sinks into the ground, shaking, under act 0x1CB6 (sound 0x229 every 30 frames, a field flash with sound 0x233 every
-// 35 and 45), while the battle music fades down a step a frame to 2; once sunk the music returns to its volume. An
-// Boss object sets battleBusy meanwhile.
+// Pose 0x65 (swd3e): a boss. It first wobbles brighter and dimmer like BattleUnit::ParticlePose (sound 0x31 when done),
+// then sinks into the ground, shaking, under act 0x1CB6 (sound 0x229 every 30 frames, a field flash with sound 0x233
+// every 35 and 45), while the battle music fades down a step a frame to 2; once sunk the music returns to its volume.
+// An Boss object sets battleBusy meanwhile.
 int BattleUnit::DefeatBoss(BattleServices& services, const Picture& picture)
 {
     BattleState& battle = services.state;
@@ -4322,9 +4289,9 @@ int BattleUnit::DefeatBoss(BattleServices& services, const Picture& picture)
     return 0;
 }
 
-// The wobble before kParticlePose and kBossPose (inline in DefeatFrame): the picture drawn additively at its tint
-// (recoilTint, sound 0xEB at its top), the tint rising by 4 on even wobbles and falling by 1 on odd ones; a wobble
-// ends at the top or the bottom.
+// The wobble before BattleUnit::ParticlePose and BattleUnit::BossPose (inline in DefeatFrame): the picture drawn
+// additively at its tint (recoilTint, sound 0xEB at its top), the tint rising by 4 on even wobbles and falling by 1 on
+// odd ones; a wobble ends at the top or the bottom.
 void BattleUnit::DrawWobble(BattleServices& services, const Picture& picture, smooth::Scene& scene)
 {
     if (this->recoilTint == BattleUnit::WobbleTop)
@@ -4390,20 +4357,20 @@ int BattleUnit::CanUseAccessory(u16 kind)
 
     switch (kind)
     {
-        case kAccessory19:
-            this->accessoryCommands |= kAccessory19Bit;
+        case static_cast<u16>(AccessoryKind::Control):
+            this->accessoryCommands |= BattleUnit::AccessoryBit19;
             return 1;
 
-        case kAccessory1C:
+        case static_cast<u16>(AccessoryKind::Invisibility):
             return (this->status & BattleUnit::Invisible) != 0 ? 0 : 1;
 
-        case kAccessory1D:
-            return (this->accessoryCommands & kAccessory1DBit) != 0 ? 0 : 1;
+        case static_cast<u16>(AccessoryKind::BreakJade):
+            return (this->accessoryCommands & BattleUnit::AccessoryBit1D) != 0 ? 0 : 1;
 
-        case kAccessory20:
+        case static_cast<u16>(AccessoryKind::Shield):
             return (this->status & BattleUnit::Barrier) != 0 ? 0 : 1;
 
-        case kSpiritFanKind:
+        case static_cast<u16>(AccessoryKind::SpiritFan):
             return (this->equipmentFlags & BattleUnit::SpiritFan) != 0 ? 1 : 0;
 
         default:
@@ -4606,7 +4573,7 @@ int BattleUnit::HurtFrame(BattleServices& services)
             act.action = kHurtAction;
 
             if ((this->GetGuard() == 1 || this->hitCancelled == 1) && (this->marks & BattleUnit::Held) == 0 &&
-                (this->stateFlags & kFlag2BC0Damage) == 0)
+                (this->stateFlags & BattleUnit::Flag2BC0Damage) == 0)
             {
                 act.action = kHurtGuardAction;
             }
@@ -4863,7 +4830,7 @@ int BattleUnit::HurtStep(BattleServices& services)
     services.painter.Options().shear = 0;
     this->nudged = 0;
     act.target = 0;
-    this->stateFlags &= ~(kFlag2BC0Spell | kFlag2BC0Damage);
+    this->stateFlags &= ~(BattleUnit::Flag2BC0Spell | BattleUnit::Flag2BC0Damage);
     this->inAction = 0;
     this->charging = 1;
     act = ActState{};
@@ -5330,7 +5297,7 @@ void BattleUnit::IdleFrameBody(BattleServices& services, smooth::Scene& scene)
 
             this->DrawPulse(services, painter);
 
-            if ((this->stateFlags & kFlag2BC0Tinted) != 0)
+            if ((this->stateFlags & BattleUnit::Flag2BC0Tinted) != 0)
             {
                 this->DrawTint(painter);
             }
@@ -6256,14 +6223,16 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
 // each kFanShare of it, guards against more ailments (all at full proficiency).
 bool BattleUnit::FanGuards(BattleServices& services, u16 ailment)
 {
-    if (this->CanUseAccessory(kSpiritFanKind) != 1)
+    if (this->CanUseAccessory(static_cast<u16>(AccessoryKind::SpiritFan)) != 1)
     {
         return false;
     }
 
     CounterList& proficiency = services.party.fame.lists[Fame::ProficiencyList];
-    this->StepAccessoryCounters(proficiency, kSpiritFanKind, kFanStep);
-    const auto level = static_cast<u16>(this->AccessoryProficiency(kSpiritFanKind, proficiency)) / kFanShare;
+    this->StepAccessoryCounters(proficiency, static_cast<u16>(AccessoryKind::SpiritFan), kFanStep);
+    const auto level =
+        static_cast<u16>(this->AccessoryProficiency(static_cast<u16>(AccessoryKind::SpiritFan), proficiency)) /
+        kFanShare;
 
     if (level == kFanGuards.size())
     {
@@ -6634,7 +6603,7 @@ void BattleUnit::CountPoisonTurn()
 // swd3e.exe 0x0049B980
 void BattleUnit::MarkAimsOwnSide()
 {
-    this->stateFlags |= kFlag2BC0Bit28;
+    this->stateFlags |= BattleUnit::Flag2BC0Bit28;
 }
 
 // swd3e.exe 0x0049B990
@@ -6667,7 +6636,7 @@ void BattleUnit::StartRipple(BattleServices& services)
 {
     services.state.effectHolds = 1;
     services.state.battleBusy = 1;
-    this->stateFlags |= kFlag2BC0Ripple;
+    this->stateFlags |= BattleUnit::Flag2BC0Ripple;
     services.state.ripple = std::make_unique<ScriptObject>(
         Display::Width,
         Display::Height,
@@ -6696,7 +6665,7 @@ void BattleUnit::DrawEffects(BattleServices& services, int x, int y, smooth::Sce
     BattleState& battle = services.state;
     smooth::ScenePainter painter(services, scene);
 
-    if ((this->stateFlags & kFlag2BC0Ripple) != 0)
+    if ((this->stateFlags & BattleUnit::Flag2BC0Ripple) != 0)
     {
         ++this->rippleFrames;
 
@@ -6716,7 +6685,7 @@ void BattleUnit::DrawEffects(BattleServices& services, int x, int y, smooth::Sce
             battle.effectHolds = 0;
             battle.turnPlaying = 0;
             battle.battleBusy = 0;
-            this->stateFlags &= ~kFlag2BC0Ripple;
+            this->stateFlags &= ~BattleUnit::Flag2BC0Ripple;
             this->slotActs[kRippleSlot] = ActState{};
         }
     }
@@ -7050,18 +7019,18 @@ void BattleUnit::SetTinted(int on)
 {
     if (on == 1)
     {
-        this->stateFlags |= kFlag2BC0Tinted;
+        this->stateFlags |= BattleUnit::Flag2BC0Tinted;
     }
     else
     {
-        this->stateFlags &= ~kFlag2BC0Tinted;
+        this->stateFlags &= ~BattleUnit::Flag2BC0Tinted;
     }
 }
 
 // swd3e.exe 0x0049C340: set by enrage 0x3F2
 int BattleUnit::MagicWarded() const
 {
-    return (this->stateFlags & kFlag2BC0MagicWard) != 0 ? 1 : 0;
+    return (this->stateFlags & BattleUnit::Flag2BC0MagicWard) != 0 ? 1 : 0;
 }
 
 // swd3e.exe 0x0049C350
@@ -7209,13 +7178,13 @@ int BattleUnit::SetStandingAside(int value)
 // swd3e.exe 0x004875E0
 void BattleUnit::RaiseFlag2BC0Bit17()
 {
-    this->stateFlags |= kFlag2BC0Bit17;
+    this->stateFlags |= BattleUnit::Flag2BC0Unk17;
 }
 
 // swd3e.exe 0x004875F0
 int BattleUnit::Flag2BC0Bit17() const
 {
-    return (this->stateFlags & kFlag2BC0Bit17) != 0 ? 1 : 0;
+    return (this->stateFlags & BattleUnit::Flag2BC0Unk17) != 0 ? 1 : 0;
 }
 
 // swd3e.exe 0x00487A70: the party record's hit points at most a `share`th of their maximum

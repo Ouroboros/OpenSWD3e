@@ -32,9 +32,6 @@ constexpr u16 kRoleLineShiftX = 0x3C;  // command 0x3B: the one-line window of a
 constexpr u16 kRoleLineShiftY = 0x14;
 constexpr u32 kLowWordMask = 0xFFFF;
 constexpr int kHighWordShift = 16;
-constexpr int kEscapeCommand = 0x11;
-constexpr int kAimSelfCommand = 0xB;
-constexpr int kHoldCommand = 0xC;
 constexpr u16 kListEnd = 0xFFFF;
 constexpr std::size_t kListTail = 4;
 constexpr i32 kSpellOrder = 2;
@@ -65,7 +62,6 @@ constexpr i32 kNoTalkTimeout = 0xFFFF;
 constexpr i32 kMirroredPanelSpan = 0x270;
 constexpr i32 kQuakeFrames = 2;
 constexpr u8 kNoRolesLeft = 0xFF;
-constexpr int kCatchCommand = 6;
 constexpr int kEnemyKillHeal = -1000000;     // command 0x4C: an enemy loses this much (0xFFF0BDC0)
 constexpr std::size_t kResistanceWords = 5;  // swd3e: five elements (swd32: nine)
 constexpr std::size_t kCountedSkipWords = 4;
@@ -154,7 +150,7 @@ int Game::FightTalkFrame()
             return this->FightTalkDefeat();
 
         case FightTalk::TalkEscape:
-            return this->FightTalkCommand(kEscapeCommand);
+            return this->FightTalkCommand(BattleUnit::LeaveCommand);
 
         case FightTalk::TalkWin:
             return this->FightTalkWin();
@@ -188,7 +184,7 @@ int Game::FightTalkFrame()
             return 1;
 
         case FightTalk::TalkAimSelf:
-            return this->FightTalkCommand(kAimSelfCommand);
+            return this->FightTalkCommand(BattleUnit::FadeInCommand);
 
         case FightTalk::TalkShift:
             return this->FightTalkShift();
@@ -203,7 +199,7 @@ int Game::FightTalkFrame()
             return this->FightTalkLoot();
 
         case FightTalk::TalkHold:
-            return this->FightTalkCommand(kHoldCommand);
+            return this->FightTalkCommand(BattleUnit::FadeOutCommand);
 
         default:
             if (command >= FightTalk::TalkSetAction && command <= FightTalk::TalkLinesMode)
@@ -699,7 +695,7 @@ int Game::FightTalkCommand(int command)
     {
         if (battle.enemyFaded != 1)
         {
-            if (command == kEscapeCommand)
+            if (command == BattleUnit::LeaveCommand)
             {
                 talk.battleRuns = 1;
             }
@@ -712,12 +708,12 @@ int Game::FightTalkCommand(int command)
         this->SetTalkCommandUnit(0);
         battle.battleBusy = 0;
 
-        if (command == kAimSelfCommand)
+        if (command == BattleUnit::FadeInCommand)
         {
             talk.battleRuns = 0;
             this->BattleFrame();
         }
-        else if (command == kHoldCommand)
+        else if (command == BattleUnit::FadeOutCommand)
         {
             talk.battleRuns = 0;
         }
@@ -735,7 +731,7 @@ int Game::FightTalkCommand(int command)
         battle.aimTarget = unit - (BattleState::FirstRoleUnit - 1);
     }
 
-    if (command != kAimSelfCommand)
+    if (command != BattleUnit::FadeInCommand)
     {
         actor.Retarget(0);
     }
@@ -747,11 +743,11 @@ int Game::FightTalkCommand(int command)
     actor.SetCommand(command);
     actor.SetFadeStep(talk.Word(2));
 
-    if (command == kEscapeCommand)
+    if (command == BattleUnit::LeaveCommand)
     {
         battle.InsertSlotRecord(unit <= kLastEnemy ? kEnemySlot : 1, unit, 0);
     }
-    else if (command == kAimSelfCommand)
+    else if (command == BattleUnit::FadeInCommand)
     {
         if (unit <= kLastEnemy)
         {
@@ -2382,14 +2378,14 @@ int Game::FightTalkCatch()
 
         battle.currentUnit = 0;
         role.Retarget(static_cast<i16>(battle.aimTarget - 1));
-        role.SetCommand(kCatchCommand);
-        battle.turnCommand = kCatchCommand;
+        role.SetCommand(BattleUnit::AbsorbCommand);
+        battle.turnCommand = BattleUnit::AbsorbCommand;
         battle.roleOrder.fill(0);
         battle.slotRecords.fill(BattleSlotRecord{});
 
         if (unit < battle.turnTaken.size())
         {
-            battle.turnTaken[unit] = kCatchCommand;
+            battle.turnTaken[unit] = BattleUnit::AbsorbCommand;
         }
 
         battle.turnPlaying = 1;
