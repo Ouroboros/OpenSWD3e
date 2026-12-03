@@ -20,29 +20,6 @@ namespace swd3e
 namespace
 {
 
-// BattleState::shopStage.
-constexpr i32 kShopChoice = 1;  // buy, sell or leave
-constexpr i32 kShopList = 2;
-constexpr i32 kShopTotal = 3;  // the total to confirm
-constexpr i32 kShopEquip = 4;  // equip the equipment bought at once?
-constexpr i32 kShopPoor = 0xA;
-
-// BattleState::mode in the shop: bits 0..1 the choice (0 buy, 1 sell, 2 leave), bit 2 "放棄" on the total, bit 3 on
-// the equip prompt.
-constexpr i32 kChoiceMask = 3;
-constexpr i32 kBuyChoice = 0;
-constexpr i32 kSellChoice = 1;
-constexpr i32 kLeaveChoice = 2;
-constexpr i32 kTotalCancel = 4;
-constexpr i32 kEquipCancel = 8;
-constexpr i32 kAnswerBits = kTotalCancel | kEquipCancel;
-constexpr i32 kAnswerSkip = 5;  // the equip prompt counts only without the sell and cancel bits
-
-// BattleState::shopFlags.
-constexpr u32 kListOpened = 2;
-constexpr u32 kEquipmentBought = 4;
-constexpr u32 kUnkShopFlag1 = 1;
-
 constexpr i32 kPageRows = 0xD;
 constexpr i16 kPressFrames = 2;
 
@@ -258,7 +235,7 @@ void Game::OpenShop()
     shop.itemCount = 0;
     shop.lessPressed = 0;
     shop.morePressed = 0;
-    shop.shopStage = kShopChoice;
+    shop.shopStage = BattleState::ShopChoice;
     this->ResetShopActs();
     shop.faceSlides.fill(0);
     shop.shopFlags = 0;
@@ -321,26 +298,26 @@ void Game::ShopBack()
 
     switch (shop.shopStage)
     {
-        case kShopChoice:
+        case BattleState::ShopChoice:
             --shop.shopStage;
             this->CloseShop();
             this->menuState = Game::NoMenu;
             break;
 
-        case kShopList:
+        case BattleState::ShopList:
             --shop.shopStage;
             FreeBattleItems(shop);
             shop.shopScreen = shop.shopScreenSaved;
-            shop.shopFlags &= ~kListOpened;
+            shop.shopFlags &= ~BattleState::ShopListOpened;
             FreeItemList(shop.itemsHead.next);
             break;
 
-        case kShopTotal:
+        case BattleState::ShopTotal:
             --shop.shopStage;
             break;
 
-        case kShopEquip:
-            shop.shopStage = kShopList;
+        case BattleState::ShopEquip:
+            shop.shopStage = BattleState::ShopList;
             break;
 
         default:
@@ -372,13 +349,14 @@ void Game::ShopDown()
 {
     BattleState& shop = this->battleState;
 
-    if (shop.shopStage == kShopChoice)
+    if (shop.shopStage == BattleState::ShopChoice)
     {
-        shop.mode = (shop.mode & ~kChoiceMask) | std::min((shop.mode & kChoiceMask) + 1, kLeaveChoice);
+        shop.mode = (shop.mode & ~BattleState::ShopChoiceMask) |
+                    std::min<i32>((shop.mode & BattleState::ShopChoiceMask) + 1, BattleState::ShopLeaveChoice);
         return;
     }
 
-    if (shop.shopStage != kShopList)
+    if (shop.shopStage != BattleState::ShopList)
     {
         return;
     }
@@ -407,13 +385,14 @@ void Game::ShopUp()
 {
     BattleState& shop = this->battleState;
 
-    if (shop.shopStage == kShopChoice)
+    if (shop.shopStage == BattleState::ShopChoice)
     {
-        shop.mode = (shop.mode & ~kChoiceMask) | std::max((shop.mode & kChoiceMask) - 1, 0);
+        shop.mode =
+            (shop.mode & ~BattleState::ShopChoiceMask) | std::max((shop.mode & BattleState::ShopChoiceMask) - 1, 0);
         return;
     }
 
-    if (shop.shopStage != kShopList)
+    if (shop.shopStage != BattleState::ShopList)
     {
         return;
     }
@@ -438,7 +417,7 @@ void Game::ShopPageDown()
 {
     BattleState& shop = this->battleState;
 
-    if (shop.shopStage != kShopList)
+    if (shop.shopStage != BattleState::ShopList)
     {
         return;
     }
@@ -486,7 +465,7 @@ void Game::ShopPageUp()
 {
     BattleState& shop = this->battleState;
 
-    if (shop.shopStage != kShopList)
+    if (shop.shopStage != BattleState::ShopList)
     {
         return;
     }
@@ -531,11 +510,12 @@ void Game::ShopLess()
 
     switch (shop.shopStage)
     {
-        case kShopChoice:
-            shop.mode = (shop.mode & ~kChoiceMask) | std::max((shop.mode & kChoiceMask) - 1, 0);
+        case BattleState::ShopChoice:
+            shop.mode =
+                (shop.mode & ~BattleState::ShopChoiceMask) | std::max((shop.mode & BattleState::ShopChoiceMask) - 1, 0);
             break;
 
-        case kShopList:
+        case BattleState::ShopList:
             if (ItemNode* item = this->ShopChosenItem(); item != nullptr)
             {
                 --item->workCount;
@@ -553,12 +533,12 @@ void Game::ShopLess()
             shop.lessPressed = kPressFrames;
             break;
 
-        case kShopTotal:
-            shop.mode &= ~kTotalCancel;
+        case BattleState::ShopTotal:
+            shop.mode &= ~BattleState::ShopTotalCancel;
             break;
 
-        case kShopEquip:
-            shop.mode &= ~kEquipCancel;
+        case BattleState::ShopEquip:
+            shop.mode &= ~BattleState::ShopEquipCancel;
             break;
 
         default:
@@ -600,7 +580,7 @@ void Game::ShopMost()
 
     const i16 before = item->workCount;
 
-    if ((shop.mode & kSellChoice) != 0)
+    if ((shop.mode & BattleState::ShopSellChoice) != 0)
     {
         const int carried = item->count + item->pending;
         item->workCount = static_cast<i16>(std::max<int>(carried, item->workCount));
@@ -640,11 +620,12 @@ void Game::ShopMore()
 
     switch (shop.shopStage)
     {
-        case kShopChoice:
-            shop.mode = (shop.mode & ~kChoiceMask) | std::min((shop.mode & kChoiceMask) + 1, kLeaveChoice);
+        case BattleState::ShopChoice:
+            shop.mode = (shop.mode & ~BattleState::ShopChoiceMask) |
+                        std::min<i32>((shop.mode & BattleState::ShopChoiceMask) + 1, BattleState::ShopLeaveChoice);
             break;
 
-        case kShopList:
+        case BattleState::ShopList:
         {
             ItemNode* item = this->ShopChosenItem();
 
@@ -655,7 +636,7 @@ void Game::ShopMore()
 
             ++item->workCount;
 
-            if ((shop.mode & kSellChoice) != 0)
+            if ((shop.mode & BattleState::ShopSellChoice) != 0)
             {
                 const int carried = item->count + item->pending;
 
@@ -675,7 +656,7 @@ void Game::ShopMore()
             if (static_cast<u32>(TotalItemValue(shop)) > static_cast<u32>(this->party.variables[0]))
             {
                 --item->workCount;
-                shop.shopStage = kShopPoor;
+                shop.shopStage = BattleState::ShopPoor;
                 this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
                 break;
             }
@@ -695,12 +676,12 @@ void Game::ShopMore()
             break;
         }
 
-        case kShopTotal:
-            shop.mode |= kTotalCancel;
+        case BattleState::ShopTotal:
+            shop.mode |= BattleState::ShopTotalCancel;
             break;
 
-        case kShopEquip:
-            shop.mode |= kEquipCancel;
+        case BattleState::ShopEquip:
+            shop.mode |= BattleState::ShopEquipCancel;
             break;
 
         default:
@@ -718,28 +699,28 @@ void Game::ShopConfirm()
 
     switch (shop.shopStage)
     {
-        case kShopChoice:
+        case BattleState::ShopChoice:
             this->ShopOpenList();
             break;
 
-        case kShopList:
+        case BattleState::ShopList:
             if (TotalItemValue(shop) > 0)
             {
                 ++shop.shopStage;
-                shop.mode &= ~kTotalCancel;
+                shop.mode &= ~BattleState::ShopTotalCancel;
                 this->audio.PlaySound(SoundEffects::MenuOpenSound, this->config.soundVolume);
             }
 
             break;
 
-        case kShopTotal:
+        case BattleState::ShopTotal:
             this->ShopSettle();
             break;
 
-        case kShopEquip:
-            shop.shopStage = kShopChoice;
+        case BattleState::ShopEquip:
+            shop.shopStage = BattleState::ShopChoice;
 
-            if ((shop.mode & kAnswerSkip) == 0 && (shop.mode & kEquipCancel) == 0)
+            if ((shop.mode & BattleState::ShopAnswerSkip) == 0 && (shop.mode & BattleState::ShopEquipCancel) == 0)
             {
                 this->menuState = Game::MenuEntering | Game::MenuOnEquipment | Game::MainMenu;
                 this->audio.PlaySound(SoundEffects::ShopCountSound, this->config.soundVolume);
@@ -747,8 +728,8 @@ void Game::ShopConfirm()
 
             break;
 
-        case kShopPoor:
-            shop.shopStage = kShopList;
+        case BattleState::ShopPoor:
+            shop.shopStage = BattleState::ShopList;
             break;
 
         default:
@@ -762,9 +743,9 @@ void Game::ShopOpenList()
     BattleState& shop = this->battleState;
     ++shop.shopStage;
     FreeItemList(shop.itemsHead.next);
-    const i32 choice = shop.mode & kChoiceMask;
+    const i32 choice = shop.mode & BattleState::ShopChoiceMask;
 
-    if (choice == kSellChoice)
+    if (choice == BattleState::ShopSellChoice)
     {
         ItemLink copy = CopyItemList(this->party.inventory);
         SortBattleItems(shop, copy);
@@ -775,7 +756,7 @@ void Game::ShopOpenList()
             item->workCount = 0;
         }
 
-        shop.shopFlags &= ~kUnkShopFlag1;
+        shop.shopFlags &= ~BattleState::ShopUnkFlag1;
 
         if (shop.itemsHead.next == nullptr)
         {
@@ -783,13 +764,13 @@ void Game::ShopOpenList()
             return;
         }
     }
-    else if (choice == kLeaveChoice)
+    else if (choice == BattleState::ShopLeaveChoice)
     {
-        shop.shopStage = kShopChoice;
+        shop.shopStage = BattleState::ShopChoice;
         this->ShopBack();
         return;
     }
-    else if (choice == kBuyChoice)
+    else if (choice == BattleState::ShopBuyChoice)
     {
         shop.mode = 0;
         shop.listBCount = 0;
@@ -828,10 +809,10 @@ void Game::ShopOpenList()
     shop.listB = shop.itemsHead.next.get();
     CountListB(shop);
 
-    if ((shop.shopFlags & kListOpened) == 0)
+    if ((shop.shopFlags & BattleState::ShopListOpened) == 0)
     {
         this->audio.PlaySound(SoundEffects::MenuOpenSound, this->config.soundVolume);
-        shop.shopFlags |= kListOpened;
+        shop.shopFlags |= BattleState::ShopListOpened;
     }
 
     this->CompareEquipment(ItemAt(shop.itemsHead.next, static_cast<u16>(shop.listTop + shop.listRow)));
@@ -843,9 +824,9 @@ void Game::ShopSettle()
     BattleState& shop = this->battleState;
     ++shop.shopStage;
 
-    if ((shop.mode & kTotalCancel) != 0)
+    if ((shop.mode & BattleState::ShopTotalCancel) != 0)
     {
-        shop.shopStage = kShopList;
+        shop.shopStage = BattleState::ShopList;
 
         for (ItemNode* item = shop.itemsHead.next.get(); item != nullptr; item = item->next.get())
         {
@@ -856,10 +837,10 @@ void Game::ShopSettle()
         return;
     }
 
-    if ((shop.mode & kChoiceMask) != kSellChoice)
+    if ((shop.mode & BattleState::ShopChoiceMask) != BattleState::ShopSellChoice)
     {
         this->party.variables[0] -= TotalItemValue(shop);
-        shop.shopFlags &= ~kEquipmentBought;
+        shop.shopFlags &= ~BattleState::ShopEquipmentBought;
 
         for (ItemNode* item = shop.itemsHead.next.get(); item != nullptr; item = item->next.get())
         {
@@ -869,7 +850,7 @@ void Game::ShopSettle()
                 {
                     if ((item->record.data.kind & kind) == kind)
                     {
-                        shop.shopFlags |= kEquipmentBought;
+                        shop.shopFlags |= BattleState::ShopEquipmentBought;
                     }
                 }
 
@@ -879,16 +860,16 @@ void Game::ShopSettle()
             item->workCount = 0;
         }
 
-        if ((shop.shopFlags & kEquipmentBought) == 0)
+        if ((shop.shopFlags & BattleState::ShopEquipmentBought) == 0)
         {
-            shop.shopStage = kShopChoice;
+            shop.shopStage = BattleState::ShopChoice;
         }
 
         this->ShopAnswered();
         return;
     }
 
-    shop.shopStage = kShopList;
+    shop.shopStage = BattleState::ShopList;
     this->party.variables[0] += TotalItemValue(shop);
     ItemLink* link = &shop.itemsHead.next;
 
@@ -949,14 +930,14 @@ void Game::ShopSettle()
     const ItemNode* chosen = ItemAfter(shop.listTop + shop.listRow, shop.itemsHead.next);
     this->menu.description =
         chosen != nullptr ? ObjectDescription(this->databases.mapsData, chosen->id) : std::string();
-    shop.shopStage = kShopChoice;
+    shop.shopStage = BattleState::ShopChoice;
     this->ShopAnswered();
 }
 
 // The answers of the total and the equip prompt cleared (inline in 0x00455B20).
 void Game::ShopAnswered()
 {
-    this->battleState.mode &= ~kAnswerBits;
+    this->battleState.mode &= ~BattleState::ShopAnswerBits;
     this->audio.PlaySound(SoundEffects::MenuOpenSound, this->config.soundVolume);
 }
 
@@ -980,7 +961,7 @@ void Game::ShopKeys()
     // The rebuild (deviations.md): with Shift held, Left and Right on the list take the count of the row chosen to its
     // least or most at once.
     const bool shift = this->input.IsKeyDown(Input::LeftShift) != 0 || this->input.IsKeyDown(Input::RightShift) != 0;
-    const bool onList = this->battleState.shopStage == kShopList;
+    const bool onList = this->battleState.shopStage == BattleState::ShopList;
 
     if (pressedOnce(Button::Escape) || pressedOnce(Button::RightControl))
     {
@@ -1080,10 +1061,11 @@ void Game::ShopMouse()
 
     switch (shop.shopStage)
     {
-        case kShopChoice:
+        case BattleState::ShopChoice:
             if (inside(x, kChoiceLeft, kChoiceRight) && inside(y, kChoiceTop, kChoiceBottom))
             {
-                shop.mode = (shop.mode & ~kChoiceMask) | static_cast<i32>((x - kChoiceLeft) / kChoiceWidth);
+                shop.mode =
+                    (shop.mode & ~BattleState::ShopChoiceMask) | static_cast<i32>((x - kChoiceLeft) / kChoiceWidth);
 
                 if ((clicks & Menu::LeftClick) != 0)
                 {
@@ -1094,22 +1076,22 @@ void Game::ShopMouse()
             back();
             return;
 
-        case kShopList:
+        case BattleState::ShopList:
             this->ShopListMouse();
             return;
 
-        case kShopTotal:
+        case BattleState::ShopTotal:
             answers(kTotalAnswersLeft, kTotalAnswersRight);
             return;
 
-        case kShopEquip:
+        case BattleState::ShopEquip:
             answers(kEquipAnswersLeft, kEquipAnswersRight);
             return;
 
-        case kShopPoor:
+        case BattleState::ShopPoor:
             if ((clicks & Menu::AnyClicks) != 0)
             {
-                shop.shopStage = kShopList;
+                shop.shopStage = BattleState::ShopList;
             }
 
             return;
@@ -1393,7 +1375,7 @@ void Game::DrawShop()
         );
     };
 
-    if (shop.shopStage > kShopChoice)
+    if (shop.shopStage > BattleState::ShopChoice)
     {
         this->actDrawer.DrawPicture(kFacesPicture, 0, 0, 0);
 
@@ -1435,7 +1417,7 @@ void Game::DrawShop()
     );
     this->actDrawer.DrawCounter(kGoldRight, kGoldY, static_cast<u32>(this->party.variables[0]), this->counterAlpha);
 
-    if (shop.shopStage == kShopChoice)
+    if (shop.shopStage == BattleState::ShopChoice)
     {
         box(kChoiceBoxX, kChoiceBoxY, kChoiceBoxWidth, kChoiceBoxHeight, FillMode::Eighth, 0);
         this->largeFont.DrawText(
@@ -1446,9 +1428,9 @@ void Game::DrawShop()
             color,
             Menu::PanelStyle
         );
-        int x = kChoiceWidthPixels * (shop.mode & kSellChoice) + kChoiceHighlightX;
+        int x = kChoiceWidthPixels * (shop.mode & BattleState::ShopSellChoice) + kChoiceHighlightX;
 
-        if ((shop.mode & kChoiceMask) == kLeaveChoice)
+        if ((shop.mode & BattleState::ShopChoiceMask) == BattleState::ShopLeaveChoice)
         {
             x = kLeaveHighlightX;
         }
@@ -1457,15 +1439,15 @@ void Game::DrawShop()
         highlight(x, kChoicesY - 1, kHighlightWidth);
     }
 
-    if (shop.shopStage >= kShopList)
+    if (shop.shopStage >= BattleState::ShopList)
     {
         this->DrawShopList(color);
     }
 
-    if (shop.shopStage == kShopTotal)
+    if (shop.shopStage == BattleState::ShopTotal)
     {
         const std::string text =
-            WinFormat((shop.mode & kSellChoice) != 0 ? kSellTotal : kBuyTotal, {TotalItemValue(shop)});
+            WinFormat((shop.mode & BattleState::ShopSellChoice) != 0 ? kSellTotal : kBuyTotal, {TotalItemValue(shop)});
         const auto length = static_cast<int>(text.size());
         const int width = kPromptCharWidth * length + kPromptPad;
         FillBox(
@@ -1494,13 +1476,14 @@ void Game::DrawShop()
         this->largeFont
             .DrawText(this->drawSurface, kTotalAnswersX, kAnswersTextY, kTotalAnswers, color, Menu::PanelStyle);
         highlight(
-            kAnswerStep * ((shop.mode & kTotalCancel) == kTotalCancel ? 1 : 0) + kTotalHighlightX,
+            kAnswerStep * ((shop.mode & BattleState::ShopTotalCancel) == BattleState::ShopTotalCancel ? 1 : 0) +
+                kTotalHighlightX,
             kAnswersTextY - 2,
             kAnswerStep
         );
     }
 
-    if (shop.shopStage == kShopEquip)
+    if (shop.shopStage == BattleState::ShopEquip)
     {
         FillBox(
             this->painter,
@@ -1529,13 +1512,14 @@ void Game::DrawShop()
         this->largeFont
             .DrawText(this->drawSurface, kPromptTextX, kAnswersTextY, kEquipAnswers, color, Menu::PanelStyle);
         highlight(
-            kAnswerStep * ((shop.mode & kEquipCancel) == kEquipCancel ? 1 : 0) + kPromptTextX,
+            kAnswerStep * ((shop.mode & BattleState::ShopEquipCancel) == BattleState::ShopEquipCancel ? 1 : 0) +
+                kPromptTextX,
             kAnswersTextY - 2,
             kAnswerStep
         );
     }
 
-    if (shop.shopStage == kShopPoor)
+    if (shop.shopStage == BattleState::ShopPoor)
     {
         FillBox(
             this->painter,
@@ -1608,7 +1592,7 @@ void Game::DrawShopList(Pixel color)
         this->drawSurface,
         kTitleTextX,
         kTitleBoxY + kFrameInset,
-        (shop.mode & kSellChoice) == kSellChoice ? kSellTitle : kBuyTitle,
+        (shop.mode & BattleState::ShopSellChoice) == BattleState::ShopSellChoice ? kSellTitle : kBuyTitle,
         color,
         Menu::PanelStyle
     );
@@ -1642,7 +1626,8 @@ void Game::DrawShopList(Pixel color)
             this->DrawShopChosen(*item, color);
         }
 
-        const int rate = (shop.mode & kSellChoice) == kSellChoice ? kSellRate : kFullRate;
+        const int rate =
+            (shop.mode & BattleState::ShopSellChoice) == BattleState::ShopSellChoice ? kSellRate : kFullRate;
         const int have = CountItemTotal(shop, this->party, this->state, item->id);
         this->largeFont.DrawText(
             this->drawSurface,
@@ -1727,7 +1712,7 @@ void Game::DrawShopList(Pixel color)
         Menu::FrameBorder
     );
     const int total = TotalItemValue(shop);
-    const int spent = (shop.mode & kChoiceMask) == kSellChoice ? -total : total;
+    const int spent = (shop.mode & BattleState::ShopChoiceMask) == BattleState::ShopSellChoice ? -total : total;
     this->mediumFont.DrawText(
         this->drawSurface,
         kTotalTextX,

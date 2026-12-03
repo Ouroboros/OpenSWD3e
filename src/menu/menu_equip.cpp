@@ -22,18 +22,8 @@ namespace swd3e
 namespace
 {
 
-constexpr int kLastSlot = 0xA;          // the slots of a role shown: 0..10
 constexpr int kRows = 0xA;              // the list's rows
 constexpr std::size_t kTriedStats = 4;  // EquipPage::stats: the role chosen with the object tried
-constexpr int kWeaponSlot = 0;
-constexpr int kFirstMagicSlot = 7;
-constexpr int kSecondMagicSlot = 8;
-constexpr int kFirstGuardSlot = 9;
-constexpr int kSecondGuardSlot = 0xA;
-constexpr int kResistanceSlots = 9;  // the slots whose objects add to the resistances (0x00447E40)
-constexpr i32 kDescriptionStage = 5;
-constexpr i32 kRefusedStage = 0xF;
-constexpr i32 kNoStage = -1;
 constexpr int kWordShift = 16;
 constexpr u32 kWordMask = 0xFFFF;
 constexpr i32 kDescriptionSlide = 0x100;
@@ -85,7 +75,7 @@ constexpr std::u8string_view kSkillLabel = u8" 熟練";         // 0x004BEAEC
 constexpr std::u8string_view kGrowthLabel = u8" 成長";        // 0x004BEAD4
 constexpr std::u8string_view kKnownLabel = u8" 辨識";         // 0x004BEABC
 // The names of the slots (0x004BEB30..0x004BEB68, built on the stack in this order).
-constexpr std::array<std::u8string_view, kLastSlot + 1> kSlotNames = {
+constexpr std::array<std::u8string_view, static_cast<int>(Party::LastEquipmentSlot) + 1> kSlotNames = {
     u8"武器",
     u8"頭部",
     u8"身體",
@@ -227,7 +217,7 @@ void Menu::EquipEnter()
     page.described = nullptr;
     page.scrollArrows = 0;
     this->descriptionTop = Menu::DescriptionHidden;
-    page.previousStage = kNoStage;
+    page.previousStage = EquipPage::NoStage;
     page.listX = kListStartX;
     page.listY = kListStartY;
 }
@@ -297,7 +287,8 @@ void Menu::EquipTake(ItemLink& source, int slot)
 {
     EquipPage& page = this->equip;
     page.objects.reset();
-    const u32 kind = Party::SlotKinds[static_cast<std::size_t>(std::clamp(slot, 0, kLastSlot))];
+    const u32 kind =
+        Party::SlotKinds[static_cast<std::size_t>(std::clamp(slot, 0, static_cast<int>(Party::LastEquipmentSlot)))];
     // 0x004AACCC: the role bits by party role
     const u16 role = static_cast<u16>(ObjectData::FirstRoleBit >> this->TabRole());
     ItemLink* link = &source;
@@ -518,7 +509,7 @@ void Menu::EquipExtraStats(const ItemNode* tried, EquipStats& stats)
 
     const bool present = tried->id != ItemNode::Empty;
 
-    if (page.slot == kWeaponSlot)
+    if (page.slot == static_cast<int>(Party::WeaponSlot))
     {
         if (!present)
         {
@@ -532,7 +523,9 @@ void Menu::EquipExtraStats(const ItemNode* tried, EquipStats& stats)
         stats[kShareStat] = static_cast<i32>((static_cast<u32>(stats[kShareStat]) & kHighWord) | share);
     }
 
-    if ((page.slot == kFirstMagicSlot || page.slot == kSecondMagicSlot) && present)
+    if ((page.slot == static_cast<int>(Party::FirstAccessorySlot) ||
+         page.slot == static_cast<int>(Party::SecondAccessorySlot)) &&
+        present)
     {
         u16 maximum = 0;
         u16 value = 0;
@@ -540,7 +533,9 @@ void Menu::EquipExtraStats(const ItemNode* tried, EquipStats& stats)
         stats[kProficiencyStat] = static_cast<i32>(value | static_cast<u32>(maximum) << kWordShift);
     }
 
-    if ((page.slot == kFirstGuardSlot || page.slot == kSecondGuardSlot) && present)
+    if ((page.slot == static_cast<int>(Party::FirstGuardSlot) ||
+         page.slot == static_cast<int>(Party::SecondGuardSlot)) &&
+        present)
     {
         stats[kFameStat] =
             static_cast<u16>(FindCounterValue(owner.party.fame.lists[Fame::FameList], static_cast<i16>(tried->id)));
@@ -628,7 +623,7 @@ void Menu::EquipResistances()
 
         i8& value = shown[static_cast<std::size_t>(element)];
 
-        for (int slot = 0; slot < kResistanceSlots; ++slot)
+        for (int slot = 0; slot < static_cast<int>(Party::ResistanceSlots); ++slot)
         {
             const ItemNode* worn =
                 owner.party.equipment[static_cast<std::size_t>(Party::SlotsPerRole * role + slot)].get();
@@ -640,7 +635,8 @@ void Menu::EquipResistances()
 
             const u8 resistance = worn->record.data.resistances[static_cast<std::size_t>(element)];
 
-            if (slot == kFirstMagicSlot || slot == kSecondMagicSlot)
+            if (slot == static_cast<int>(Party::FirstAccessorySlot) ||
+                slot == static_cast<int>(Party::SecondAccessorySlot))
             {
                 const auto proficiency = static_cast<u16>(FindCounterPercent(
                     owner.party.fame.lists[Fame::ProficiencyList],
@@ -704,7 +700,7 @@ void Menu::EquipDown()
     {
         this->EquipReturn();
 
-        if (++page.slot > kLastSlot)
+        if (++page.slot > static_cast<int>(Party::LastEquipmentSlot))
         {
             page.slot = 0;
         }
@@ -731,7 +727,7 @@ void Menu::EquipUp()
 
         if (--page.slot < 0)
         {
-            page.slot = kLastSlot;
+            page.slot = static_cast<int>(Party::LastEquipmentSlot);
         }
 
         this->EquipSlotMoved();
@@ -753,7 +749,7 @@ void Menu::EquipPageDown()
     if (page.stage == 0)
     {
         this->EquipReturn();
-        page.slot = kLastSlot;
+        page.slot = static_cast<int>(Party::LastEquipmentSlot);
         this->EquipSlotMoved();
         return;
     }
@@ -797,7 +793,7 @@ void Menu::EquipLeft()
 
         if (--page.slot < 0)
         {
-            page.slot = kLastSlot;
+            page.slot = static_cast<int>(Party::LastEquipmentSlot);
         }
 
         this->EquipSlotMoved();
@@ -823,7 +819,7 @@ void Menu::EquipRight()
     {
         this->EquipReturn();
 
-        if (++page.slot > kLastSlot)
+        if (++page.slot > static_cast<int>(Party::LastEquipmentSlot))
         {
             page.slot = 0;
         }
@@ -890,7 +886,7 @@ void Menu::EquipSelect()
             this->EquipPutOn();
             return;
 
-        case kDescriptionStage:
+        case EquipPage::DescriptionStage:
         {
             const Handler saved = page.savedBeforeFrame;
             this->descriptionTop = Menu::DescriptionHidden;
@@ -902,7 +898,7 @@ void Menu::EquipSelect()
             return;
         }
 
-        case kRefusedStage:
+        case EquipPage::RefusedStage:
             page.stage = 1;
             return;
 
@@ -925,9 +921,9 @@ void Menu::EquipPutOn()
         return;
     }
 
-    if (page.slot == kWeaponSlot && chosen->id == ItemNode::Empty)
+    if (page.slot == static_cast<int>(Party::WeaponSlot) && chosen->id == ItemNode::Empty)
     {
-        page.stage = kRefusedStage;
+        page.stage = EquipPage::RefusedStage;
         owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
         return;
     }
@@ -1031,7 +1027,7 @@ void Menu::EquipCancel()
             this->EquipComputeStats();
             return;
 
-        case kDescriptionStage:
+        case EquipPage::DescriptionStage:
             this->descriptionTop = Menu::DescriptionHidden;
             page.described = nullptr;
             this->descriptionSlide = 0;
@@ -1040,7 +1036,7 @@ void Menu::EquipCancel()
             page.savedBeforeFrame = nullptr;
             return;
 
-        case kRefusedStage:
+        case EquipPage::RefusedStage:
             this->EquipSelect();
             return;
 
@@ -1075,7 +1071,7 @@ void Menu::EquipFrame()
         }
     };
 
-    if (page.stage == kRefusedStage)
+    if (page.stage == EquipPage::RefusedStage)
     {
         if ((clicks & Menu::AnyClicks) != 0)
         {
@@ -1083,7 +1079,7 @@ void Menu::EquipFrame()
             return;
         }
     }
-    else if (page.stage == kDescriptionStage)
+    else if (page.stage == EquipPage::DescriptionStage)
     {
         back();
         return;
@@ -1140,7 +1136,7 @@ void Menu::EquipFrame()
             this->EquipSelect();
         }
 
-        if (page.stage != kRefusedStage)
+        if (page.stage != EquipPage::RefusedStage)
         {
             this->EquipComputeStats();
         }
@@ -1258,7 +1254,7 @@ void Menu::EquipDraw()
         if (page.described != nullptr && page.described->id != ItemNode::Empty)
         {
             this->descriptionSlide = kDescriptionSlide;
-            page.stage = kDescriptionStage;
+            page.stage = EquipPage::DescriptionStage;
             page.savedBeforeFrame = this->beforeFrame;
             this->beforeFrame = nullptr;
         }
@@ -1359,14 +1355,14 @@ void Menu::EquipDraw()
         {
             owner.largeFont.SetBackground(TextFont::NoBackground);
             Pixel rowColor = color;
-            const bool open = page.stage == 1 || (page.stage == kDescriptionStage && page.previousStage == 1);
+            const bool open = page.stage == 1 || (page.stage == EquipPage::DescriptionStage && page.previousStage == 1);
 
             if (page.stage != 1)
             {
                 owner.painter.TintPixels(std::span<u16>(&rowColor, 1), kDim, kDim, kDim);
             }
 
-            if ((page.stage == 1 || page.stage == kDescriptionStage) && row == page.row)
+            if ((page.stage == 1 || page.stage == EquipPage::DescriptionStage) && row == page.row)
             {
                 if (open)
                 {
@@ -1490,7 +1486,7 @@ void Menu::EquipDraw()
         this->DrawDescriptionBox(page.described->record.description.value_or(std::string()));
     }
 
-    if (page.stage == kRefusedStage)
+    if (page.stage == EquipPage::RefusedStage)
     {
         this->DrawBox(kRefusedX, kRefusedY, kRefusedWidth, kRefusedHeight, kListBoxMode, 0, 0, 0);
         owner.largeFont.DrawText(owner.drawSurface, kRefusedX, kRefusedY, kBareHanded, color, Menu::PanelStyle);
@@ -1506,7 +1502,7 @@ void Menu::EquipDrawSlots(int x, int y, int slide, int width, int chosen)
     const auto color = static_cast<Pixel>(owner.painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
     int rowY = y + kSlotRowDown;
 
-    for (int slot = 0; slot <= kLastSlot; ++slot, rowY += kSlotRowHeight)
+    for (int slot = 0; slot <= static_cast<int>(Party::LastEquipmentSlot); ++slot, rowY += kSlotRowHeight)
     {
         int shift = 0;
         Pixel rowColor = color;
@@ -1652,7 +1648,7 @@ void Menu::EquipDrawStats(int slot, int tab)
     );
     line(kAgilityLabel, now[kAgilityStat], tried[kAgilityStat], kAgilityY, slide + kAgilityTopX);
 
-    if (slot == kWeaponSlot)
+    if (slot == static_cast<int>(Party::WeaponSlot))
     {
         if (tried[kPercentStat] != -1)
         {
@@ -1674,7 +1670,8 @@ void Menu::EquipDrawStats(int slot, int tab)
         return;
     }
 
-    if ((slot == kFirstMagicSlot || slot == kSecondMagicSlot) && tried[kProficiencyStat] != -1)
+    if ((slot == static_cast<int>(Party::FirstAccessorySlot) || slot == static_cast<int>(Party::SecondAccessorySlot)) &&
+        tried[kProficiencyStat] != -1)
     {
         const auto value = static_cast<u32>(tried[kProficiencyStat]);
         owner.mediumFont.DrawText(
@@ -1690,7 +1687,8 @@ void Menu::EquipDrawStats(int slot, int tab)
         );
     }
 
-    if ((slot == kFirstGuardSlot || slot == kSecondGuardSlot) && tried[kFameStat] != -1)
+    if ((slot == static_cast<int>(Party::FirstGuardSlot) || slot == static_cast<int>(Party::SecondGuardSlot)) &&
+        tried[kFameStat] != -1)
     {
         owner.mediumFont.DrawText(
             owner.drawSurface,

@@ -84,6 +84,17 @@ struct Bestiary
 // level aimed at), made with a morph of the pictures.
 struct AltarPage
 {
+    // Values of `stage`.
+    enum Stage : i32
+    {
+        Choosing = 1,
+        Offered = 2,  // the result shown, to be made
+        Morphing = 3,
+        Made = 4,
+        NeedTwo = 5,         // "請將兩個欄位選擇物品"
+        OfferedAgain = 0xA,  // drawn and answered as Offered (nothing sets it)
+    };
+
     static constexpr int Objects = 0xD48;  // the object tables (0x3520 bytes each)
     static constexpr int Rows = 0x10;
     static constexpr std::size_t MorphColumns = 0x78;
@@ -137,6 +148,14 @@ using EquipStats = std::array<i32, 0x18>;
 // that fit the slot chosen, with the stats each would give.
 struct EquipPage
 {
+    // Values of `stage` (0: slots, 1: list, 5: description, 0xF: refused).
+    enum Stage : i32
+    {
+        NoStage = -1,
+        DescriptionStage = 5,
+        RefusedStage = 0xF,
+    };
+
     ItemLink takenOff;                           // 0x0050B8E8 where an object of another kind taken off goes
     ItemNode* inventoryHead = nullptr;           // 0x0050B9B8 the inventory's first node when opened
     i32 openedAt = 0;                            // 0x0050B7E8 Menu::frames when opened
@@ -169,6 +188,17 @@ struct EquipPage
 // in the second column and one after it; used on the party or on one role; the town and exit warps.
 struct SkillsPage
 {
+    // Values of `stage`.
+    enum Stage : i32
+    {
+        SkillList = 1,
+        ChooseRole = 2,
+        Describing = 5,
+        ChooseTown = 0xF,
+        NoTownWarp = 0x11,  // the town warp cannot be used here
+        NoExitWarp = 0x12,
+    };
+
     // The kinds of the cells (SkillsPage::cells, set by 0x0044DA00).
     enum Cell : u8
     {
@@ -215,6 +245,46 @@ struct MenuTown
 // The system tab (role page 0xF; 0x004FD2E0..0x004FD3A8): save, load, the notes, the settings with the key setup, quit.
 struct OptionsPage
 {
+    // Values of `stage`.
+    enum Stage : i32
+    {
+        OnTabs = 0,
+        Opened = 1,
+        Confirming = 2,
+        Keys = 5,
+        KeyChosen = 6,
+        KeyWaiting = 7,
+        SetupStage = 8,  // the rebuild's setups (OptionsPage::setup; deviations.md)
+        CannotSave = 0xA,
+    };
+
+    // Values of `entry` (the system tabs).
+    enum Entry : i32
+    {
+        SaveEntry = 0,
+        LoadEntry = 1,
+        NotesEntry = 2,
+        SettingsEntry = 3,
+        QuitEntry = 4,
+    };
+
+    // Values of `row` on the quit box.
+    enum QuitRow : i32
+    {
+        EndRow = 0,
+        RestartRow = 1,
+        QuitRows = 2,
+    };
+
+    // Button rows past the 16 key rows in `keyRow`.
+    enum KeyButton : i32
+    {
+        ApplyButton = 0x10,
+        DiscardButton = 0x11,
+        DefaultsButton = 0x12,
+        KeyRows = 0x13,
+    };
+
     i32 entry = 0;     // 0x0050BE7C the tab: save, load, notes, settings, quit
     i32 stage = 0;     // 0x0050BE64 0: the tabs, 1: a tab opened, 2: confirming, 5..7: the key setup, 8: a setup
     i32 row = 0;       // 0x0050BE78 the row of the settings or of the quit box
@@ -245,6 +315,39 @@ struct OptionsPage
 // or discarded.
 struct InventoryPage
 {
+    // Values of Menu::code on the items page.
+    enum PageCode : u16
+    {
+        ListCode = 2,
+        RoleCode = 3,         // the role an object is used on
+        DescriptionCode = 4,  // the description box
+        DiscardCode = 5,      // "discard it?"
+        FollowersCode = 0xA,  // the followers that can be called
+        FollowerCode = 0xB,   // "call it?" or "send it away?"
+        TownsCode = 0xF,      // the town warp
+        NoTownWarpCode = 0x11,
+        NoExitWarpCode = 0x12,
+        BestiaryCode = 0x1F4,  // the bestiary opened by its book
+    };
+
+    // Values of Menu::mode (the three inventory tabs).
+    enum TabMode : u16
+    {
+        UseMode = 0x1E,
+        SortMode = 0x1F,
+        DiscardMode = 0x20,
+    };
+
+    // Objects with special field-use handling (0x0044F190).
+    enum SpecialItem : u16
+    {
+        HomeItem = 0x2DB,  // swd3e keeps the id of swd32
+        ExitWarpItem = 0xBE5,
+        TownWarpItem = 0xBE6,
+        BestiaryItem = 0xC13,
+        FollowerItem = 0xC16,
+    };
+
     static constexpr i32 Unk4FC3D0 = 0x60;
     static constexpr i32 Unk4FC3DC = 2;
     static constexpr u16 FirstRowNumber = 0x64;
@@ -366,42 +469,80 @@ class Menu
 public:
     using Handler = void (Menu::*)();
 
-    // The code of the system page (the title and the settings).
-    static constexpr u16 SystemPage = 0xEA60;
-    // The modes of the system page (Open on SystemPage).
-    static constexpr int TitleMode = 0;
-    static constexpr int GameModeA = 1;
-    static constexpr int GameModeB = 2;
-    // swd3e: the page chooses entry 1 (load) at once; no setter of the menu that opens it is known
-    static constexpr int LoadMode = 3;
+    // Modes of the system page (Open on SystemPage).
+    enum SystemMode : int
+    {
+        TitleMode = 0,
+        GameModeA = 1,
+        GameModeB = 2,
+        LoadMode = 3,  // swd3e: chooses entry 1 (load) at once; no setter known
+    };
 
-    // The role pages: `page` counts from FirstRolePage as the mode counts from FirstPageMode in PageModeStep steps.
-    static constexpr u16 FirstRolePage = 0xB;
-    static constexpr u16 EquipmentPage = 0xC;
-    static constexpr u16 AltarRolePage = 0xE;
-    // swd3e: the talisman ghost's feeding page (its background is drawn without sliding while flag 0x49 is set)
-    static constexpr u16 GhostFeedPage = 0xF;
-    static constexpr u16 BestiaryPage = 0x11;  // drawn without the title and the tabs
+    // States of Menu::systemState on the title/system page.
+    enum SystemState : i32
+    {
+        EntriesState = 1,
+        ChosenState = 2,
+        SettingsState = 5,
+        SetupSettingsState = 6,  // the rebuild's setups, opened from the settings (deviations.md)
+        InGameState = 100,
+    };
+
+    // Title screen entries.
+    enum TitleEntry : i32
+    {
+        NewGameEntry = 0,
+        LoadEntry = 1,
+        SettingsEntry = 2,
+        QuitEntry = 3,
+    };
+
+    // Menu page codes (`page` counts from FirstRolePage as mode counts from FirstPageMode in PageModeStep steps).
+    enum Page : u16
+    {
+        FirstRolePage = 0xB,
+        EquipmentPage = 0xC,
+        AltarRolePage = 0xE,
+        GhostFeedPage = 0xF,  // swd3e: background drawn without sliding while flag 0x49 is set
+        BestiaryPage = 0x11,  // drawn without the title and the tabs
+        SystemPage = 0xEA60,
+    };
+
     static constexpr std::size_t Pages = 0x12;
     static constexpr int FirstPageMode = 0x1E;
     static constexpr int PageModeStep = 6;
     static constexpr int EquipmentMode = FirstPageMode + PageModeStep;
-    // The codes the role pages are opened with.
-    static constexpr u16 MainCode = 1;          // the gold is shown and the title glows in
-    static constexpr u16 PageCode = 2;          // a role page open
-    static constexpr u16 SubpageCodes = 0x1F4;  // codes from here slide the tabs out on the first page
-    static constexpr u16 NoTab = 5;             // `roleTab`: no tab raised
-    static constexpr u16 NoRole = 0xFFFF;       // MenuTab::role
-    static constexpr u16 PlainTab = 1;          // MenuTab::state
-    static constexpr u16 RaisedTab = 2;
+
+    // Codes the role pages are opened with.
+    enum OpenCode : u16
+    {
+        MainCode = 1,          // the gold is shown and the title glows in
+        PageCode = 2,          // a role page open
+        SubpageCodes = 0x1F4,  // codes from here slide the tabs out on the first page
+    };
+
+    // States of MenuTab::state.
+    enum TabState : u16
+    {
+        PlainTab = 1,
+        RaisedTab = 2,
+    };
+
+    static constexpr u16 NoTab = 5;        // `roleTab`: no tab raised
+    static constexpr u16 NoRole = 0xFFFF;  // MenuTab::role
     static constexpr i8 InitialTabGlow = 12;
+
     // `Game::menuMode`: where the save slots were opened from.
-    static constexpr int NoSlotsMode = 0;
-    static constexpr int KeySaveMode = 1;     // F12 or Ctrl+S on the map
-    static constexpr int KeyLoadMode = 2;     // Ctrl+L on the map
-    static constexpr int TitleLoadMode = 3;   // loading from the title or the launcher
-    static constexpr int ScriptSaveMode = 4;  // talk command SaveMenu
-    static constexpr int ItemSaveMode = 5;    // the items page (0x004485F0)
+    enum SlotMode : int
+    {
+        NoSlotsMode = 0,
+        KeySaveMode = 1,     // F12 or Ctrl+S on the map
+        KeyLoadMode = 2,     // Ctrl+L on the map
+        TitleLoadMode = 3,   // loading from the title or the launcher
+        ScriptSaveMode = 4,  // talk command SaveMenu
+        ItemSaveMode = 5,    // the items page (0x004485F0)
+    };
+
     static constexpr int Tabs = 4;
     // 0x004BE5D4: the tabs as the executable holds them (down the left side in swd3e).
     static constexpr std::array<MenuTab, Tabs> InitialTabs = {{
@@ -413,8 +554,13 @@ public:
 
     static constexpr int NoVisibleRole = -1;  // VisibleRole past the roles listed
 
-    // Shared menu flags, colours, clicks, scroll arrows and panel geometry.
-    static constexpr u32 GameSavedFlag = 2;  // Menu::flags: saved since the menu opened
+    // Bits of Menu::flags.
+    enum Flag : u32
+    {
+        GameSavedFlag = 2,  // saved since the menu opened
+    };
+
+    // Shared menu colours and panel geometry.
     static constexpr u32 TextRed = 25;
     static constexpr u32 TextGreen = 23;
     static constexpr u32 TextBlue = 17;
@@ -447,13 +593,18 @@ public:
     static constexpr std::u8string_view LauncherSetup = u8"啟動畫面";
     static constexpr std::u8string_view DisplaySetup = u8"顯示設定";
     static constexpr std::u8string_view BattleSetup = u8"戰鬥設定";
-    static constexpr i32 SmoothRow = 0;
-    static constexpr i32 WideMapRow = 1;
-    static constexpr i32 VSyncRow = 2;
-    static constexpr i32 FrameRateRow = 3;
-    static constexpr i32 RenderScaleRow = 4;
-    static constexpr i32 ItemHintsRow = 5;
-    static constexpr i32 DisplayBackRow = 6;
+
+    enum DisplayRow : i32
+    {
+        SmoothRow = 0,
+        WideMapRow = 1,
+        VSyncRow = 2,
+        FrameRateRow = 3,
+        RenderScaleRow = 4,
+        ItemHintsRow = 5,
+        DisplayBackRow = 6,
+    };
+
     static constexpr std::array<std::u8string_view, 7> DisplayLabels = {
         u8"平滑畫面",
         u8"地圖填滿",
@@ -464,13 +615,17 @@ public:
         u8"返回",
     };
 
-    static constexpr i32 AutoComboRow = 0;
-    static constexpr i32 ActiveTimeRow = 1;
-    static constexpr i32 StartPoseRow = 2;
-    static constexpr i32 NoFleeingRow = 3;
-    static constexpr i32 CastCountdownRow = 4;
-    static constexpr i32 FreeCreaturesRow = 5;
-    static constexpr i32 BattleBackRow = 6;
+    enum BattleRow : i32
+    {
+        AutoComboRow = 0,
+        ActiveTimeRow = 1,
+        StartPoseRow = 2,
+        NoFleeingRow = 3,
+        CastCountdownRow = 4,
+        FreeCreaturesRow = 5,
+        BattleBackRow = 6,
+    };
+
     static constexpr std::array<std::u8string_view, 7> BattleLabels = {
         u8"自動連擊",
         u8"即時行動",
@@ -483,12 +638,17 @@ public:
 
     static constexpr int ChoiceGap = 12;     // between the choices of a row
     static constexpr int UnchosenTint = -6;  // the choices not in use, and all of a row without effect
-    static constexpr i32 LauncherRow = 0;
-    static constexpr i32 SoundRow = 1;
-    static constexpr i32 MusicRow = 2;
-    static constexpr i32 CacheRow = 3;
-    static constexpr i32 EffectsRow = 4;
-    static constexpr i32 TextSpeedRow = 5;
+
+    enum SettingRow : i32
+    {
+        LauncherRow = 0,
+        SoundRow = 1,
+        MusicRow = 2,
+        CacheRow = 3,
+        EffectsRow = 4,
+        TextSpeedRow = 5,
+    };
+
     static constexpr i32 MinCache = 0x3C;
     static constexpr i32 CacheStep = 0x28;
     static constexpr i32 SlowestText = 4;
@@ -516,19 +676,26 @@ public:
         return setup != Setup::Display || smoothMotion || (row != FrameRateRow && row != RenderScaleRow);
     }
 
-    // Menu::clicks bits.
-    static constexpr u32 LeftClick = 1;
-    static constexpr u32 DoubleClick = 2;
-    static constexpr u32 LeftClicks = 3;
-    static constexpr u32 RightClick = 4;
-    static constexpr u32 RightClicks = 0xC;
-    static constexpr u32 AnyClicks = 0xF;
+    // Bits of Menu::clicks.
+    enum Click : u32
+    {
+        LeftClick = 1,
+        DoubleClick = 2,
+        LeftClicks = 3,
+        RightClick = 4,
+        RightClicks = 0xC,
+        AnyClicks = 0xF,
+    };
 
-    // Scroll arrow state nibbles and arrow acts.
-    static constexpr u16 ScrollUp = 3;
-    static constexpr u16 ScrollDown = 0x30;
-    static constexpr u16 ScrollUpMask = 0xF;
-    static constexpr u16 ScrollDownMask = 0xF0;
+    // Scroll arrow state nibbles.
+    enum ScrollArrow : u16
+    {
+        ScrollUp = 3,
+        ScrollDown = 0x30,
+        ScrollUpMask = 0xF,
+        ScrollDownMask = 0xF0,
+    };
+
     static constexpr int ScrollNibbleShift = 4;
     static constexpr u16 UpArrowAct = 0x235E;
     static constexpr u16 DownArrowAct = 0x235F;

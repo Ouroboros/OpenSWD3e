@@ -110,6 +110,38 @@ public:
     static constexpr i32 SlideToUnit = 1;  // slideMode (SlideUnits)
     static constexpr i32 SlideBack = 2;
     static constexpr int Guests = 8;
+
+    // Values of `shopStage`.
+    enum ShopStage : i32
+    {
+        ShopChoice = 1,  // buy, sell or leave
+        ShopList = 2,
+        ShopTotal = 3,  // the total to confirm
+        ShopEquip = 4,  // equip the equipment bought at once?
+        ShopPoor = 0xA,
+    };
+
+    // Bits of `mode` in the shop (bits 0..1: choice, bit 2: total cancel, bit 3: equip cancel).
+    enum ShopModeBit : i32
+    {
+        ShopBuyChoice = 0,
+        ShopSellChoice = 1,
+        ShopLeaveChoice = 2,
+        ShopChoiceMask = 3,
+        ShopTotalCancel = 4,
+        ShopAnswerSkip = 5,  // equip prompt counts only without sell and cancel bits
+        ShopEquipCancel = 8,
+        ShopAnswerBits = ShopTotalCancel | ShopEquipCancel,
+    };
+
+    // Bits of `shopFlags`.
+    enum ShopFlag : u32
+    {
+        ShopUnkFlag1 = 1,
+        ShopListOpened = 2,
+        ShopEquipmentBought = 4,
+    };
+
     static constexpr std::size_t LootSlots = 10;  // as BattleMessages::LootSlots
     static constexpr i32 MenuColumns = 3;         // swd3e: the menu is a grid of three commands a row
     static constexpr i32 GhostMenuEntry = 7;      // swd3e: the menu entry of 符鬼 (kept while the ghost's orders show)

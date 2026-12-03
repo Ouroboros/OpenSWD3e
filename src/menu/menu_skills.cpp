@@ -22,13 +22,6 @@ namespace swd3e
 namespace
 {
 
-// SkillsPage::stage.
-constexpr i32 kSkillList = 1;
-constexpr i32 kChooseRole = 2;
-constexpr i32 kDescribing = 5;
-constexpr i32 kChooseTown = 0xF;
-constexpr i32 kNoTownWarp = 0x11;  // the town warp cannot be used here
-constexpr i32 kNoExitWarp = 0x12;
 constexpr u16 kTownCode = 0xF;  // Menu::code with the town list open as a subpage (as the original tests)
 
 constexpr int kRows = 0x18;  // the cells shown: two columns of twelve
@@ -43,7 +36,6 @@ constexpr u16 kExitWarp = 0x17B5;
 constexpr u16 kTownWarp = 0x17B4;
 constexpr int kExitWarpBlocked = GameState::FileNameB;
 constexpr int kTownWarpBlocked = GameState::FileNameA;
-constexpr int kTownFlags = 0x1388;
 constexpr u16 kTableEnd = 0xFFFF;
 constexpr std::size_t kTownNameBytes = 0x40;
 constexpr std::size_t kTownsMost = 0x200;
@@ -288,7 +280,7 @@ void Menu::SkillsEnter()
 
     this->mode = static_cast<u16>(Menu::FirstPageMode + 2 * Menu::PageModeStep);
     page.target = 0;
-    page.stage = kSkillList;
+    page.stage = SkillsPage::SkillList;
     page.unk50BAF4 = 0;
     this->SkillsFillList();
     this->SkillsCountTabs();
@@ -512,7 +504,7 @@ void Menu::SkillsDown()
     Game& owner = this->game;
     SkillsPage& page = this->skills;
 
-    if (page.stage == kSkillList)
+    if (page.stage == SkillsPage::SkillList)
     {
         if (page.hasSkills == 0)
         {
@@ -546,7 +538,7 @@ void Menu::SkillsDown()
         return;
     }
 
-    if (page.stage == kChooseRole)
+    if (page.stage == SkillsPage::ChooseRole)
     {
         if (++page.target >= this->VisibleCount())
         {
@@ -556,7 +548,7 @@ void Menu::SkillsDown()
         return;
     }
 
-    if (page.stage == kChooseTown)
+    if (page.stage == SkillsPage::ChooseTown)
     {
         ListDown(static_cast<i32>(this->towns.size()), this->townTop, this->townRow, this->townShown);
         page.scrollArrows |= kTownScrollDown;
@@ -570,7 +562,7 @@ void Menu::SkillsUp()
     Game& owner = this->game;
     SkillsPage& page = this->skills;
 
-    if (page.stage == kSkillList)
+    if (page.stage == SkillsPage::SkillList)
     {
         if (page.hasSkills == 0)
         {
@@ -604,7 +596,7 @@ void Menu::SkillsUp()
         return;
     }
 
-    if (page.stage == kChooseRole)
+    if (page.stage == SkillsPage::ChooseRole)
     {
         if (--page.target < 0)
         {
@@ -614,7 +606,7 @@ void Menu::SkillsUp()
         return;
     }
 
-    if (page.stage == kChooseTown)
+    if (page.stage == SkillsPage::ChooseTown)
     {
         ListUp(this->townTop, this->townRow);
         page.scrollArrows |= kTownScrollUp;
@@ -629,9 +621,9 @@ void Menu::SkillsPageDown()
     Game& owner = this->game;
     SkillsPage& page = this->skills;
 
-    if (page.stage != kSkillList)
+    if (page.stage != SkillsPage::SkillList)
     {
-        if (page.stage == kChooseRole)
+        if (page.stage == SkillsPage::ChooseRole)
         {
             // Past the first tab the original reads the word before the tabs (0x004BE5B8, never written: 0).
             int slot = this->VisibleCount() - 1;
@@ -643,7 +635,7 @@ void Menu::SkillsPageDown()
 
             page.target = slot;
         }
-        else if (page.stage == kChooseTown)
+        else if (page.stage == SkillsPage::ChooseTown)
         {
             ListPageDown(
                 static_cast<i32>(this->towns.size()),
@@ -719,7 +711,7 @@ void Menu::SkillsPageUp()
     Game& owner = this->game;
     SkillsPage& page = this->skills;
 
-    if (page.stage == kSkillList)
+    if (page.stage == SkillsPage::SkillList)
     {
         page.row &= ~kOddCell;
 
@@ -754,13 +746,13 @@ void Menu::SkillsPageUp()
         return;
     }
 
-    if (page.stage == kChooseRole)
+    if (page.stage == SkillsPage::ChooseRole)
     {
         page.target = 0;
         return;
     }
 
-    if (page.stage == kChooseTown)
+    if (page.stage == SkillsPage::ChooseTown)
     {
         ListPageUp(this->townTop, this->townRow, kTownRows);
         page.scrollArrows |= kTownScrollUp;
@@ -796,13 +788,13 @@ void Menu::SkillsLeft()
 {
     SkillsPage& page = this->skills;
 
-    if (page.stage == kSkillList)
+    if (page.stage == SkillsPage::SkillList)
     {
         this->SkillsOtherColumn(Menu::ScrollUp);
         return;
     }
 
-    if (page.stage == kChooseRole)
+    if (page.stage == SkillsPage::ChooseRole)
     {
         if (--page.target < 0)
         {
@@ -812,7 +804,7 @@ void Menu::SkillsLeft()
         return;
     }
 
-    if (page.stage == kChooseTown)
+    if (page.stage == SkillsPage::ChooseTown)
     {
         ListUp(this->townTop, this->townRow);
         page.scrollArrows |= kTownScrollUp;
@@ -824,13 +816,13 @@ void Menu::SkillsRight()
 {
     SkillsPage& page = this->skills;
 
-    if (page.stage == kSkillList)
+    if (page.stage == SkillsPage::SkillList)
     {
         this->SkillsOtherColumn(Menu::ScrollDown);
         return;
     }
 
-    if (page.stage == kChooseRole)
+    if (page.stage == SkillsPage::ChooseRole)
     {
         if (++page.target >= this->VisibleCount())
         {
@@ -840,7 +832,7 @@ void Menu::SkillsRight()
         return;
     }
 
-    if (page.stage == kChooseTown)
+    if (page.stage == SkillsPage::ChooseTown)
     {
         ListDown(static_cast<i32>(this->towns.size()), this->townTop, this->townRow, this->townShown);
         page.scrollArrows |= kTownScrollDown;
@@ -853,7 +845,7 @@ void Menu::SkillsShift()
     Game& owner = this->game;
     SkillsPage& page = this->skills;
 
-    if (page.stage != kSkillList)
+    if (page.stage != SkillsPage::SkillList)
     {
         return;
     }
@@ -881,7 +873,7 @@ void Menu::SkillsEnd()
 {
     Game& owner = this->game;
 
-    if (this->skills.stage != kSkillList)
+    if (this->skills.stage != SkillsPage::SkillList)
     {
         return;
     }
@@ -904,7 +896,7 @@ void Menu::SkillsSelect()
 
     switch (page.stage)
     {
-        case kSkillList:
+        case SkillsPage::SkillList:
         {
             const ItemNode* chosen = ItemAfter(page.top + page.row, page.list);
 
@@ -930,7 +922,7 @@ void Menu::SkillsSelect()
 
                 if (warp == 0)
                 {
-                    page.stage = kNoExitWarp;
+                    page.stage = SkillsPage::NoExitWarp;
                     owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                     return;
                 }
@@ -952,12 +944,12 @@ void Menu::SkillsSelect()
             {
                 if (owner.state.GameFlag(kTownWarpBlocked) || owner.scene.townWarpAllowed != 1)
                 {
-                    page.stage = kNoTownWarp;
+                    page.stage = SkillsPage::NoTownWarp;
                     owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                     return;
                 }
 
-                page.stage = kChooseTown;
+                page.stage = SkillsPage::ChooseTown;
                 this->ListTowns();
                 this->townShown = kTownRows;
                 this->townTop = 0;
@@ -1012,7 +1004,7 @@ void Menu::SkillsSelect()
             return;
         }
 
-        case kChooseRole:
+        case SkillsPage::ChooseRole:
         {
             const ItemNode* chosen = ItemAfter(page.top + page.row, page.list);
 
@@ -1035,12 +1027,12 @@ void Menu::SkillsSelect()
             return;
         }
 
-        case kDescribing:
-            page.stage = kSkillList;
+        case SkillsPage::Describing:
+            page.stage = SkillsPage::SkillList;
             page.descriptionSlide = -kDescriptionSlide;
             return;
 
-        case kChooseTown:
+        case SkillsPage::ChooseTown:
         {
             if (const ItemNode* chosen = ItemAfter(page.top + page.row, page.list); chosen != nullptr)
             {
@@ -1063,9 +1055,9 @@ void Menu::SkillsSelect()
             return;
         }
 
-        case kNoTownWarp:
-        case kNoExitWarp:
-            page.stage = kSkillList;
+        case SkillsPage::NoTownWarp:
+        case SkillsPage::NoExitWarp:
+            page.stage = SkillsPage::SkillList;
             return;
 
         default:
@@ -1082,7 +1074,7 @@ void Menu::SkillsCancel()
 
     switch (page.stage)
     {
-        case kSkillList:
+        case SkillsPage::SkillList:
         {
             // The code is a dword in the original, compared signed after the decrement.
             const i32 code = static_cast<i32>(this->code) - 1;
@@ -1098,25 +1090,25 @@ void Menu::SkillsCancel()
             return;
         }
 
-        case kChooseRole:
-            page.stage = kSkillList;
+        case SkillsPage::ChooseRole:
+            page.stage = SkillsPage::SkillList;
             page.target = 0;
             --this->code;
             return;
 
-        case kDescribing:
-            page.stage = kSkillList;
+        case SkillsPage::Describing:
+            page.stage = SkillsPage::SkillList;
             page.descriptionSlide = -kDescriptionSlide;
             return;
 
-        case kChooseTown:
+        case SkillsPage::ChooseTown:
             this->ItemsFreeTowns();
-            page.stage = kSkillList;
+            page.stage = SkillsPage::SkillList;
             return;
 
-        case kNoTownWarp:
-        case kNoExitWarp:
-            page.stage = kSkillList;
+        case SkillsPage::NoTownWarp:
+        case SkillsPage::NoExitWarp:
+            page.stage = SkillsPage::SkillList;
             return;
 
         default:
@@ -1137,7 +1129,7 @@ void Menu::SkillsFrame()
     i32 stage = page.stage;
     page.buttonOffset = 0;
 
-    if ((clicks & kLeftOrRight) != 0 && (stage == kNoTownWarp || stage == kNoExitWarp))
+    if ((clicks & kLeftOrRight) != 0 && (stage == SkillsPage::NoTownWarp || stage == SkillsPage::NoExitWarp))
     {
         this->SkillsSelect();
         return;
@@ -1163,8 +1155,9 @@ void Menu::SkillsFrame()
 
     bool cells = true;  // LABEL_20 in the original
 
-    if (stage == kSkillList && static_cast<u32>(y) < Menu::DescribeBottom && static_cast<u32>(y) > Menu::DescribeTop &&
-        static_cast<u32>(x) < Menu::DescribeRight && static_cast<u32>(x) > Menu::DescribeLeft)
+    if (stage == SkillsPage::SkillList && static_cast<u32>(y) < Menu::DescribeBottom &&
+        static_cast<u32>(y) > Menu::DescribeTop && static_cast<u32>(x) < Menu::DescribeRight &&
+        static_cast<u32>(x) > Menu::DescribeLeft)
     {
         page.buttonOffset = Menu::PressedOffset;
 
@@ -1182,8 +1175,8 @@ void Menu::SkillsFrame()
         }
     }
 
-    if (cells && (clicks & Menu::LeftClicks) != 0 && stage == kSkillList && y < kRowsBottom && y > kRowsTop &&
-        x < kRowsRight && x > kRowsLeft)
+    if (cells && (clicks & Menu::LeftClicks) != 0 && stage == SkillsPage::SkillList && y < kRowsBottom &&
+        y > kRowsTop && x < kRowsRight && x > kRowsLeft)
     {
         const int cell = (x - kRowsLeft) / kRowsColumnWidth + kColumns * ((y - kRowsTop) / kRowHeight);
 
@@ -1219,7 +1212,7 @@ void Menu::SkillsFrame()
     {
         const auto pointerX = static_cast<u32>(owner.state.pointerX);
 
-        if (stage == kSkillList && page.count > kRows && pointerX < kBarRight && pointerX > kBarLeft)
+        if (stage == SkillsPage::SkillList && page.count > kRows && pointerX < kBarRight && pointerX > kBarLeft)
         {
             const MenuScrollBar& bar = this->scrollBar;
             i32 pointerY = owner.state.pointerY;
@@ -1250,7 +1243,7 @@ void Menu::SkillsFrame()
             return;
         }
 
-        if (stage == kChooseTown)
+        if (stage == SkillsPage::ChooseTown)
         {
             if (static_cast<i32>(this->towns.size()) > kTownRows && pointerX < kTownsBarRight &&
                 pointerX > kTownsBarLeft)
@@ -1320,7 +1313,7 @@ void Menu::SkillsFrame()
     x = owner.state.pointerX;
     y = owner.state.pointerY;
 
-    if ((clicks & Menu::LeftClicks) != 0 && page.stage == kChooseRole)
+    if ((clicks & Menu::LeftClicks) != 0 && page.stage == SkillsPage::ChooseRole)
     {
         if (y < kRoleRowsBottom && y > kRoleRowsTop && x < kRoleRowsRight && x > kRoleRowsLeft)
         {
@@ -1340,7 +1333,7 @@ void Menu::SkillsFrame()
         }
     }
     else if (
-        page.stage == kSkillList && (clicks & Menu::LeftClicks) != 0 && static_cast<u32>(y) < kTabsBottom &&
+        page.stage == SkillsPage::SkillList && (clicks & Menu::LeftClicks) != 0 && static_cast<u32>(y) < kTabsBottom &&
         static_cast<u32>(y) > kTabsTop
     )
     {
@@ -1388,7 +1381,8 @@ void Menu::SkillsDraw()
     elementPictures[0] = static_cast<i32>(never);
     std::copy(kElementPictureTail.begin(), kElementPictureTail.end(), elementPictures.begin() + 1);
 
-    if (page.stage == kSkillList && owner.input.IsKeyDown(owner.config.keys[static_cast<std::size_t>(Button::F1)]) != 0)
+    if (page.stage == SkillsPage::SkillList &&
+        owner.input.IsKeyDown(owner.config.keys[static_cast<std::size_t>(Button::F1)]) != 0)
     {
         ItemNode* described = nullptr;
         SkipItems(page.top + page.row, page.list, described);
@@ -1396,7 +1390,7 @@ void Menu::SkillsDraw()
         if (described != nullptr && described->id != ItemNode::Empty)
         {
             page.descriptionSlide = kDescriptionSlide;
-            page.stage = kDescribing;
+            page.stage = SkillsPage::Describing;
         }
     }
 
@@ -1463,7 +1457,7 @@ void Menu::SkillsDraw()
                 rowColor = static_cast<Pixel>(never);
             }
 
-            if (page.stage > kSkillList)
+            if (page.stage > SkillsPage::SkillList)
             {
                 painter.TintPixels(std::span<u16>(&rowColor, 1), kDim, kDim, kDim);
             }
@@ -1541,7 +1535,7 @@ void Menu::SkillsDraw()
                 }
             }
 
-            if (cell == page.row && page.stage == kSkillList)
+            if (cell == page.row && page.stage == SkillsPage::SkillList)
             {
                 FillBox(
                     painter,
@@ -1603,7 +1597,7 @@ void Menu::SkillsDraw()
         this->DrawScrollBar(kBarX, kBarY, kBarHeight, arrows, from, to, this->scrollBar);
     }
 
-    if (page.stage == kChooseRole)
+    if (page.stage == SkillsPage::ChooseRole)
     {
         const int roles = this->VisibleCount();
         FillBox(
@@ -1681,15 +1675,15 @@ void Menu::SkillsDraw()
         owner.mediumFont.SetClip(0, 0, Display::Width, Display::Height);
     }
 
-    if (page.stage == kChooseTown)
+    if (page.stage == SkillsPage::ChooseTown)
     {
         this->SkillsDrawTowns(textColor);
     }
 
-    if (page.stage == kNoTownWarp || page.stage == kNoExitWarp)
+    if (page.stage == SkillsPage::NoTownWarp || page.stage == SkillsPage::NoExitWarp)
     {
         const std::optional<std::string>& given =
-            page.stage == kNoTownWarp ? owner.scene.noTownWarpText : owner.scene.noExitWarpText;
+            page.stage == SkillsPage::NoTownWarp ? owner.scene.noTownWarpText : owner.scene.noExitWarpText;
         std::string text = given.value_or(Big5(kCannotHere));
         text.resize(kMessageLineBytes * kMessageLines, '\0');
         this->DrawBox(kMessageX, kMessageY, kMessageWidth, kMessageHeight, kMessageBoxMode, 0, 0, 0);
@@ -1913,7 +1907,7 @@ void Menu::ListTowns()
         {
             do
             {
-                if (owner.state.GameFlag(flag + kTownFlags))
+                if (owner.state.GameFlag(flag + GameState::MapEntered))
                 {
                     open = true;
                 }
