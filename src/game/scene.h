@@ -272,21 +272,28 @@ struct Scene
     static constexpr u32 MusicStopped = 3;  // the track after the second tune when the tunes do not loop
 
     // The slots of `musicTunes`: a fade mode, then the first and second tune, for the scene and for the story.
-    static constexpr std::size_t SceneFade = 0;
-    static constexpr std::size_t SceneFirst = 1;
-    static constexpr std::size_t SceneSecond = 2;
-    static constexpr std::size_t StoryFade = 3;
-    static constexpr std::size_t StoryFirst = 4;
-    static constexpr std::size_t StorySecond = 5;
-    static constexpr std::size_t MusicSlots = 6;
+    enum MusicSlot : std::size_t
+    {
+        SceneFade = 0,
+        SceneFirst = 1,
+        SceneSecond = 2,
+        StoryFade = 3,
+        StoryFirst = 4,
+        StorySecond = 5,
+        MusicSlots = 6,
+    };
+
     static constexpr u32 FadePending = 0x80000000;  // in a fade slot: the mode is still to be set
     static constexpr u32 FadeModeMask = 0xF;
     static constexpr i32 NoTune = 0x8000;  // in a tune: none
 
     // The marks of a pair of tunes (maps.dat table 2 and command ChangeMusic).
-    static constexpr u16 MarksNone = 0x8000;
-    static constexpr u16 MarkRepeatFirst = 0x4000;
-    static constexpr u16 MarkLoops = 0x2000;
+    enum MusicMark : u16
+    {
+        MarkLoops = 0x2000,
+        MarkRepeatFirst = 0x4000,
+        MarksNone = 0x8000,
+    };
 
     static constexpr i32 EncounterStepMask = 0x7FFFFFFF;  // `encounterSteps` without bit 31
 
@@ -306,21 +313,29 @@ struct Scene
     static constexpr u16 GlowWeatherActions = 4;   // the weather added to the screen
     static constexpr u16 ShadeWeatherActions = 8;  // the weather subtracted from it
     static constexpr int SpotlightRadius = 0xC0;   // half the side of the lit square
+
     // The acts of the screen (the system act archive).
-    static constexpr int PointerAct = 0x2329;
-    static constexpr int InterfaceAct = 0x232A;  // the loading screen and the menus
-    static constexpr int EffectAct = 0x232B;
-    static constexpr int WeatherAct =
-        0x232A;  // swd3e: the weather particles (0x004160E0; swd32 drew them from EffectAct)
-    static constexpr int TimerAct = 0x232C;
+    enum SystemAct : int
+    {
+        PointerAct = 0x2329,
+        InterfaceAct = 0x232A,  // the loading screen, menus and scroll bars
+        WeatherAct = 0x232A,    // swd3e: the weather particles (0x004160E0; swd32 drew them from EffectAct)
+        EffectAct = 0x232B,
+        TimerAct = 0x232C,
+        PageAct = 0x2391,  // swd3e: the next page and end marks of the talk windows (action 0)
+    };
+
     // Actions of the pointer act besides the directions 0..7.
-    static constexpr i32 TalkPointer = 9;
-    static constexpr i32 ExaminePointer = 0xA;
-    static constexpr i32 RegionPointer = 0xB;
-    static constexpr i32 ButtonPointer = 0xC;  // also the end act of a battle
-    static constexpr int PageAct = 0x2391;     // swd3e: the next page and end marks of the talk windows (action 0)
-    static constexpr i32 WaitPointer = 0xF;    // while the wait key is held
-    static constexpr i32 ChoicePointer = 0xD;
+    enum PointerAction : i32
+    {
+        TalkPointer = 9,
+        ExaminePointer = 0xA,
+        RegionPointer = 0xB,
+        ButtonPointer = 0xC,  // also the end act of a battle
+        ChoicePointer = 0xD,
+        WaitPointer = 0xF,  // while the wait key is held
+    };
+
     static constexpr u32 PointerFlags = 0x9000;
 
     i32 timerEvent = 0;                   // 0x004C2A9C the event run when the first timer runs out

@@ -13,6 +13,7 @@
 #include "org/database.h"
 #include "org/fame.h"
 #include "platform/display.h"
+#include "talk/script_text.h"
 #include "ui/ui_draw.h"
 
 namespace swd3e
@@ -132,7 +133,6 @@ constexpr i32 kBarDownBottom = 0x1D0;
 // The wrapped text (DrawWrappedText).
 constexpr u16 kBreakCode = 0x4E25;  // "%N"
 constexpr u16 kColorCode = 0x4325;  // "%C" and a digit
-constexpr u16 kEndCode = 0x5125;    // "%Q"
 constexpr std::size_t kColorCodeBytes = 3;
 constexpr int kGlyphGap = 0xA;  // DrawWrappedText: x moves by 11 per character drawn before a colour change
 constexpr int kWrappedLineHeight = 0x19;
@@ -179,7 +179,7 @@ void Game::DrawWrappedText(std::string_view text, int x, int y, int lines, int w
         buffer.clear();
     };
 
-    if (TextWord(text, 0) != kEndCode)
+    if (TextWord(text, 0) != kTextEnd)
     {
         do
         {
@@ -228,7 +228,7 @@ void Game::DrawWrappedText(std::string_view text, int x, int y, int lines, int w
                     ++length;
                 }
             }
-        } while (TextWord(text, at) != kEndCode);
+        } while (TextWord(text, at) != kTextEnd);
     }
 
     this->largeFont.DrawText(

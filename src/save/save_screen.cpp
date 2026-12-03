@@ -33,9 +33,6 @@ namespace
 constexpr int kLoadMusicFade = 0xF;    // LoadGame: the updates a story tune fades over
 constexpr i32 kKeyBlockLimit = 0x3E8;  // Game::slotMouseBlock past this is reset
 constexpr i32 kKeyBlockFrames = 0x78;  // a key or click blocks the mouse slot choice this long
-constexpr i32 kSaveSlotsShown = 1;     // Game::storyState once the save screen runs
-constexpr i32 kFlagView = 0;           // Game::saveScreenPage: the flag view (F1)
-constexpr i32 kSlotsPage = 1;          // the save slots (F2)
 constexpr u32 kKeyPause = 0x1F4;       // milliseconds after F1 or F2
 constexpr u32 kLeavePause = 0x96;
 constexpr u32 kSavedPause = 0x258;
@@ -55,9 +52,7 @@ constexpr int kHeldStart = 3;  // FlagViewKeys: a direction repeats after this m
 constexpr std::string_view kFlagFormat = "[%5d:  ]";
 constexpr std::string_view kFlagSet = "@";
 constexpr std::string_view kFlagClear = " ";
-constexpr Pixel kWhite = 0xFFFF;
 constexpr Pixel kFlagSetColor = 0xFF00;
-constexpr Pixel kCursorBackground = 0xFFFF;
 constexpr Pixel kNoBackground = 0xFFFE;
 constexpr int kPlainStyle = 1;
 
@@ -236,17 +231,17 @@ void Game::SaveScreenFrame()
 
     if (this->storyState == Game::SaveSlotsState)
     {
-        this->storyState = kSaveSlotsShown;
+        this->storyState = Game::SaveSlotsShown;
     }
 
     this->scene.pointerRole.act.action = Scene::ChoicePointer;
     this->SaveScreenKeys();
 
-    if (this->saveScreenPage == kFlagView)
+    if (this->saveScreenPage == SaveSlots::FlagView)
     {
         this->FlagViewKeys();
     }
-    else if (this->saveScreenPage == kSlotsPage)
+    else if (this->saveScreenPage == SaveSlots::SlotsPage)
     {
         this->SaveSlotsFrame();
     }
@@ -271,13 +266,13 @@ void Game::SaveScreenKeys()
     if (this->input.IsKeyDown(Input::F1) != 0 && this->menuMode == Menu::NoSlotsMode)
     {
         SleepMilliseconds(kKeyPause);
-        this->saveScreenPage = kFlagView;
+        this->saveScreenPage = SaveSlots::FlagView;
     }
 
     if (this->input.IsKeyDown(Input::F2) != 0 && this->menuMode == Menu::NoSlotsMode)
     {
         SleepMilliseconds(kKeyPause);
-        this->saveScreenPage = kSlotsPage;
+        this->saveScreenPage = SaveSlots::SlotsPage;
     }
 
     if (this->input.IsKeyDown(Input::Escape) != 0 || this->input.IsKeyDown(Input::LeftControl) != 0 ||
@@ -454,12 +449,12 @@ void Game::DrawSaveScreen()
     this->painter.SetTarget(this->drawSurface);
     this->painter.UnlockSurface(*this->offscreen);
 
-    if (this->saveScreenPage == kFlagView)
+    if (this->saveScreenPage == SaveSlots::FlagView)
     {
         std::fill_n(this->drawSurface, static_cast<std::size_t>(Display::Width) * Display::Height, u16{0});
         this->DrawFlagView();
     }
-    else if (this->saveScreenPage == kSlotsPage)
+    else if (this->saveScreenPage == SaveSlots::SlotsPage)
     {
         this->DrawSlotsPage();
     }
@@ -478,11 +473,11 @@ void Game::DrawFlagView()
     {
         for (int x = 0; x < kFlagColumnsEnd; x += kFlagColumnStep)
         {
-            Pixel color = kWhite;
+            Pixel color = Painter::WhitePixel;
 
             if (flag == this->flagCursor)
             {
-                this->mediumFont.SetBackground(kCursorBackground);
+                this->mediumFont.SetBackground(Painter::WhitePixel);
                 color = 0;
             }
 

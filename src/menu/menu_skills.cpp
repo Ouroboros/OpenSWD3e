@@ -12,6 +12,7 @@
 #include "menu/menu_list.h"
 #include "org/database.h"
 #include "platform/display.h"
+#include "talk/script_text.h"
 #include "text/big5.h"
 #include "ui/ui_draw.h"
 
@@ -43,7 +44,6 @@ constexpr u16 kTownWarp = 0x17B4;
 constexpr int kExitWarpBlocked = GameState::FileNameB;
 constexpr int kTownWarpBlocked = GameState::FileNameA;
 constexpr int kTownFlags = 0x1388;
-constexpr u16 kTownNameEnd = 0x5125;  // "%Q"
 constexpr u16 kTableEnd = 0xFFFF;
 constexpr std::size_t kTownNameBytes = 0x40;
 constexpr std::size_t kTownsMost = 0x200;
@@ -1894,7 +1894,7 @@ void Menu::ListTowns()
     {
         std::string name;
 
-        while (at + 1 < maps.size() && TableWord(maps, at) != kTownNameEnd)
+        while (at + 1 < maps.size() && TableWord(maps, at) != kTextEnd)
         {
             if (name.size() < kTownNameBytes)
             {

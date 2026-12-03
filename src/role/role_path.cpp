@@ -13,6 +13,7 @@
 #include "map/blocking_map.h"
 #include "role/path_finder.h"
 #include "role/path_script.h"
+#include "talk/script_text.h"
 
 namespace swd3e
 {
@@ -38,7 +39,6 @@ constexpr int kFullMoveSlot =
 constexpr int kFastWalkGap = 0x80;  // a follower further than this from its target walks fast
 constexpr u16 kFlagListEnd = 0xFFFF;
 constexpr u16 kKeepAct = 0xFFFF;      // SetAct: the act, action or direction left as it is
-constexpr u16 kLabelEnd = 0x5125;     // "%Q" ends the text of a label
 constexpr u16 kLabelColors = 0xA;     // a label colour past it becomes 0
 constexpr i32 kVariableLimit = 1000;  // path variables are capped here
 
@@ -1214,7 +1214,7 @@ void RolePath::RunScript(int index)
 
                 std::size_t end = at + PathScript::WordBytes * PathScript::CommandWords(1);
 
-                while (end + 1 < data.size() && word(end) != kLabelEnd)
+                while (end + 1 < data.size() && word(end) != kTextEnd)
                 {
                     ++end;
                 }

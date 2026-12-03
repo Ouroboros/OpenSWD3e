@@ -26,8 +26,11 @@ struct SavePreviewRole
 // The preview of a save slot (0x2D8 bytes in swd3e, three of them from 0x004C1DC8).
 struct SavePreview
 {
-    static constexpr u16 Missing = 1;
-    static constexpr u16 Loaded = 2;
+    enum State : u16
+    {
+        Missing = 1,
+        Loaded = 2,
+    };
 
     std::array<SavePreviewRole, Party::Roles> roles;  // +0x00
     i32 unk20 = 0;                                    // +0x20
@@ -46,6 +49,13 @@ struct SavePreview
 class SaveSlots
 {
 public:
+    // Pages of the save screen (Game::saveScreenPage).
+    enum ScreenPage : i32
+    {
+        FlagView = 0,   // F1 flag view
+        SlotsPage = 1,  // F2 save slots
+    };
+
     static constexpr int Visible = 3;
     static constexpr int ActsPerSlot = 4;
     static constexpr u32 HeaderBytes = 0xC;

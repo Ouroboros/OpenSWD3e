@@ -39,10 +39,6 @@
 #include "map/map_cache.h"
 #include "menu/menu.h"
 #include "minigame/swim_game.h"
-#include "role/role_control.h"
-#include "role/role_path.h"
-#include "talk/talk.h"
-
 #include "movie/movie.h"
 #include "org/database.h"
 #include "party/party.h"
@@ -61,7 +57,10 @@
 #include "res/act_archive.h"
 #include "res/tsw_archive.h"
 #include "role/path_finder.h"
+#include "role/role_control.h"
+#include "role/role_path.h"
 #include "save/save_slots.h"
+#include "talk/talk.h"
 #include "talk/text_colors.h"
 #include "text/big5.h"
 #include "text/text_input.h"
@@ -170,9 +169,14 @@ public:
         {0x14A, 0x118, 8},
     }};
 
-    // `storyState`: 0 while the story runs, SaveSlotsState while the save slots are shown.
-    static constexpr i32 StoryRunning = 0;
-    static constexpr i32 SaveSlotsState = 3;
+    // Values of `storyState`.
+    enum StoryState : i32
+    {
+        StoryRunning = 0,
+        SaveSlotsShown = 1,  // once the save screen runs
+        SaveSlotsState = 3,  // save slots shown
+    };
+
     static constexpr std::u8string_view UnknownPlace = u8"不知道";  // 0x004B0EF0
 
     explicit Game(std::u8string installDirectory);
