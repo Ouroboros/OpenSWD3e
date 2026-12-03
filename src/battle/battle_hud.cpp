@@ -36,7 +36,6 @@ constexpr u32 kRoulettePicture = 0x23B0;  // DrawRoulette
 constexpr int kRouletteFrameLeft = 0x34;
 constexpr int kRouletteFrameDown = 2;
 constexpr int kRouletteDigitWidth = 0xE;
-constexpr u16 kRouletteSound = 0x125;
 constexpr int kRouletteMessageX = 0x118;  // RouletteBonus
 constexpr int kRouletteMessageY = 0xA;
 constexpr i16 kRouletteMessageFrames = 0x3C;
@@ -655,7 +654,7 @@ int BattleHud::DrawRoulette(int x, int y, i32& value, int stop)
 
     if (next < roulette.spins.size() && roulette.spins[next] == 1)
     {
-        this->audio.PlaySound(kRouletteSound, this->services->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::RollSound, this->services->config.soundVolume);
     }
 
     // Only a stopping call counts the digit and, with the last one, gives the number.

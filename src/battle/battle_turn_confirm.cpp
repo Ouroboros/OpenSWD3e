@@ -1434,7 +1434,6 @@ void Game::ConfirmEnd()
 {
     constexpr i32 kCloseMenuState = 0xC8;
     constexpr i32 kEndLevelUpFrames = 0x1E;
-    constexpr u16 kLevelUpPanelSound = 0x2C;
 
     BattleState& battle = this->battleState;
     BattleMessages& messages = this->battleMessages;
@@ -1472,7 +1471,7 @@ void Game::ConfirmEnd()
                 {
                     if (messages.lootCount != 0)
                     {
-                        this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
+                        this->audio.PlaySound(SoundEffects::LearnedSound, this->config.soundVolume);
                     }
 
                     battle.endFrames = 0;
@@ -1482,7 +1481,7 @@ void Game::ConfirmEnd()
                 }
                 else
                 {
-                    this->audio.PlaySound(kLevelUpPanelSound, this->config.soundVolume);
+                    this->audio.PlaySound(SoundEffects::TimingSound, this->config.soundVolume);
                     battle.levelUpPending = 0;
                     battle.endFrames = 0;
                     battle.result = BattleState::EndStats;
@@ -1534,7 +1533,7 @@ void Game::ConfirmEnd()
                     );
                 }
 
-                this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::LearnedSound, this->config.soundVolume);
                 battle.endFrames = 0;
                 battle.result = BattleState::EndNewSpell;
             }
@@ -1618,11 +1617,10 @@ void Game::ConfirmEnd()
 // swd3e.exe 0x0046F100: the confirm key of the battle (not while retreat, timingBarShown, the fade out or a negative
 // timerAttack): with one standing enemy left and a talk role, the menu closes (unless won); the level-up stats skip to
 // their end (0x1D, then all at once); a talk window moves on; outside the menu MenuConfirm takes it; a role taking
-// the panel (not held) opens the menu (kOpenSound): the command menu, or the talk menu of the talk role with its
-// answers (攻擊, the enemy's objects and skills, 釋放).
+// the panel (not held) opens the menu (SoundEffects::OpenSound): the command menu, or the talk menu of the talk role
+// with its answers (攻擊, the enemy's objects and skills, 釋放).
 void Game::ConfirmKey()
 {
-    constexpr u16 kOpenSound = 0x2D;
     constexpr i32 kTalkFixedAnswers = 2;  // 攻擊 and 釋放
 
     BattleState& battle = this->battleState;
@@ -1685,7 +1683,7 @@ void Game::ConfirmKey()
         return;
     }
 
-    this->audio.PlaySound(kOpenSound, this->config.soundVolume);
+    this->audio.PlaySound(SoundEffects::OpenSound, this->config.soundVolume);
     battle.choiceReady = 1;
     battle.unk5777F0 = 1;
     battle.listRows = BattleState::ListRows;

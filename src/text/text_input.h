@@ -48,7 +48,6 @@ class TextInput
 public:
     static constexpr int Enter = 1;
     static constexpr int Escape = 2;
-    static constexpr u16 RejectedSound = 0x8C;
 
     TextInput(std::u8string_view text, int capacity, int x, int y);
     static std::unique_ptr<TextInput> FromBig5(std::string_view text, int capacity, int x, int y);

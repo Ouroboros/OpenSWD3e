@@ -29,7 +29,6 @@ namespace
 constexpr int kEffectMessageX = 0x118;
 constexpr int kEffectMessageY = 0xA;
 constexpr i16 kEffectMessageFrames = 0x32;
-constexpr int kEffectSound = 0x117;
 constexpr int kEndFlags = BattleMessage::BlackBar | BattleMessage::Stacked | BattleMessage::Centered;
 constexpr int kFramedEndFlags = BattleMessage::Frame | BattleMessage::Stacked | BattleMessage::Centered;
 constexpr int kStartFlags = BattleMessage::BlackBar | BattleMessage::Exclusive | BattleMessage::Centered;
@@ -318,7 +317,7 @@ void BattleUnit::Announce(BattleServices& services, std::u8string_view format, i
     std::memcpy(this->text.data(), text.data(), length);
     this->text[length] = '\0';
     services.messages.Add(kEffectMessageX, kEffectMessageY, kEffectMessageFrames, this->text, flags);
-    services.audio.PlaySound(kEffectSound, services.config.soundVolume);
+    services.audio.PlaySound(SoundEffects::ActionSucceededSound, services.config.soundVolume);
 }
 
 // swd3e.exe 0x00493AD0: whether `skill` may take hold on the unit, by the effects it has: some of its ailments are

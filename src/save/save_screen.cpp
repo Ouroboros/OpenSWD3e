@@ -85,9 +85,6 @@ constexpr i32 kUpPointer = 0;  // Scene::pointerRole actions over the arrows
 constexpr i32 kDownPointer = 1;
 constexpr u8 kArrowFlash = 3;
 
-constexpr u16 kPageSound = 0xC2;
-constexpr u16 kEmptySlotSound = 0xB8;
-
 // The save file (reverse/analysis/save-format.md).
 constexpr std::string_view kSaveDateFormat = "%04d%02d%02d%02d%02d";
 constexpr std::size_t kFirstBlockAt =
@@ -649,7 +646,7 @@ Game::SlotsStep Game::SlotsMouse()
             }
 
             this->slotPrompt = kBrowsing;
-            this->audio.PlaySound(kEmptySlotSound, this->config.soundVolume);
+            this->audio.PlaySound(SoundEffects::SpentSound, this->config.soundVolume);
             prompt = kBrowsing;
         }
 
@@ -791,13 +788,13 @@ Game::SlotsStep Game::SlotsKeys()
 
     if (repeating(Button::PageUp))
     {
-        move(-SaveSlots::Visible, kPageSound, true, this->upArrowPress);
+        move(-SaveSlots::Visible, SoundEffects::SavePageSound, true, this->upArrowPress);
         answer(kOverwriteYes);
     }
 
     if (repeating(Button::PageDown))
     {
-        move(SaveSlots::Visible, kPageSound, true, this->downArrowPress);
+        move(SaveSlots::Visible, SoundEffects::SavePageSound, true, this->downArrowPress);
         answer(kOverwriteNo);
     }
 
@@ -815,7 +812,7 @@ Game::SlotsStep Game::SlotsKeys()
     {
         if (SaveGames::IsFree(this->config.SaveDirectory(), this->saveSlots.newest))
         {
-            this->audio.PlaySound(kEmptySlotSound, this->config.soundVolume);
+            this->audio.PlaySound(SoundEffects::SpentSound, this->config.soundVolume);
             this->slotPrompt = kBrowsing;
             return SlotsStep::Keys;
         }

@@ -664,7 +664,7 @@ int ActArchive::Run(ActState& state)
 
                 if ((state.unknown94 == 1 || this->zoomEnabled == 1) && !this->peeking)
                 {
-                    state.flags |= ActArchive::FlagZoom;
+                    state.flags |= ActState::Zoom;
 
                     if (this->zoomStart)
                     {

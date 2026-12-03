@@ -36,14 +36,8 @@ constexpr int kTownRows = 8;
 constexpr int kBaseTabs = 3;
 constexpr int kFirstExtraTabFlag = 0x15;  // two flags a role add to SkillsPage::tabs
 constexpr int kTabFlagsPerRole = 2;
-constexpr u16 kSkillKindA = 0x11;  // ObjectData::category of the skills the page lists
-constexpr u16 kSkillKindB = 0x14;
-constexpr u32 kHeadingKind = 0x80;  // ObjectData::kind: a heading across both columns
 constexpr int kOddCell = 1;
 constexpr u32 kEvenCells = 0xFFFE;  // the original clears bit 0 of the cell as a word
-constexpr u16 kCostBits = 0xC000;
-constexpr u16 kFieldUse = 2;
-constexpr u16 kBattleOnly = 1;
 constexpr u16 kExitWarp = 0x17B5;
 constexpr u16 kTownWarp = 0x17B4;
 constexpr int kExitWarpBlocked = GameState::FileNameB;
@@ -360,7 +354,7 @@ void Menu::SkillsTake(ItemLink& source)
     {
         const u16 kind = (*link)->record.data.category;
 
-        if (kind != kSkillKindA && kind != kSkillKindB)
+        if (kind != ObjectData::MagicCategory && kind != ObjectData::SpecialCategory)
         {
             link = &(*link)->next;
             continue;
@@ -420,7 +414,7 @@ void Menu::SkillsFillList()
 
     for (ItemNode* node = page.list.get(); node != nullptr; node = node->next.get())
     {
-        if ((node->record.data.kind & kHeadingKind) == 0)
+        if ((node->record.data.kind & ObjectData::NotSpent) == 0)
         {
             if (node->id != SkillsPage::FillerId)
             {
@@ -923,7 +917,7 @@ void Menu::SkillsSelect()
             const u16 cost = chosen->record.data.costBits;
 
             if ((role.condition & RoleRecord::Defeated) != 0 ||
-                (chosen->record.data.usableBy & ObjectData::UseMask) < kFieldUse || !CanPay(role, cost))
+                (chosen->record.data.usableBy & ObjectData::UseMask) < ObjectData::FieldUse || !CanPay(role, cost))
             {
                 owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 return;
@@ -1445,7 +1439,7 @@ void Menu::SkillsDraw()
                 continue;
             }
 
-            const bool heading = (node->record.data.kind & kHeadingKind) != 0;
+            const bool heading = (node->record.data.kind & ObjectData::NotSpent) != 0;
             int shift = 0;
             Pixel rowColor = color;
 
@@ -1457,7 +1451,7 @@ void Menu::SkillsDraw()
 
             const u16 use = node->record.data.usableBy & ObjectData::UseMask;
 
-            if (use == kBattleOnly)
+            if (use == ObjectData::BattleOnlyUse)
             {
                 shift = 0;
                 rowColor = battle;
@@ -1512,7 +1506,7 @@ void Menu::SkillsDraw()
                     cost = WinFormat(kCostFormat, {static_cast<i32>(costBits & ObjectData::StaminaCostMask)});
                 }
 
-                if ((costBits & kCostBits) != 0)
+                if ((costBits & ObjectData::CostKindMask) != 0)
                 {
                     owner.mediumFont.DrawText(
                         owner.drawSurface,

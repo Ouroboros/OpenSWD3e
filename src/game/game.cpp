@@ -2693,7 +2693,7 @@ void Game::TypeText(std::string_view utf8)
 
     if (refused)
     {
-        this->audio.PlaySound(TextInput::RejectedSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
     }
 
     this->currentNameBox->InsertText(typed);

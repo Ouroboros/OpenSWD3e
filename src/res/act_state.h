@@ -144,6 +144,7 @@ struct ActState
         DrawLevel = 0x10,  // 'DL'
         Signal = 0x14,     // 'SG'
         NoBlend = 0x2C,    // 'NA'
+        Zoom = 0x80,       // 'CS' set the zoom (Painter::ZoomModes)
     };
 
     i32 id = 0;               // +0x00 act id (id / 3000: archive, id % 3000: entry)

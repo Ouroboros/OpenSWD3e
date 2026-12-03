@@ -26,16 +26,28 @@ struct RleHeader
     static constexpr std::size_t WidthAt = sizeof(u16);  // the header fields in bytes
     static constexpr std::size_t HeightAt = 2 * sizeof(u16);
     static constexpr std::size_t FormatAt = FormatWord * sizeof(u16);
-    static constexpr u16 FormatMask = 0x7FFF;
-    static constexpr u16 FormatFlag15 = 0x8000;  // the picture has fill runs (Encode); kept when converted
-    static constexpr u16 TrueColor = 0x10;       // format: 16-bit pixels
-    static constexpr u16 Indexed = 8;            // format: palette indices
-    static constexpr u16 LengthMask = 0x7FFF;    // a line header: its byte length
-    static constexpr u16 LiteralStart = 0x8000;  // and whether it starts with literal pixels
-    static constexpr u16 CountMask = 0x3FFF;     // a run code: its pixel count
-    static constexpr u16 FillRun = 0x4000;
-    static constexpr u16 SkipRun = 0x8000;
-    static constexpr u16 KindMask = FillRun | SkipRun;
+
+    enum Format : u16
+    {
+        Indexed = 8,       // format: palette indices
+        TrueColor = 0x10,  // format: 16-bit pixels
+        FormatMask = 0x7FFF,
+        FormatFlag15 = 0x8000,  // the picture has fill runs (Encode); kept when converted
+    };
+
+    enum LineHeader : u16
+    {
+        LengthMask = 0x7FFF,    // a line header: its byte length
+        LiteralStart = 0x8000,  // and whether it starts with literal pixels
+    };
+
+    enum RunCode : u16
+    {
+        CountMask = 0x3FFF,  // a run code: its pixel count
+        FillRun = 0x4000,
+        SkipRun = 0x8000,
+        KindMask = FillRun | SkipRun,
+    };
 
     u16 width = 0;
     u16 height = 0;

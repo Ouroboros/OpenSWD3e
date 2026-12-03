@@ -9,8 +9,7 @@ namespace
 
 constexpr u16 kLastPage = 0x10;             // the main page's titles run from the first role page to here
 constexpr i32 kFirstPageBackground = 0x29;  // Menu::background shows page p with action p + this
-constexpr int kPageSound = 0xBB;
-constexpr u32 kMouseSuppressed = 0xC;  // Controls::mouseSuppressed after a right click goes back
+constexpr u32 kMouseSuppressed = 0xC;       // Controls::mouseSuppressed after a right click goes back
 
 // The main page's titles (the mouse): seven pixels a step, ten steps a title.
 constexpr int kTitlesLeft = 0xDC;
@@ -146,7 +145,7 @@ void Menu::MainSelect()
 
     this->SetPage(this->code);
     this->Call(this->enterTable[this->page]);
-    owner.audio.PlaySound(kPageSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MenuOpenSound, owner.config.soundVolume);
 }
 
 // swd3e.exe 0x0044DF20: Escape on the main page: the menu closes

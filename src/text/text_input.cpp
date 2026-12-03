@@ -116,7 +116,7 @@ int TextInput::HandleMessage(
             {
                 if (static_cast<char>(parameter) == kRejected)
                 {
-                    audio.PlaySound(TextInput::RejectedSound, soundVolume);
+                    audio.PlaySound(SoundEffects::RefusedSound, soundVolume);
                     return 1;
                 }
 

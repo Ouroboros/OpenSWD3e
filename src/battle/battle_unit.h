@@ -265,10 +265,8 @@ public:
     static constexpr int InvisibleShadowTint = -1;
     static constexpr u8 BlueFillPose = 0xA;
     static constexpr u8 BurstPose = 2;
-    static constexpr u16 DefeatSound = 0x31;
     static constexpr int ZoomUnit = 0x400;
     static constexpr i32 DrainTint = 5;
-    static constexpr u16 WobbleSound = 0xEB;
     static constexpr i32 Wobbles = 6;
     static constexpr i16 WobbleTop = 24;
     static constexpr i16 WobbleBottom = -8;

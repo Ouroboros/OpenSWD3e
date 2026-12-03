@@ -37,11 +37,7 @@ constexpr i32 kTrustedSkill = 0x33;   // the ghost's trust from which a skill of
 constexpr i32 kTrustedAttack = 0x51;  // from which a skill of TakeAttackUsed and TakeHealUsed counts
 constexpr u32 kRestoreRoll = 10;      // RestoreGhostSpirit: 5..14 percent of the maximum spirit
 constexpr i16 kRestoreBase = 5;
-constexpr u32 kFedSkills = 3;  // ChooseGhostSkill picks one of the first three fed skills
-constexpr u32 kHealKind = 4;   // ObjectData::kind bits of the ghost's skills
-constexpr u32 kAttackKind = 8;
-constexpr u32 kAttackKinds = 0x18;
-constexpr u32 kSkillKind = 0x1000;
+constexpr u32 kFedSkills = 3;         // ChooseGhostSkill picks one of the first three fed skills
 constexpr u16 kChosenSkill = 0x8000;  // ghostSkill: the skill index was chosen
 constexpr u16 kSkillIndex = 0x7FFF;
 constexpr int kFirstFed = 0;  // the fed skills ChooseGhostSkillOf looks at (two of them; mode 1 the third)
@@ -259,17 +255,17 @@ int BattleRole::ChooseGhostSkill(BattleServices& services, Database& database)
     this->LoadCommand(database, this->loadedObject.data.skillScript);
     const u32 kind = this->loadedObject.data.kind;
 
-    if ((kind & kAttackKind) != 0)
+    if ((kind & ObjectData::AttackKind) != 0)
     {
         this->ghostFlags = static_cast<u16>(this->ghostFlags | BattleUnit::GhostAttackUsed);
     }
 
-    if ((kind & kHealKind) != 0)
+    if ((kind & ObjectData::HealKind) != 0)
     {
         this->ghostFlags = static_cast<u16>(this->ghostFlags | BattleUnit::GhostHealUsed);
     }
 
-    if ((kind & kSkillKind) != 0)
+    if ((kind & ObjectData::SkillKind) != 0)
     {
         this->ghostFlags = static_cast<u16>(this->ghostFlags | BattleUnit::GhostSkillUsed);
     }
@@ -325,7 +321,7 @@ int BattleRole::ChooseGhostSkillOf(BattleServices& services, Database& database,
         return none();
     }
 
-    const u32 wanted = mode == kHealMode ? kHealKind : kAttackKinds;
+    const u32 wanted = mode == kHealMode ? ObjectData::HealKind : ObjectData::AttackKinds;
     std::array<i32, kLookedFed> qualifies = {};
 
     for (int at = kFirstFed; at < kLookedFed; ++at)
@@ -473,7 +469,7 @@ int BattleRole::GhostSkillCommand(Database& database, u32& act, u16& kind)
     this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::PaysCost);
     kind = 0;
 
-    if ((data.kind & (kSkillKind | kHealKind)) != 0)
+    if ((data.kind & (ObjectData::SkillKind | ObjectData::HealKind)) != 0)
     {
         kind = 1;
     }

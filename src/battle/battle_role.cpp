@@ -145,14 +145,10 @@ constexpr u16 kStealShare = 25;
 constexpr u16 kSureSteal = 100;  // a proficiency of 100 or more always steals
 
 // UseSelectedItem: bits of the item's object.
-constexpr u16 kMultiUse = 0x400;  // ObjectData::useKind: the item has uses in the low byte
-constexpr u16 kUsesMask = 0xFF;
-constexpr u16 kNoUseAct = 0x2000;  // ObjectData::costBits: the use returns no item
 
 // CancelCommand and AddFury.
 constexpr std::size_t kCancelledNameBytes = 0x10;  // only the start of the skill name is cleared
 constexpr float kFuryScale = 41.0F;                // 0x004AAE50
-constexpr u16 kFurySound = 0x2FD;
 
 // Regenerate: the gains show 6 frames apart.
 constexpr u16 kRegenerateDelay = 6;
@@ -171,7 +167,6 @@ constexpr u32 kStrikeBackArmed = 0x100;  // swd3e: BattleUnit::StrikeBackArmed
 constexpr u16 kAccessoryStep = 5;        // the proficiency steps of an accessory command
 constexpr u16 kDrainStep = 0xC;          // the proficiency the life-drain accessory gains from a drain
 constexpr u8 kCountedUsers = 5;          // usableBy (low byte) bits 0 and 2
-constexpr u16 kListedObject = 0x2000;    // ObjectData::costBits bit of the objects ListedObject counts
 constexpr u32 kCategory0 = 0x10;         // the kind bits of the list categories (BattleRole::CategoryKinds)
 constexpr u32 kCategory1 = 0xC;
 constexpr u32 kCategory2 = 0x1001;
@@ -184,16 +179,11 @@ constexpr int kListCategories = 4;
 constexpr int kCountCategories = 7;     // swd3e: CountObjects has category 6 as well
 constexpr u16 kWisdomBonusFrom = 0x32;  // swd3e: SelectSkill raises castSpeed by the wisdom over this, in percent
 constexpr std::size_t kClearedSkillName = 0x10;  // SelectSkill clears only the start of the skill name
-constexpr int kSkillType0 = 0x11;                // ObjectData::category of the skill types (swd3e: 奇術 and 絕技)
-constexpr int kSkillType1 = 0x14;
 constexpr u16 kMoreCostShare = 3;
 constexpr int kAnyUserCategory = 6;  // swd3e: ListObject and CountObjects count kCategory6 whoever may use it
 constexpr u16 kNoSkill = 0xFFFF;
 constexpr u16 kFixedCostBit = 0x800;
 constexpr u16 kFixedCost = 1000;
-constexpr u32 kOffensiveKind = 8;
-constexpr u16 kItemCostBit = 0x800;  // ObjectData::costBits: the low 11 bits name an object the skill takes
-constexpr u16 kItemCostMask = 0x7FF;
 constexpr int kRefusalX = 0x118;
 constexpr int kRefusalY = 0xA;
 constexpr i16 kRefusalFrames = 0x14;
@@ -202,8 +192,7 @@ constexpr int kTreasureLevelX = 0x118;  // StepWornCounters: the message of a tr
 constexpr int kTreasureLevelY = 0xA;
 constexpr i16 kTreasureLevelFrames = 0x28;
 constexpr std::u8string_view kTreasureLevelUp = u8"龍颿法寶升級";  // 0x004BF388
-constexpr u16 kFullPercent = 100;     // StepWornCounters: a counter with no top is done at once
-constexpr u32 kSeparateKind = 0x800;  // ObjectData::kind: the object plays its own act (CallsEscort)
+constexpr u16 kFullPercent = 100;  // StepWornCounters: a counter with no top is done at once
 // The rebuild (deviations.md): the objects a taken enemy leaves (mon.dat's creatures, the bestiary's range 1..500)
 // and the users of a 活物 (usableBy bit 0, as theirs 0xF001), which [game] free_creatures gives them all.
 constexpr u16 kFirstCreature = 1;
@@ -1224,12 +1213,12 @@ int BattleRole::LeapSpellFrame(BattleServices& services, BattleUnit& target)
 }
 
 // swd3e.exe 0x004818E0: the selected item used up: 0 when none is selected or it is not in the list, otherwise its id
-// (usedItem; 0 for an item with kNoUseAct). A multi-use item (kMultiUse, uses in the low byte) loses a use and is spent
-// only with its last; a spent item that is not kept (ObjectData::NotSpent without ObjectData::UnkKind8000000) loses a
-// count (else a pending count) and workCount, and the selection is cleared; an item left with no count is freed from
-// the list. The original then reads the flag of the item before it (of the list head for the first item, past it).
-// swd3e: an item of `category` 6 sets AbsorbPose and its absorbCategory and absorbChance become absorbCategory and
-// absorbChance.
+// (usedItem; 0 for an item with ObjectData::NoUseAct). A multi-use item (ObjectData::MultiUse, uses in the low byte)
+// loses a use and is spent only with its last; a spent item that is not kept (ObjectData::NotSpent without
+// ObjectData::UnkKind8000000) loses a count (else a pending count) and workCount, and the selection is cleared; an item
+// left with no count is freed from the list. The original then reads the flag of the item before it (of the list head
+// for the first item, past it). swd3e: an item of `category` 6 sets AbsorbPose and its absorbCategory and absorbChance
+// become absorbCategory and absorbChance.
 u16 BattleRole::UseSelectedItem(int category)
 {
     int place = 0;
@@ -1270,10 +1259,10 @@ u16 BattleRole::UseSelectedItem(int category)
     const u16 uses = data.useKind;
     bool spent = true;
 
-    if ((uses & kMultiUse) != 0 && (uses & kUsesMask) != 0)
+    if ((uses & ObjectData::MultiUse) != 0 && (uses & ObjectData::UsesMask) != 0)
     {
-        data.useKind = static_cast<u16>((uses & ~kUsesMask) | ((uses & kUsesMask) - 1));
-        spent = (uses & kUsesMask) == 1;
+        data.useKind = static_cast<u16>((uses & ~ObjectData::UsesMask) | ((uses & ObjectData::UsesMask) - 1));
+        spent = (uses & ObjectData::UsesMask) == 1;
     }
 
     if (category == kAnyUserCategory)
@@ -1336,7 +1325,7 @@ u16 BattleRole::UseSelectedItem(int category)
     }
 
     // The list head read as an item has no flag here.
-    if (flagged != nullptr && (flagged->record.data.costBits & kNoUseAct) != 0)
+    if (flagged != nullptr && (flagged->record.data.costBits & ObjectData::NoUseAct) != 0)
     {
         return 0;
     }
@@ -1378,8 +1367,8 @@ void BattleRole::CancelCommand()
 
 // swd3e.exe 0x00499DC0: the fury gauge (roleBlock[0], full at kFuryFull) raised by `damage` taken: -1 fills it, 0
 // empties it; otherwise, below full, by damage / maximum hit points * 41 (a whole hit point or more fills it), the
-// damage carried while that is 0 (with the original's double compare it never is). Full plays kFurySound. Not for a
-// forced unit nor the talisman ghost.
+// damage carried while that is 0 (with the original's double compare it never is). Full plays SoundEffects::FurySound.
+// Not for a forced unit nor the talisman ghost.
 void BattleRole::AddFury(BattleServices& services, int damage)
 {
     if (this->autoControl == 1 || this->guestControl == 1 || this->ghost == 1)
@@ -1437,7 +1426,7 @@ void BattleRole::AddFury(BattleServices& services, int damage)
     if (fury >= BattleUnit::MaxFury)
     {
         fury = BattleUnit::MaxFury;
-        services.audio.PlaySound(kFurySound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::FurySound, services.config.soundVolume);
     }
 }
 
@@ -1930,8 +1919,8 @@ void BattleRole::CountUsableObjects(u16& count)
     }
 }
 
-// swd3e.exe 0x00481AB0: the `index`th object of the inventory with unk40 bit kListedObject (the first one at all for
-// 0): its name and its count with the pending ones; 0 past the end
+// swd3e.exe 0x00481AB0: the `index`th object of the inventory with unk40 bit ObjectData::NoUseAct (the first one at all
+// for 0): its name and its count with the pending ones; 0 past the end
 int BattleRole::ListedObject(int index, std::string& name, u16& count)
 {
     int listed = 0;
@@ -1947,7 +1936,7 @@ int BattleRole::ListedObject(int index, std::string& name, u16& count)
             return 0;
         }
 
-        if ((node->record.data.costBits & kListedObject) != 0)
+        if ((node->record.data.costBits & ObjectData::NoUseAct) != 0)
         {
             ++listed;
         }
@@ -2004,7 +1993,8 @@ u32 BattleRole::CategoryKinds(int category, int categories)
 u32 BattleRole::ListedKind(const ItemNode& node) const
 {
     const u32 kind = node.record.data.kind;
-    return this->freeCreatures && node.id >= kFirstCreature && node.id <= kLastCreature ? kind | kSeparateKind : kind;
+    return this->freeCreatures && node.id >= kFirstCreature && node.id <= kLastCreature ? kind | ObjectData::Absorbable
+                                                                                        : kind;
 }
 
 // The rebuild (deviations.md): with [game] free_creatures a taken enemy's object is usable by the roles, as a 活物.
@@ -2023,8 +2013,8 @@ ItemNode* BattleRole::StepSkill()
 }
 
 // swd3e.exe 0x00480C60: `count` raised by the skills of `category` usable by roles bit 0 or 2: for `type` 0 those
-// with category kSkillType0, otherwise those with category kSkillType1 (type 1 is that kind; others
-// are taken as themselves, but only kSkillType0 is told apart)
+// with category ObjectData::MagicCategory, otherwise those with category ObjectData::SpecialCategory (type 1 is that
+// kind; others are taken as themselves, but only ObjectData::MagicCategory is told apart)
 void BattleRole::CountSkills(int category, int type, u8& count)
 {
     const u32 kinds = BattleRole::CategoryKinds(category, kSkillCategories);
@@ -2032,11 +2022,11 @@ void BattleRole::CountSkills(int category, int type, u8& count)
 
     if (type == 0)
     {
-        wanted = kSkillType0;
+        wanted = ObjectData::MagicCategory;
     }
     else if (type == 1)
     {
-        wanted = kSkillType1;
+        wanted = ObjectData::SpecialCategory;
     }
 
     this->ShowAllSkills();
@@ -2050,14 +2040,14 @@ void BattleRole::CountSkills(int category, int type, u8& count)
             continue;
         }
 
-        if (wanted == kSkillType0)
+        if (wanted == ObjectData::MagicCategory)
         {
-            if (data.category == kSkillType0)
+            if (data.category == ObjectData::MagicCategory)
             {
                 ++count;
             }
         }
-        else if (data.category == kSkillType1)
+        else if (data.category == ObjectData::SpecialCategory)
         {
             ++count;
         }
@@ -2254,7 +2244,7 @@ int BattleRole::Pose36Frame(BattleServices& services)
 }
 
 // swd3e.exe 0x00481460: `count` raised by the objects of `category` usable by roles bit 0 or 2 with some left (for
-// category 6 by any with some left), and for category 4 by every object with unk40 bit kListedObject as well
+// category 6 by any with some left), and for category 4 by every object with unk40 bit ObjectData::NoUseAct as well
 void BattleRole::CountObjects(int category, u16& count)
 {
     const u32 kinds = BattleRole::CategoryKinds(category, kCountCategories);
@@ -2280,7 +2270,7 @@ void BattleRole::CountObjects(int category, u16& count)
             ++count;
         }
 
-        if (kinds == kCategory4 && (data.costBits & kListedObject) != 0)
+        if (kinds == kCategory4 && (data.costBits & ObjectData::NoUseAct) != 0)
         {
             ++count;
         }
@@ -2416,10 +2406,10 @@ int BattleRole::ThrowableObject(int throwable, int index, std::string& name, u16
 }
 
 // swd3e.exe 0x00480B10: the `index`th skill of `category` (0..2) usable by roles bit 0 or 2, of `type` 0 (unk52
-// category kSkillType0) or 1 (kSkillType1): its name and `cost` (unk40 with bit 15: the low 15 bits; with
-// ObjectData::StaminaCost: the low 14 with BattleRole::ShownObject; with kFixedCostBit: kFixedCost; type 1: 1;
-// otherwise kept), and the low word of +0x10 of its skill script (the element). Past the end `cost` and the result are
-// 0xFFFF. Other types give cost 0 and the stack word the script would have filled (0 here).
+// category ObjectData::MagicCategory) or 1 (ObjectData::SpecialCategory): its name and `cost` (unk40 with bit 15: the
+// low 15 bits; with ObjectData::StaminaCost: the low 14 with BattleRole::ShownObject; with kFixedCostBit: kFixedCost;
+// type 1: 1; otherwise kept), and the low word of +0x10 of its skill script (the element). Past the end `cost` and the
+// result are 0xFFFF. Other types give cost 0 and the stack word the script would have filled (0 here).
 u16 BattleRole::ListSkill(Database& database, int category, int type, int index, std::string& name, u16& cost)
 {
     const u32 kinds = BattleRole::CategoryKinds(category, kSkillCategories);
@@ -2427,11 +2417,11 @@ u16 BattleRole::ListSkill(Database& database, int category, int type, int index,
 
     if (type == 0)
     {
-        wanted = kSkillType0;
+        wanted = ObjectData::MagicCategory;
     }
     else if (type == 1)
     {
-        wanted = kSkillType1;
+        wanted = ObjectData::SpecialCategory;
     }
 
     int listed = 0;
@@ -2455,7 +2445,8 @@ u16 BattleRole::ListSkill(Database& database, int category, int type, int index,
             continue;
         }
 
-        if (wanted == kSkillType0 ? data.category == kSkillType0 : data.category == kSkillType1)
+        if (wanted == ObjectData::MagicCategory ? data.category == ObjectData::MagicCategory
+                                                : data.category == ObjectData::SpecialCategory)
         {
             ++listed;
         }
@@ -2465,7 +2456,7 @@ u16 BattleRole::ListSkill(Database& database, int category, int type, int index,
     // not set it leaves the stack's value there (0 here).
     SkillScript script;
 
-    if (wanted == kSkillType0 || wanted == kSkillType1)
+    if (wanted == ObjectData::MagicCategory || wanted == ObjectData::SpecialCategory)
     {
         database.LoadSkill(script, node->record.data.skillScript);
         name = ObjectName(node->record);
@@ -2486,7 +2477,7 @@ u16 BattleRole::ListSkill(Database& database, int category, int type, int index,
             cost = kFixedCost;
         }
 
-        if (wanted == kSkillType1)
+        if (wanted == ObjectData::SpecialCategory)
         {
             cost = 1;
         }
@@ -2584,12 +2575,12 @@ int BattleRole::StepWornCounters(BattleServices& services, CounterList& list, u1
 
 // swd3e.exe 0x00480F30: the `index`th node of the skill list (from 1; the count goes on with every node, so a node
 // after the last counted skill is taken when it is reached) taken as the role's command: type 0 counts unk52
-// category kSkillType0 and sets PaysCost, type 1 counts kSkillType1 and sets
-// CastsMagic, other types count kSkillType1. `act` takes its unk50, the command its skill script (cleared
-// first; swd3e: its castSpeed raised by the share of the role's wisdom over 50 in percent), the skill name its name;
-// with CastsMagic magicAction, unk34A6 and magicCommand take its actionKind, unk50 and unk40. Its unk34..unk38 are
-// the heals when unk3C is 0, and percentages with bit ObjectData::HealPercent. The result is 1 for a skill of category
-// 0 or a category with kind bit 8 the skill also has; 0xFFFF without one (or index 0).
+// category ObjectData::MagicCategory and sets PaysCost, type 1 counts ObjectData::SpecialCategory and sets
+// CastsMagic, other types count ObjectData::SpecialCategory. `act` takes its unk50, the command its skill script
+// (cleared first; swd3e: its castSpeed raised by the share of the role's wisdom over 50 in percent), the skill name its
+// name; with CastsMagic magicAction, unk34A6 and magicCommand take its actionKind, unk50 and unk40. Its unk34..unk38
+// are the heals when unk3C is 0, and percentages with bit ObjectData::HealPercent. The result is 1 for a skill of
+// category 0 or a category with kind bit 8 the skill also has; 0xFFFF without one (or index 0).
 u16 BattleRole::SelectSkill(Database& database, int category, int type, int index, u32& act)
 {
     const u32 kinds = BattleRole::CategoryKinds(category, kSkillCategories);
@@ -2604,12 +2595,12 @@ u16 BattleRole::SelectSkill(Database& database, int category, int type, int inde
     if (type == 0)
     {
         this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::PaysCost);
-        wanted = kSkillType0;
+        wanted = ObjectData::MagicCategory;
     }
     else if (type == 1)
     {
         this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::CastsMagic);
-        wanted = kSkillType1;
+        wanted = ObjectData::SpecialCategory;
     }
 
     this->command = UnitCommand{};
@@ -2622,7 +2613,8 @@ u16 BattleRole::SelectSkill(Database& database, int category, int type, int inde
 
         if ((LowByte(data.usableBy) & kCountedUsers) != 0 && (kinds & data.kind) != 0)
         {
-            const bool counted = wanted == kSkillType0 ? data.category == kSkillType0 : data.category == kSkillType1;
+            const bool counted = wanted == ObjectData::MagicCategory ? data.category == ObjectData::MagicCategory
+                                                                     : data.category == ObjectData::SpecialCategory;
 
             if (counted)
             {
@@ -2677,8 +2669,8 @@ u16 BattleRole::SelectSkill(Database& database, int category, int type, int inde
             this->restoreStamina = data.staminaUp;
         }
 
-        const bool offensive =
-            ((kinds & kOffensiveKind) != 0 && (data.kind & kOffensiveKind) != 0) || (kinds & kCategory0) != 0;
+        const bool offensive = ((kinds & ObjectData::AttackKind) != 0 && (data.kind & ObjectData::AttackKind) != 0) ||
+                               (kinds & kCategory0) != 0;
         return offensive ? 1 : 0;
     }
 
@@ -2686,11 +2678,11 @@ u16 BattleRole::SelectSkill(Database& database, int category, int type, int inde
 }
 
 // swd3e.exe 0x00480CF0: whether the role can pay for the `index`th skill of `category` (unk52
-// category kSkillType0; 0 for index 0 or past the end). Its unk40 sets the cost: bit 15 the spirit
-// (commandCost, no item chosen), ObjectData::StaminaCost the stamina (staminaCost, no item chosen), kItemCostBit an
-// object (commandCost its id, which must be in the inventory with some left: it becomes the chosen item). Costs the
-// skill does not set keep their last values (as in the original). A shortfall shows kNotEnoughItems, kNotEnoughSpirit
-// or kNotEnoughStamina with kRefusedSound when no message is up.
+// category ObjectData::MagicCategory; 0 for index 0 or past the end). Its unk40 sets the cost: bit 15 the spirit
+// (commandCost, no item chosen), ObjectData::StaminaCost the stamina (staminaCost, no item chosen),
+// ObjectData::ItemCost an object (commandCost its id, which must be in the inventory with some left: it becomes the
+// chosen item). Costs the skill does not set keep their last values (as in the original). A shortfall shows
+// kNotEnoughItems, kNotEnoughSpirit or kNotEnoughStamina with kRefusedSound when no message is up.
 int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
 {
     const u32 kinds = BattleRole::CategoryKinds(category, kSkillCategories);
@@ -2715,7 +2707,8 @@ int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
 
         const ObjectData& data = node->record.data;
 
-        if ((LowByte(data.usableBy) & kCountedUsers) != 0 && (kinds & data.kind) != 0 && data.category == kSkillType0)
+        if ((LowByte(data.usableBy) & kCountedUsers) != 0 && (kinds & data.kind) != 0 &&
+            data.category == ObjectData::MagicCategory)
         {
             ++listed;
         }
@@ -2746,9 +2739,9 @@ int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
         this->staminaCost = static_cast<u16>(cost & ObjectData::StaminaCostMask);
     }
 
-    if ((cost & kItemCostBit) != 0)
+    if ((cost & ObjectData::ItemCost) != 0)
     {
-        this->commandCost = static_cast<u16>(cost & kItemCostMask);
+        this->commandCost = static_cast<u16>(cost & ObjectData::ItemCostMask);
         this->ShowAllItems();
 
         while (true)
@@ -2803,12 +2796,12 @@ int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
 }
 
 // swd3e.exe 0x00481540: the `index`th object of `category` (0..6) usable by roles bit 0 or 2 with some left (category
-// 6 whoever may use it; category 4 also counts every object with kListedObject) taken as the role's command: the
+// 6 whoever may use it; category 4 also counts every object with ObjectData::NoUseAct) taken as the role's command: the
 // command and the first bytes of the skill name cleared, the used item 0; UsesObject set and the object
 // chosen. A listed object of category 4 loads its unk3E script, commandAttack its unk24 (1). An object with an
 // actionKind script loads it (not for category 6), else its unk3E script; a spirit or stamina cost (commandCost,
 // staminaCost; the stamina cost doubled from the object's third use in the battle when it has no actionKind script)
-// above the role's gives 0. The heals as SelectSkill; `act` the cast act; an object of kind kSeparateKind sets
+// above the role's gives 0. The heals as SelectSkill; `act` the cast act; an object of kind ObjectData::Absorbable sets
 // CallsEscort with its act as the used item. `kind` 1 for category 0 or a shared kind bit 8. The object's taken
 // count rises unless it is of kind bit ObjectData::NotSpent (without kind bit ObjectData::UnkKind8000000) or of
 // category 3. 0 past the end or for index 0.
@@ -2864,7 +2857,7 @@ int BattleRole::SelectObject(
             }
         }
 
-        if (kinds == kCategory4 && (data.costBits & kListedObject) != 0)
+        if (kinds == kCategory4 && (data.costBits & ObjectData::NoUseAct) != 0)
         {
             ++listed;
         }
@@ -2875,7 +2868,7 @@ int BattleRole::SelectObject(
     this->selectedItem = node;
     kind = 0;
 
-    if (kinds == kCategory4 && (data.costBits & kListedObject) != 0)
+    if (kinds == kCategory4 && (data.costBits & ObjectData::NoUseAct) != 0)
     {
         this->LoadCommand(database, data.skillScript);
         this->commandAttack = data.attackBonusUp;
@@ -2959,13 +2952,13 @@ int BattleRole::SelectObject(
 
     act = this->command.castAct;
 
-    if ((this->ListedKind(*node) & kSeparateKind) != 0)
+    if ((this->ListedKind(*node) & ObjectData::Absorbable) != 0)
     {
         this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::CallsEscort);
         this->usedItem = data.act;
     }
 
-    if ((kinds & kOffensiveKind) != 0 && (data.kind & kOffensiveKind) != 0)
+    if ((kinds & ObjectData::AttackKind) != 0 && (data.kind & ObjectData::AttackKind) != 0)
     {
         kind = 1;
     }

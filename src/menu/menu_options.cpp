@@ -88,7 +88,6 @@ constexpr i32 kEndGame = 1;  // OptionsPage::quitKind
 constexpr i32 kRestart = 2;
 
 // The sounds.
-constexpr int kSwapSound = 0xB8;
 
 // The mouse areas.
 constexpr u32 kTabsLeft = 0xD4;
@@ -2178,7 +2177,7 @@ void Menu::OptionsDrawKeys(Pixel color)
                 page.swappedKey = page.keys[otherSlot];
                 page.keys[otherSlot] = kNoKey;
                 page.keys[slot] = key;
-                owner.audio.PlaySound(kSwapSound, settings.soundVolume);
+                owner.audio.PlaySound(SoundEffects::SpentSound, settings.soundVolume);
                 return;
             }
         }

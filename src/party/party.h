@@ -60,7 +60,15 @@ static_assert(sizeof(RoleRecord) == 0x3C);
 // The 0x60-byte battle block of a party role (four of them at 0x004C6700).
 struct RoleBattleBlock
 {
-    static constexpr std::size_t NextSpecial = 3;
+    // Indices of RoleBattleBlock::values.
+    enum Slot : std::size_t
+    {
+        Fury = 0,
+        BattlesFought = 1,
+        NeededBattles = 2,
+        NextSpecial = 3,
+    };
+
     static constexpr i32 NoSpecial = -1;
     static constexpr u32 SpecialMark = 0x80000000u;
     static constexpr u32 SpecialIdMask = 0x7FFFFFFFu;
@@ -104,6 +112,19 @@ static_assert(sizeof(RoleName) == 0x20);
 class Party
 {
 public:
+    // Equipment slot indices (matching SlotKinds).
+    enum EquipmentSlot : std::size_t
+    {
+        WeaponSlot = 0,
+        ArmourSlots = 7,         // slots 0..6 give the bonus words
+        FirstAccessorySlot = 7,  // magic / accessory slots 7..8
+        SecondAccessorySlot = 8,
+        ResistanceSlots = 9,  // slots 0..8 add to resistances
+        FirstGuardSlot = 9,   // counted / guard slots 9..10
+        SecondGuardSlot = 0xA,
+        LastEquipmentSlot = 0xA,
+    };
+
     // 0x004AF920: the object kind of each equipment slot (the kinds match in all of their bits).
     static constexpr std::array<u32, 11> SlotKinds =
         {0x100, 0x10000200, 0x40000200, 0x20000200, 0x80000200, 0x400, 0x400, 0x40, 0x40, 0x800, 0x800};
@@ -135,7 +156,6 @@ public:
     static constexpr int TotalExperienceStat = 0xF;
     static constexpr int LevelStat = 0x10;
     static constexpr std::size_t Gold = 0;           // the variable that holds the gold
-    static constexpr std::size_t GoldVariable = 0;   // the gold
     static constexpr std::size_t GhostVariable = 2;  // swd3e: the talisman ghost chosen (1..5, 0: none)
     static constexpr int FirstRoleFlag = 0x1E;       // story flag FirstRoleFlag + n: party role n has joined
     // The variables talk command VariableNamePlate may name a plate by.

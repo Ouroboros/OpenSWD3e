@@ -31,13 +31,10 @@ constexpr u16 kCoinAct = 0x239B;  // the coin toss (swd3e)
 constexpr u32 kCoinSides = 2;
 constexpr i32 kCoinSlowFrames = 0x19;  // the coin flips kCoinSlowdown times slower every kCoinSlowFrames frames
 constexpr int kCoinSlowdown = 2;
-constexpr u16 kCoinSound = 0x2E;
 constexpr u16 kCoinStopDelay = 0x40;
 constexpr int kCoinFullZoom = 0x400;
-constexpr u16 kCoinStopSound = 0x117;
 constexpr u16 kCoinFaceFrames = 0x1E;  // the face shows this long
-constexpr u16 kCoinFaceSound = 0x197;
-constexpr i32 kCoinEndAction = 3;  // grows out at the end
+constexpr i32 kCoinEndAction = 3;      // grows out at the end
 constexpr int kCoinEndGrowth = 5;
 constexpr int kCoinZoomStep = 0x3C;
 constexpr int kCoinX = 0x104;  // the centre of the coin
@@ -728,7 +725,7 @@ int HudFrame::DrawCoinTossAdvance(Scene& scene)
             }
 
             spin.hold = 1;
-            hud.audio.PlaySound(kCoinStopSound, services.config.soundVolume);
+            hud.audio.PlaySound(SoundEffects::ActionSucceededSound, services.config.soundVolume);
             delay = LowWord(hud.coinDelay);
         }
 
@@ -743,7 +740,7 @@ int HudFrame::DrawCoinTossAdvance(Scene& scene)
 
         if (spin.delay == 0)
         {
-            hud.audio.PlaySound(kCoinSound, services.config.soundVolume);
+            hud.audio.PlaySound(SoundEffects::MoveSound, services.config.soundVolume);
         }
 
         return 0;
@@ -775,7 +772,7 @@ int HudFrame::DrawCoinTossAdvance(Scene& scene)
 
         if (shownFrames > kCoinFaceFrames)
         {
-            hud.audio.PlaySound(kCoinFaceSound, services.config.soundVolume);
+            hud.audio.PlaySound(SoundEffects::CoinFaceSound, services.config.soundVolume);
             face = ActState{};
             hud.coinFrames = 1;
             hud.coinDelay = MakeWords(1, LowWord(hud.coinDelay));

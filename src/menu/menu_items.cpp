@@ -54,10 +54,6 @@ constexpr i32 kTownsShown = 8;
 constexpr u32 kTileMask = 0xF;
 
 // The objects (ObjectData).
-constexpr u16 kUsableMask = 6;
-constexpr u16 kUsedOnRole = 2;
-constexpr u16 kRedUse = 1;
-constexpr u32 kKeptKind = 0x20;  // ObjectData::kind: cannot be discarded
 // The kinds of the categories 1..6 (0x004AF904; category 0 lists the pending counts).
 constexpr std::array<u32, 7> kCategoryKinds = {0x8000, 0x1001, 0x1C, 0x08000040, 0x700, 0x800, 0x20};
 constexpr i32 kCategories = 7;
@@ -72,10 +68,6 @@ constexpr i32 kFollowerActionStep = 4;
 constexpr i16 kGoneMap = 0x3E8;  // the map of a follower sent away
 constexpr u32 kFollowerFlagsKept = 0x3FFF;
 constexpr i32 kDirectionMask = 3;
-
-// The sounds.
-constexpr int kSortSound = 0x2D;
-constexpr int kSpentSound = 0xB8;
 
 // The list.
 constexpr u16 kListDown = 0x30;  // InventoryPage::arrows: frames the list's arrows stay pressed (bits 0..3, 4..7)
@@ -486,7 +478,7 @@ void Menu::ItemsFrame()
                     this->mode = kSortMode;
                     this->ItemsSelect();
                     this->mode = kUseMode;
-                    owner.audio.PlaySound(kSortSound, owner.config.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::OpenSound, owner.config.soundVolume);
                     page.glow = kSortMode;
                 }
                 else
@@ -1110,7 +1102,7 @@ void Menu::ItemsUse(ItemNode& node)
     Game& owner = this->game;
     InventoryPage& page = this->itemsPage;
 
-    if ((node.record.data.usableBy & kUsableMask) == 0)
+    if ((node.record.data.usableBy & ObjectData::UsableMask) == 0)
     {
         owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
         this->ItemsFit();
@@ -1286,14 +1278,14 @@ void Menu::ItemsSelect()
                 this->ItemsReturn();
                 MergePendingCounts(owner.party.inventory);
                 this->mode = kUseMode;
-                owner.audio.PlaySound(kSortSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::OpenSound, owner.config.soundVolume);
                 this->ItemsFill();
             }
             else if (this->mode == kDiscardMode)
             {
                 page.discardChoice = 1;
 
-                if ((chosen->record.data.kind & kKeptKind) == 0)
+                if ((chosen->record.data.kind & ObjectData::Boss) == 0)
                 {
                     this->code = kDiscardCode;
                 }
@@ -1313,7 +1305,7 @@ void Menu::ItemsSelect()
 
             if (this->mode == kUseMode)
             {
-                if (chosen != nullptr && (chosen->record.data.usableBy & ObjectData::UseMask) >= kUsedOnRole)
+                if (chosen != nullptr && (chosen->record.data.usableBy & ObjectData::UseMask) >= ObjectData::FieldUse)
                 {
                     const int role = this->VisibleRole(page.target);
                     ApplyObject(owner.party.roles[static_cast<std::size_t>(role)], chosen->record.data, owner.database);
@@ -1329,9 +1321,9 @@ void Menu::ItemsSelect()
             }
             else if (this->mode == kDiscardMode && chosen != nullptr && chosen->id != ItemNode::Empty)
             {
-                if ((chosen->record.data.kind & kKeptKind) != 0)
+                if ((chosen->record.data.kind & ObjectData::Boss) != 0)
                 {
-                    owner.audio.PlaySound(kSpentSound, owner.config.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::SpentSound, owner.config.soundVolume);
                 }
                 else
                 {
@@ -1356,7 +1348,7 @@ void Menu::ItemsSelect()
                 if (chosen != nullptr && chosen->id != ItemNode::Empty)
                 {
                     AddItem(this->itemObjects, chosen->id, -1, ItemCountMode::Pending, owner.database);
-                    owner.audio.PlaySound(kSpentSound, owner.config.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::SpentSound, owner.config.soundVolume);
                     this->ItemsFit();
                 }
             }
@@ -1895,7 +1887,7 @@ void Menu::ItemsDraw()
                 rowColor = gray;
             }
 
-            if (use == kRedUse)
+            if (use == ObjectData::BattleOnlyUse)
             {
                 shift = 0;
                 rowColor = red;

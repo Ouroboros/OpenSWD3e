@@ -61,10 +61,6 @@ void RoleRecord::Load(std::span<const u8> record)
 namespace
 {
 
-constexpr u16 kPlainObjectLimit = 0x1B;  // ApplyObject: ObjectData::category up to it applies by useKind
-constexpr u16 kVitalsObject = 0;         // ObjectData::useKind
-constexpr u16 kMaximaObject = 0x100;
-constexpr u16 kPercentObject = 0x200;
 constexpr int kPercent = 100;
 
 }  // namespace
@@ -245,7 +241,7 @@ void ApplyObject(RoleRecord& record, const ObjectData& object, Database& databas
         record.stamina = std::min(record.stamina, record.maxStamina);
     };
 
-    if (object.category > kPlainObjectLimit && (record.condition & RoleRecord::Defeated) == 0)
+    if (object.category > ObjectData::PlainObjectLimit && (record.condition & RoleRecord::Defeated) == 0)
     {
         add(record.hitPoints, object.hitPointsUp);
         add(record.spirit, object.spiritUp);
@@ -259,7 +255,7 @@ void ApplyObject(RoleRecord& record, const ObjectData& object, Database& databas
         return;
     }
 
-    if (object.useKind == kVitalsObject)
+    if (object.useKind == ObjectData::VitalsUse)
     {
         add(record.hitPoints, object.hitPointsUp);
         add(record.spirit, object.spiritUp);
@@ -275,7 +271,7 @@ void ApplyObject(RoleRecord& record, const ObjectData& object, Database& databas
         addBonus(record.defenseBonus, object.defenseBonusUp);
     }
 
-    if (object.useKind == kMaximaObject)
+    if (object.useKind == ObjectData::MaximaUse)
     {
         add(record.maxHitPoints, object.hitPointsUp);
         add(record.maxSpirit, object.spiritUp);
@@ -290,7 +286,7 @@ void ApplyObject(RoleRecord& record, const ObjectData& object, Database& databas
         addBonus(record.defenseBonus, object.defenseBonusUp);
     }
 
-    if (object.useKind == kPercentObject)
+    if (object.useKind == ObjectData::HealPercent)
     {
         const i16 maxHitPoints = record.maxHitPoints;
         const i16 maxSpirit = record.maxSpirit;

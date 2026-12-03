@@ -34,10 +34,48 @@ class SoundEffects
 {
 public:
     static constexpr int Sounds = 3000;
-    static constexpr u16 MoveSound = 0x2E;
-    static constexpr u16 ChosenSound = 0x8B;
-    static constexpr u16 RefusedSound = 0x8C;
-    static constexpr u16 RoleSound = 0x107;
+
+    // Sound effect ids in all.snd.
+    enum Sound : u16
+    {
+        KnockBackSound = 5,
+        BattleTalkSound = 0x1E,
+        TimingSound = 0x2C,    // timing bar hit, full fury gauge, level-up panel
+        OpenSound = 0x2D,      // panel open, inventory sort
+        MoveSound = 0x2E,      // menu cursor move, timer tick, coin tick
+        StepBackSound = 0x2F,  // battle step back, run away
+        DefeatSound = 0x31,
+        SwarmSound = 0x3E,
+        GlowEndSound = 0x6A,
+        ChosenSound = 0x8B,   // menu confirm / skill used
+        RefusedSound = 0x8C,  // menu/text/retreat/shop refused
+        SpentSound = 0xB8,    // item spent, key swap, empty save slot
+        ShopCountSound = 0xB9,
+        RouletteStartSound = 0xBA,
+        MenuOpenSound = 0xBB,  // menu open, page switch, shop stage
+        ShopMoveSound = 0xBF,
+        ChoiceSound = 0xC0,  // battle talk choice, battle intro
+        SavePageSound = 0xC2,
+        WobbleSound = 0xEB,
+        RoleSound = 0x107,  // role tab / altar switch / key row / save slot
+        BattleStepSound = 0x10F,
+        BoomerangSound = 0x114,
+        ActionFailedSound = 0x116,     // steal / special action failed
+        ActionSucceededSound = 0x117,  // steal / effect / coin stop / items returned
+        RollSound = 0x125,             // roulette digit roll, level-up stat roll
+        LevelUpSound = 0x12B,
+        VictorySound = 0x12C,
+        RippleSound = 0x142,
+        LearnedSound = 0x160,
+        CoinFaceSound = 0x197,
+        AltarDoneSound = 0x208,
+        BossRumbleSound = 0x229,
+        BossFlashSound = 0x233,
+        FadeOutSound = 0x29B,  // swd3e (swd32: StepBackSound)
+        AltarMorphSound = 0x2BD,
+        AltarOpenSound = 0x2BF,
+        FurySound = 0x2FD,
+    };
 
     explicit SoundEffects(AudioDevice& device);
     ~SoundEffects();

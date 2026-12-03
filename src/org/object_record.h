@@ -17,20 +17,62 @@ namespace swd3e
 // bestiary and battle screens, the rest are placeholders.
 struct ObjectData
 {
-    static constexpr u16 FirstRoleBit = 0x8000;  // in `usableBy`: the bit of the first role, the others below it
-    static constexpr u16 UseMask = 0xF;          // in `usableBy`: 0 never, 1 battle only, 2 and up also on field
-    static constexpr u32 Boss =
-        0x20;  // in `kind`: a boss (its reward, Named); scripted acts and absorbs do not affect it
-    static constexpr u32 NotSpent = 0x80;     // in `kind`: an object not spent by a use
-    static constexpr u32 Absorbable = 0x800;  // in `kind`: an ordinary monster (蟹精魔機, 黏怪, 吸血殭屍, ...)
-    static constexpr u32 UnkKind8000000 = 0x8000000;
-    static constexpr u16 HealPercent = 0x200;      // in `useKind`: the heals are percentages
-    static constexpr u16 SpiritCost = 0x8000;      // in `costBits`: the low 15 bits are a spirit cost
-    static constexpr u16 SpiritCostMask = 0x7FFF;  // in `costBits`
-    static constexpr u16 StaminaCost = 0x4000;     // in `costBits`: the low 14 bits are a stamina cost
-    static constexpr u16 StaminaCostMask = 0x3FFF;
-    // In `category`: the last that may be taken (收化, 誘餌): BattleRole::CanAbsorb, BattleUnit::IsAbsorbable.
-    static constexpr u16 LastAbsorbableCategory = 0xA;
+    // Bits of `kind`.
+    enum KindFlag : u32
+    {
+        HealKind = 0x4,          // healing / support skill
+        AttackKind = 0x8,        // offensive skill
+        AttackKinds = 0x18,      // ghost offensive skills
+        Boss = 0x20,             // a boss (its reward, Named); on items: cannot be discarded
+        NotSpent = 0x80,         // not spent by a use; on skills: a heading across both columns
+        EquipmentKinds = 0x700,  // weapons, armour and accessories
+        Absorbable = 0x800,      // ordinary monster (also: plays its own act, altar third tab)
+        SkillKind = 0x1000,      // skill object
+        PendingKind = 0x8000,    // node holding a pending count (ItemNode::PendingKind)
+        UnkKind8000000 = 0x8000000,
+    };
+
+    // Bits of `usableBy`.
+    enum UsableBit : u16
+    {
+        BattleOnlyUse = 1,      // in low nibble: battle only (shown red on field)
+        FieldUse = 2,           // in low nibble: usable on field
+        UsableMask = 6,         // in low nibble: usable on a role
+        UseMask = 0xF,          // low nibble: 0 never, 1 battle only, 2 and up also on field
+        FirstRoleBit = 0x8000,  // bit of the first role, the others below it
+    };
+
+    // Values and bits of `useKind`.
+    enum UseKind : u16
+    {
+        VitalsUse = 0,        // restores vitals directly
+        UsesMask = 0xFF,      // low byte: remaining uses of a MultiUse item
+        MaximaUse = 0x100,    // raises maximum vitals
+        HealPercent = 0x200,  // heals are percentages of maxima
+        MultiUse = 0x400,     // item has uses in the low byte
+    };
+
+    // Bits and masks of `costBits`.
+    enum CostBit : u16
+    {
+        ItemCostMask = 0x7FF,
+        ItemCost = 0x800,   // low 11 bits name an object taken (or fixed cost bit in ListSkill)
+        NoUseAct = 0x2000,  // use returns no item / counted by ListedObject
+        StaminaCostMask = 0x3FFF,
+        StaminaCost = 0x4000,  // low 14 bits are a stamina cost
+        SpiritCostMask = 0x7FFF,
+        SpiritCost = 0x8000,  // low 15 bits are a spirit cost
+        CostKindMask = SpiritCost | StaminaCost,
+    };
+
+    // Values of `category`.
+    enum Category : u16
+    {
+        LastAbsorbableCategory = 0xA,  // last category that may be taken (收化, 誘餌)
+        MagicCategory = 0x11,          // 奇術
+        SpecialCategory = 0x14,        // 絕技
+        PlainObjectLimit = 0x1B,       // ApplyObject applies by useKind up to here
+    };
 
     std::array<char, 0x20> name = {};  // +0x00 tag 0x3E8 (a longer name runs into the next fields)
     u32 kind = 0;                      // +0x20 tag 0x19

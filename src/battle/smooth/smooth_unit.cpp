@@ -108,7 +108,6 @@ constexpr u16 kEffectIcons = 0x23B6;  // swd3e
 constexpr int kFadeInTint = 0x14;     // swd3e: a unit fading in is tinted lighter under itself, less as it shows
 constexpr u16 kFixedFadeInX = 0x1A4;  // swd3e: where an enemy of UnitCommand::FixedOrigin fades in
 constexpr u16 kFixedFadeInY = 0x118;
-constexpr int kFadeOutSound = 0x29B;   // swd3e (swd32: 0x2F)
 constexpr int kFadeOutTint = 5;        // swd3e: a fading unit is tinted lighter under itself
 constexpr std::size_t kFadeTrail = 1;  // swd3e: DrawFadeOut ends with trail 1 stopped
 constexpr i16 kFadeOutStep = 2;
@@ -123,7 +122,6 @@ constexpr i16 kRisingEnd = 0x1E0;
 constexpr i16 kRisingStep = 0x1F;
 constexpr int kRisingTintDivisor = -31;
 constexpr int kRisingTintLift = 4;
-constexpr u16 kRunSound = 0x2F;
 constexpr int kShadowLeftShift = 5;
 constexpr int kSinkAlphaBase = 0x1F;
 constexpr i16 kSinkFadeFrom = -0x10;
@@ -132,7 +130,6 @@ constexpr i16 kSlideFadeFrom = -15;
 constexpr i16 kSplitEnd = 0x20;
 constexpr i16 kSplitStep = 2;
 constexpr u16 kStepPicture = 1;  // the picture of the act that plays the step sound
-constexpr u16 kStepSound = 0x10F;
 constexpr i16 kWaveEnd = 0x2D;
 constexpr int kWaveShare = 3;
 constexpr i16 kParticlesStarted = 0x65;
@@ -2797,8 +2794,8 @@ int UnitFrame::DrawFadeOutAdvance(BattleServices& services, Scene& scene)
 
     if (unit.fadeLevel == BattleUnit::Opaque)
     {
-        unit.recoilAct.view = kFadeOutSound;
-        services.audio.PlaySound(kFadeOutSound, services.config.soundVolume);
+        unit.recoilAct.view = SoundEffects::FadeOutSound;
+        services.audio.PlaySound(SoundEffects::FadeOutSound, services.config.soundVolume);
         services.audio.SetSoundPan(unit.recoilAct.view, unit.kind == 1 ? BattleUnit::FadePan : -BattleUnit::FadePan);
         unit.recoilAct.view = 0;
     }
@@ -2912,7 +2909,7 @@ int UnitFrame::RunAwayAdvance(BattleServices& services, Scene& scene)
 
     if (run.picture == kStepPicture)
     {
-        services.audio.PlaySound(kStepSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::BattleStepSound, services.config.soundVolume);
     }
 
     run.id = unit.actId;
@@ -2936,7 +2933,7 @@ int UnitFrame::RunAwayAdvance(BattleServices& services, Scene& scene)
 
     if (unit.fadeLevel == kRunSoundAt)
     {
-        run.view = kRunSound;
+        run.view = SoundEffects::StepBackSound;
         services.audio.PlaySound(run.view, services.config.soundVolume);
         services.audio.SetSoundPan(run.view, unit.facing == 1 ? BattleUnit::FadePan : -BattleUnit::FadePan);
         run.view = 0;
@@ -3151,7 +3148,7 @@ int UnitFrame::DefeatHopAdvance(BattleServices& services, const Picture& picture
     if (unit.glowLevel == 0)
     {
         const u16 sound = unit.castAct.view;
-        unit.standAct.view = BattleUnit::DefeatSound;
+        unit.standAct.view = SoundEffects::DefeatSound;
         services.audio.PlaySound(sound, services.config.soundVolume);
     }
 
@@ -3603,10 +3600,10 @@ int UnitFrame::DefeatBurstAdvance(BattleServices& services, const Picture& pictu
 
         if (unit.defeatPose == BattleUnit::BurstPose)
         {
-            unit.castAct.view = BattleUnit::DefeatSound;
+            unit.castAct.view = SoundEffects::DefeatSound;
         }
 
-        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::DefeatSound, services.config.soundVolume);
         unit.glowLevel = 1;
     }
 
@@ -3636,7 +3633,7 @@ int UnitFrame::DefeatParticlesAdvance(BattleServices& services, const Picture& p
 
         if (unit.recoilTint == BattleUnit::WobbleTop)
         {
-            services.audio.PlaySound(BattleUnit::WobbleSound, services.config.soundVolume);
+            services.audio.PlaySound(SoundEffects::WobbleSound, services.config.soundVolume);
         }
 
         ScenePainter painter(services, scene);
@@ -3699,7 +3696,7 @@ int UnitFrame::DefeatParticlesAdvance(BattleServices& services, const Picture& p
         effect.tintGreen = kStripTint;
         effect.tintBlue = kStripTint;
         services.state.projector.SetScreen(Display::Width, Display::Height);
-        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::DefeatSound, services.config.soundVolume);
         unit.glowLevel = kParticlesStarted;
     }
 
@@ -3751,7 +3748,7 @@ int UnitFrame::DefeatProjectedAdvance(BattleServices& services, const Picture& p
 
         projected.pixels = unit.projectedPixels;
         const u16 sound = unit.castAct.view;
-        unit.standAct.view = BattleUnit::DefeatSound;
+        unit.standAct.view = SoundEffects::DefeatSound;
         services.audio.PlaySound(sound, services.config.soundVolume);
     }
 

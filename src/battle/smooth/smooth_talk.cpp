@@ -22,7 +22,6 @@ constexpr int kOpenStep = 4;
 constexpr int kFadeStep = 2;
 constexpr int kFadeFrames = 8;
 
-constexpr u16 kChoiceSound = 0xC0;
 constexpr int kAlphaMask = 0xF;
 constexpr int kFrameAbove = 4;  // the frame of an opening window reaches past its text
 constexpr int kFrameBelow = 8;
@@ -723,7 +722,7 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
 
                 if (word(codeAt) == kSound)
                 {
-                    owner.audio.PlaySound(kChoiceSound, owner.config.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::ChoiceSound, owner.config.soundVolume);
                 }
 
                 setWord(codeAt, kSoundSeen);

@@ -37,7 +37,6 @@ constexpr std::size_t kClearedTurnFrom = 10;  // EndBattle (swd3e): turnTaken[10
 constexpr std::array<i32, 6> kOpeningPlaces = {0x60, 0x60, 0xF0, 0xFA, 0xF2, 0x64};
 constexpr u16 kOpeningPanels = 6;
 constexpr i32 kAnswersStart = 2;
-constexpr u16 kIntroSound = 0xC0;        // BattleIntro
 constexpr u16 kIntroBottomBar = 0x2375;  // swd3e
 constexpr int kIntroBottomBarY = 0x180;
 constexpr int kIntroPixelBits = 0x10;
@@ -810,10 +809,10 @@ void Game::ClearFrame()
     std::fill_n(this->drawSurface, static_cast<std::size_t>(Display::Width) * Display::Height, u16{0});
 }
 
-// swd3e.exe 0x0045AAD0: the opening of battle with transition `style` (kIntroSound): the screen shown is kept as a
-// picture and the first battle frame drawn into the battle surfaces. Over 30 frames the old screen is sheared and
-// waved away dimmed (0), split sideways (1) or split up and down (2), zoomed; then the battle slides in row by row (0;
-// 2 after the old screen zoomed in additively) or is split in (1: by the truncated sine, which keeps the halves
+// swd3e.exe 0x0045AAD0: the opening of battle with transition `style` (SoundEffects::ChoiceSound): the screen shown is
+// kept as a picture and the first battle frame drawn into the battle surfaces. Over 30 frames the old screen is sheared
+// and waved away dimmed (0), split sideways (1) or split up and down (2), zoomed; then the battle slides in row by row
+// (0; 2 after the old screen zoomed in additively) or is split in (1: by the truncated sine, which keeps the halves
 // together, as in the original). The battle music (music\Battle01.mp3) starts unless a battle talk gave one; a
 // battle fought past the talk's repeat limit counts once more; enemies of the same act check enrage cause 0x1D for
 // each other, and the standing enemies check 8 (roles 1 and 2 in the party) and 9 (roles 0 and 3).
@@ -823,7 +822,7 @@ void Game::BattleIntro(u16 style)
     Painter& painter = this->painter;
     DrawOptions& options = painter.Options();
     int swing = 0;
-    this->audio.PlaySound(kIntroSound, this->config.soundVolume);
+    this->audio.PlaySound(SoundEffects::ChoiceSound, this->config.soundVolume);
     battle.battleBusy = 1;
     Surface* primary = this->graphics.GetSurface(Graphics::SurfaceId::Primary);
     Surface& field = *battle.surfaces[0];

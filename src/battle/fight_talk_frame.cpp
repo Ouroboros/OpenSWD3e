@@ -73,7 +73,6 @@ constexpr u16 kTalkHold = 0x1A;
 constexpr u16 kTalkSetAction = 0x1B;
 constexpr u16 kTalkVitals = 0x1C;
 constexpr u16 kTalkStandAside = 0x1D;
-constexpr u16 kTalkSound = 0x1E;
 constexpr u16 kTalkChoice = 0x1F;
 constexpr u16 kTalkHeadIn = 0x21;
 constexpr u16 kTalkHeadOut = 0x22;
@@ -1483,7 +1482,7 @@ int Game::FightTalkUnits(u16 command)
             return 1;
         }
 
-        case kTalkSound:
+        case SoundEffects::BattleTalkSound:
             talk.battleRuns = 0;
             this->audio.PlaySound(talk.UnsignedWord(1), this->config.soundVolume);
             this->BattleFrame();
@@ -2995,14 +2994,14 @@ int Game::FightTalkMisc(u16 command)
             return 1;
 
         case kTalkAddGold:
-            this->party.variables[Party::GoldVariable] += talk.Word(1);
+            this->party.variables[Party::Gold] += talk.Word(1);
             talk.cursor += 2 * sizeof(u16);
             return 1;
 
         case kTalkPayGold:
         {
             const i16 price = talk.Word(1);
-            i32& gold = this->party.variables[Party::GoldVariable];
+            i32& gold = this->party.variables[Party::Gold];
 
             // An unsigned compare of the gold with the price sign-extended (0x0047E025).
             if (static_cast<u32>(gold) < static_cast<u32>(static_cast<i32>(price)))

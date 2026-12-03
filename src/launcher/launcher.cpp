@@ -15,15 +15,6 @@ namespace
 {
 
 constexpr u32 kLeftButton = 1;
-constexpr std::size_t kContinueItem = 0;  // the items of the dialog
-constexpr std::size_t kStartItem = 1;
-constexpr std::size_t kWebsiteItem = 2;
-constexpr i16 kStartCommand = 0x3FE;  // WM_COMMAND ids
-constexpr i16 kWebsiteCommand = 0x3FF;
-constexpr i16 kReadmeCommand = 0x400;
-constexpr i16 kExitCommand = 0x401;
-constexpr i16 kCommand3 = 0x402;
-constexpr std::size_t kReadmeItem = 3;
 
 }  // namespace
 
@@ -84,7 +75,7 @@ Launcher::Choice Launcher::OnMouse(u32 buttons, int x, int y)
             continue;
         }
 
-        if (item == kContinueItem && !this->state.GameFlag(Launcher::SavedGameFlag))
+        if (item == Launcher::ContinueItem && !this->state.GameFlag(Launcher::SavedGameFlag))
         {
             continue;
         }
@@ -99,19 +90,19 @@ Launcher::Choice Launcher::OnMouse(u32 buttons, int x, int y)
 
         switch (item)
         {
-            case kContinueItem:
+            case Launcher::ContinueItem:
                 choice = Choice::Continue;
                 break;
 
-            case kStartItem:
+            case Launcher::StartItem:
                 choice = Choice::Start;
                 break;
 
-            case kWebsiteItem:
+            case Launcher::WebsiteItem:
                 Launcher::RunBrowser(std::string(Launcher::Website));
                 break;
 
-            case kReadmeItem:
+            case Launcher::ReadmeItem:
                 Launcher::RunTextViewer(Concat({this->installDirectory, Launcher::Readme}));
                 break;
 
@@ -140,21 +131,21 @@ Launcher::Choice Launcher::OnCommand(int command)
 {
     switch (static_cast<i16>(command))
     {
-        case kStartCommand:
+        case Launcher::StartCommand:
             return Choice::Start;
 
-        case kWebsiteCommand:
+        case Launcher::WebsiteCommand:
             Launcher::RunBrowser(std::string(Launcher::Website));
             return Choice::None;
 
-        case kReadmeCommand:
+        case Launcher::ReadmeCommand:
             Launcher::RunTextViewer(Concat({this->installDirectory, Launcher::Readme}));
             return Choice::None;
 
-        case kExitCommand:
+        case Launcher::ExitCommand:
             return Choice::Exit;
 
-        case kCommand3:
+        case Launcher::Command3:
             return Choice::Command3;
 
         default:

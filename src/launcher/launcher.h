@@ -47,6 +47,25 @@ public:
         int y = 0;
     };
 
+    enum ItemIndex : std::size_t
+    {
+        ContinueItem = 0,
+        StartItem = 1,
+        WebsiteItem = 2,
+        ReadmeItem = 3,
+        ExitItem = 4,
+    };
+
+    // WM_COMMAND ids of the launcher dialog buttons.
+    enum CommandId : i16
+    {
+        StartCommand = 0x3FE,
+        WebsiteCommand = 0x3FF,
+        ReadmeCommand = 0x400,
+        ExitCommand = 0x401,
+        Command3 = 0x402,
+    };
+
     static constexpr i8 Shown = 5;  // `lit` of an item under the mouse (SW_SHOW)
     static constexpr int ItemWidth = 0x70;
     static constexpr int ItemHeight = 0x28;

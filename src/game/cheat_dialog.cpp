@@ -16,9 +16,6 @@ namespace swd3e
 namespace
 {
 
-constexpr std::size_t kWeaponSlot = 0;     // Party::SlotKinds: the kinds with a percent counter
-constexpr std::size_t kMagicSlot = 7;      // with a proficiency
-constexpr std::size_t kCountedSlot = 9;    // with a capped counter
 constexpr u16 kLastCountedObject = 0x1F4;  // objects 1..0x1F4 also have a capped counter
 constexpr i16 kFullStock = 0x5A;           // the top up and the counts set fill to 90
 constexpr i16 kDeleteAll = -0x400;
@@ -406,13 +403,13 @@ void CheatDialog::ObjectCounter(const ItemNode& node, i32& value, i32& maximum) 
     value = CheatDialog::NoValue;
     maximum = CheatDialog::NoValue;
 
-    if (HasKind(kind, Party::SlotKinds[kWeaponSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::WeaponSlot]))
     {
         value = static_cast<u16>(FindCounterPercent(lists[Fame::MasteryList], static_cast<i16>(node.id)));
         maximum = 0;
     }
 
-    if (HasKind(kind, Party::SlotKinds[kMagicSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::FirstAccessorySlot]))
     {
         u16 most = 0;
         u16 got = 0;
@@ -421,7 +418,7 @@ void CheatDialog::ObjectCounter(const ItemNode& node, i32& value, i32& maximum) 
         maximum = most;
     }
 
-    if (HasKind(kind, Party::SlotKinds[kCountedSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::FirstGuardSlot]))
     {
         value = static_cast<u16>(FindCounterValue(lists[Fame::FameList], static_cast<i16>(node.id)));
         maximum = CheatDialog::NoValue;
@@ -439,7 +436,7 @@ void CheatDialog::SetObjectCounter(const ItemNode& node, u16 id, i32 value)
     std::array<CounterList, Fame::Lists>& lists = this->party.fame.lists;
     const u32 kind = node.record.data.kind;
 
-    if (HasKind(kind, Party::SlotKinds[kWeaponSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::WeaponSlot]))
     {
         SetCounterProgress(
             lists[Fame::MasteryList],
@@ -449,12 +446,12 @@ void CheatDialog::SetObjectCounter(const ItemNode& node, u16 id, i32 value)
         );
     }
 
-    if (HasKind(kind, Party::SlotKinds[kMagicSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::FirstAccessorySlot]))
     {
         SetProficiency(lists[Fame::ProficiencyList], id, static_cast<u16>(value), this->database);
     }
 
-    if (HasKind(kind, Party::SlotKinds[kCountedSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::FirstGuardSlot]))
     {
         SetCounterCapped(lists[Fame::FameList], static_cast<i16>(id), static_cast<u16>(value));
     }

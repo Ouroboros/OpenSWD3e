@@ -129,11 +129,8 @@ public:
     static constexpr u16 ControlCommand = 0x19;
     static constexpr int ControlObjects = 3;
     static constexpr int ControlSkills = 2;
-    static constexpr u16 VictorySound = 0x12C;
-    static constexpr std::size_t BattlesFought = 1;  // RoleBattleBlock::unk00 [1] (inferred: battles fought)
-    static constexpr u8 NoLevelUp = 0xFF;            // the 升級 panel
-    static constexpr u16 LearnedSound = 0x160;
-    static constexpr u16 ShowNow = 0x64;  // BattleState::levelUpFrames: the new values show at once
+    static constexpr u8 NoLevelUp = 0xFF;  // the 升級 panel
+    static constexpr u16 ShowNow = 0x64;   // BattleState::levelUpFrames: the new values show at once
     static constexpr u16 RollStart = 0x1E;
     static constexpr i32 MenuOpened = 6;  // the confirm key of the menu
     static constexpr i32 BattleWon = 0x63;

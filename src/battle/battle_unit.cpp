@@ -106,7 +106,6 @@ constexpr u16 kCounter2FD6Condition = 6;
 constexpr u16 kSpent2FD6Condition = 7;
 constexpr u32 kSupportBuffs = SkillScript::Invisible | SkillScript::AttackUp | SkillScript::DefenseUp |
                               SkillScript::SpeedUp | SkillScript::Barrier;
-constexpr u8 kSupportKind = 4;                 // ObjectData::kind bit 2
 constexpr u32 kCommandStatusBit = 0x10000000;  // command +0x08 bit 28
 constexpr u16 kAccessoryValueMask = 0x3FFF;
 constexpr u16 kStrikeBackAccessory = 0x28;  // the accessory kind StrikeBackArmed takes the value of (swd3e)
@@ -1459,9 +1458,7 @@ constexpr u16 kSlowedAilment = 0x40;  // EnemyHitDamage (swd3e): these ailments 
 constexpr u16 kBurnAilment = 0x100;
 constexpr u32 kStealsGold = 0x80000;   // UnitCommand::actionFlags: the hit steals gold
 constexpr u32 kStealsItem = 0x100000;  // and an item
-constexpr u16 kStealSound = 0x117;
-constexpr u16 kStealFailSound = 0x116;
-constexpr u8 kStolenCatchChance = 8;  // an enemy that stole flees easily
+constexpr u8 kStolenCatchChance = 8;   // an enemy that stole flees easily
 constexpr u32 kStealRoll = 10;
 constexpr std::u8string_view kGoldStolenLine = u8"$1%s$0偷走了%d銀兩";  // 0x004C03A8
 constexpr std::u8string_view kStealFailed = u8"偷竊失敗";               // 0x004BF398
@@ -1561,10 +1558,8 @@ constexpr i32 kBossMusicFloor = 2;  // pose 0x65
 constexpr int kBossShake = 3;
 constexpr i32 kBossDefeatAct = 0x1CB6;
 constexpr int kBossRumbleFrames = 0x1E;
-constexpr u16 kBossRumbleSound = 0x229;
 constexpr int kBossFlashFrames = 0x23;
 constexpr int kBossSecondFlashFrames = 0x2D;
-constexpr u16 kBossFlashSound = 0x233;
 constexpr int kBossFlashRed = 25;
 constexpr int kBossFlashGreen = 5;
 constexpr int kBossFlashBlue = 5;
@@ -3937,7 +3932,7 @@ void BattleUnit::StartDefeatDraw(BattleServices& services, const Picture& pictur
 {
     if (this->glowLevel == 0)
     {
-        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::DefeatSound, services.config.soundVolume);
     }
 
     services.painter.SetSource(picture.data.data());
@@ -4102,7 +4097,7 @@ int BattleUnit::DefeatSlide(BattleServices& services, const Picture& picture)
 }
 
 // Pose 50: the picture hops (BattleUnit::HopHeights) upside down, more transparent each frame, for 15 frames; the
-// cast act's sound plays first (the stand act's sound set to BattleUnit::DefeatSound).
+// cast act's sound plays first (the stand act's sound set to SoundEffects::DefeatSound).
 int BattleUnit::DefeatHop(BattleServices& services, const Picture& picture, int x, int y)
 {
     smooth::Scene scene;
@@ -4121,7 +4116,7 @@ int BattleUnit::DefeatProjected(BattleServices& services, const Picture& picture
     return result;
 }
 
-// Pose 100: the unit wobbles (recoilTint, flickering up by 4 and down by 1, BattleUnit::WobbleSound at its top) six
+// Pose 100: the unit wobbles (recoilTint, flickering up by 4 and down by 1, SoundEffects::WobbleSound at its top) six
 // times, then shakes while it breaks into particles that fly off a strip across the field.
 int BattleUnit::DefeatParticles(BattleServices& services, const Picture& picture, int x, int y)
 {
@@ -4239,7 +4234,7 @@ int BattleUnit::DefeatBoss(BattleServices& services, const Picture& picture)
     {
         if (this->throwSteps >= BattleUnit::Wobbles)
         {
-            services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
+            services.audio.PlaySound(SoundEffects::DefeatSound, services.config.soundVolume);
             this->recoilTint = 0;
             this->glowLevel = 1;
             this->throwSteps = 0;
@@ -4307,21 +4302,21 @@ int BattleUnit::DefeatBoss(BattleServices& services, const Picture& picture)
 
     if (this->glowLevel % kBossRumbleFrames == 1)
     {
-        services.audio.PlaySound(kBossRumbleSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::BossRumbleSound, services.config.soundVolume);
     }
 
     if (this->glowLevel % kBossFlashFrames == 0)
     {
         battle.fadingField = 1;
         battle.StartFieldFade(0, 0, 0, kBossFlashRed, kBossFlashGreen, kBossFlashBlue, kBossFlashLong);
-        services.audio.PlaySound(kBossFlashSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::BossFlashSound, services.config.soundVolume);
     }
 
     if (this->glowLevel % kBossSecondFlashFrames == 0)
     {
         battle.fadingField = 1;
         battle.StartFieldFade(0, 0, 0, kBossFlashRed, kBossFlashGreen, kBossFlashBlue, kBossFlashShort);
-        services.audio.PlaySound(kBossFlashSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::BossFlashSound, services.config.soundVolume);
     }
 
     return 0;
@@ -4334,7 +4329,7 @@ void BattleUnit::DrawWobble(BattleServices& services, const Picture& picture, sm
 {
     if (this->recoilTint == BattleUnit::WobbleTop)
     {
-        services.audio.PlaySound(BattleUnit::WobbleSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::WobbleSound, services.config.soundVolume);
     }
 
     smooth::ScenePainter painter(services, scene);
@@ -6087,7 +6082,7 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
 
     if (this->HasActionFlags(kStealsGold) && target.PartyMember() == 1 && gold != 0)
     {
-        services.audio.PlaySound(kStealSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::ActionSucceededSound, services.config.soundVolume);
         const i32 wanted = this->command.value;
 
         // An unsigned compare (0x00498846).
@@ -6124,7 +6119,7 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
 
         if (static_cast<u16>(random.Below(kStealRoll)) >= this->command.stealChance)
         {
-            services.audio.PlaySound(kStealFailSound, services.config.soundVolume);
+            services.audio.PlaySound(SoundEffects::ActionFailedSound, services.config.soundVolume);
             services.messages.Add(
                 kStealMessageX,
                 kStealMessageY,
@@ -6135,7 +6130,7 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
         }
         else
         {
-            services.audio.PlaySound(kStealSound, services.config.soundVolume);
+            services.audio.PlaySound(SoundEffects::ActionSucceededSound, services.config.soundVolume);
             data.catchChance = kStolenCatchChance;
             services.state.itemStolen = 1;
             this->stateFlags |= kFleeFlag;
@@ -7100,7 +7095,7 @@ int BattleUnit::CommandSupports() const
         return 1;
     }
 
-    return (LowByte(this->object.data.kind) & kSupportKind) != 0 ? 1 : 0;
+    return (LowByte(this->object.data.kind) & ObjectData::HealKind) != 0 ? 1 : 0;
 }
 
 // swd3e.exe 0x0049C410: bit 15 of the command's ailment

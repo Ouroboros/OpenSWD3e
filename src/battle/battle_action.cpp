@@ -63,7 +63,6 @@ constexpr int kSpellEnrageEvent = 2;       // CountEnrageEvent of a spell on an 
 constexpr u8 kCastDefeatPose = 0x10;       // the defeat pose of a cast with CommandDefeatsAll
 constexpr i32 kRetreatedStatus = 0x2000;   // a role that retreated
 constexpr i32 kGhostAloneStatus = 0x5008;  // the talisman ghost when role 0 retreated
-constexpr u16 kRouletteSound = 0xBA;
 constexpr int kRouletteX = 0x168;
 constexpr int kRouletteY = 0x64;
 constexpr u16 kRouletteTarget = 0x2389;
@@ -105,8 +104,6 @@ constexpr u16 kAbsorbWait = 0x28;   // RoleActionFrame command 6: the frames sho
 constexpr u16 kAbsorbShown = 0x1E;  // and after a successful one
 constexpr u16 kAbsorbMessage = 2;
 constexpr i16 kKnownAbsorbs = 0x14;
-constexpr u16 kSucceededSound = 0x117;
-constexpr u16 kFailedSound = 0x116;
 constexpr i16 kAbsorbFrames = 0x28;
 constexpr i16 kStealFrames = 0x32;
 constexpr i16 kStealFailFrames = 0x1E;
@@ -140,7 +137,6 @@ constexpr int kTimingY = 0xC8;
 constexpr i32 kTimingPressed = 1;  // BattleState::timingPress
 constexpr i32 kTimingTaken = 0x8000;
 constexpr i32 kTimingKept = 0xFFF;
-constexpr u16 kTimingSound = 0x2C;
 constexpr u32 kLowWord = 0xFFFF;
 constexpr u32 kHighWord = 0xFFFF0000;
 constexpr u16 kTimingStart = 1;
@@ -149,13 +145,11 @@ constexpr i32 kTimerPressed = 1;
 constexpr int kTimerSeconds = 5;
 constexpr int kTimerFlag = 0x4B;
 constexpr int kTimerDefeatFlag = 0x4A;
-constexpr u16 kTimerSound = 0x2E;
 constexpr i32 kNoEscortPanel = 4;  // BattleState::panelFlags: no escort comes on
 constexpr u16 kMaxEscorts = 2;
 constexpr i8 kListGlowOn = static_cast<i8>(0x80);
 constexpr u16 kAnswersStart = 2;
 constexpr i16 kFadeWord = 8;
-constexpr u16 kGaugeFullSound = 0x2C;                      // RoleFrame
 constexpr u32 kUnaimedEffect = SkillScript::StoneAilment;  // an AI role does not aim at a unit with this effect
 constexpr u32 kAimsAtRole = 0x80000000u;                   // BattleState::aiTarget of the ghost aiming at a role
 constexpr int kGhostSkillOfLow = 1;                        // ChooseGhostSkillOf for a role low on hit points
@@ -1077,13 +1071,13 @@ int Game::AbsorbFrame(BattleRole& unit, int target, bool sealed)
         {
             enemy.StartDefeat(1);
             enemy.SetDefeatPoseFixed(0);
-            this->audio.PlaySound(kSucceededSound, this->config.soundVolume);
+            this->audio.PlaySound(SoundEffects::ActionSucceededSound, this->config.soundVolume);
             this->battleMessages
                 .Add(BattleState::NoticeX, BattleState::NoticeY, kAbsorbFrames, kAbsorbSucceeded, kNoticeFlags);
         }
         else
         {
-            this->audio.PlaySound(kFailedSound, this->config.soundVolume);
+            this->audio.PlaySound(SoundEffects::ActionFailedSound, this->config.soundVolume);
             this->battleMessages
                 .Add(BattleState::NoticeX, BattleState::NoticeY, kAbsorbFrames, kAbsorbFailed, kNoticeFlags);
             enemy.EnrageCheck(services, kAbsorbFailedCause, 0);
@@ -1463,7 +1457,7 @@ int Game::StealFrame(BattleRole& unit, int target)
         const std::string line = WinFormat(kStoleFormat, {std::string_view(name)});
         const std::size_t length = std::min(line.size(), battle.noticeText.size() - 1);
         std::copy_n(line.begin(), length, battle.noticeText.begin());
-        this->audio.PlaySound(kSucceededSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::ActionSucceededSound, this->config.soundVolume);
         this->battleMessages.Add(
             BattleState::NoticeX,
             BattleState::NoticeY,
@@ -1475,7 +1469,7 @@ int Game::StealFrame(BattleRole& unit, int target)
     }
     else
     {
-        this->audio.PlaySound(kFailedSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::ActionFailedSound, this->config.soundVolume);
         this->battleMessages.Add(
             BattleState::NoticeX,
             BattleState::NoticeY,
@@ -1653,7 +1647,7 @@ int Game::TimingAttackFrame(BattleRole& unit, int target)
             if (hud.timingHit != 0)
             {
                 hud.timingHit = 0;
-                this->audio.PlaySound(kTimingSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::TimingSound, this->config.soundVolume);
                 unit.ClearStatus(kComboStill);
             }
             else
@@ -1782,7 +1776,7 @@ int Game::TimerAttackFrame(BattleRole& unit, int target)
         return 0;
     }
 
-    this->audio.PlaySound(kTimerSound, this->config.soundVolume);
+    this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     this->battleHud.ResetEffectAt();
     battle.timerAttack = kTimerStarted;
     battle.timerMarkRunning = 1;
@@ -1849,9 +1843,9 @@ int Game::SelfHitFrame(BattleRole& unit, int command)
 
 // Command 0x25 of RoleActionFrame (inline in the original): the roulette of the treasure (龍颿法寶). While the role
 // casts (CastAt with act 0) nothing more happens; then the roulette is set up by the treasure's level and spins until a
-// press stops it (kRouletteSound) and it comes to rest; kRouletteRest frames later its number hits the enemy (a defeat
-// flashing white), the treasure gains 5 plus the prize in experience (龍颿法寶升級 when it grows) and the command is
-// over.
+// press stops it (SoundEffects::RouletteStartSound) and it comes to rest; kRouletteRest frames later its number hits
+// the enemy (a defeat flashing white), the treasure gains 5 plus the prize in experience (龍颿法寶升級 when it grows)
+// and the command is over.
 int Game::RouletteFrame(BattleRole& unit, int target)
 {
     BattleState& battle = this->battleState;
@@ -1874,7 +1868,7 @@ int Game::RouletteFrame(BattleRole& unit, int target)
     {
         if ((battle.timerAttack & kTimerPressed) != 0)
         {
-            this->audio.PlaySound(kRouletteSound, this->config.soundVolume);
+            this->audio.PlaySound(SoundEffects::RouletteStartSound, this->config.soundVolume);
             battle.timerAttack = kRouletteSetUp;
 
             if (hud.DrawRoulette(kRouletteX, kRouletteY, battle.hitDamage, 1) == 1)
@@ -2068,7 +2062,7 @@ void Game::RoleGaugeFull(BattleRole& unit, int role)
 
     if (unit.AutoControl() != 1 && unit.GuestControl() != 1 && unit.Ghost() != 1)
     {
-        this->audio.PlaySound(kGaugeFullSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::TimingSound, this->config.soundVolume);
 
         // The rebuild (deviations.md): with the active time battle the role queues for the panel and the battle goes
         // on (ActiveTimePanel).

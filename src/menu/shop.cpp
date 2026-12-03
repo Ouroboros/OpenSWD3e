@@ -46,10 +46,6 @@ constexpr u32 kUnkShopFlag1 = 1;
 constexpr i32 kPageRows = 0xD;
 constexpr i16 kPressFrames = 2;
 
-constexpr u16 kMoveSound = 0xBF;
-constexpr u16 kCountSound = 0xB9;
-constexpr u16 kStageSound = 0xBB;
-
 constexpr i32 kShopTitleAction = 0x16;
 constexpr i32 kShopFrameAction = 0x32;
 constexpr i32 kPlusAction = 0x1D;  // the plus arrow as the list draws it (0x00455140 starts the two the other way)
@@ -58,7 +54,6 @@ constexpr i32 kFaceAction = 5;
 constexpr i32 kFaceChosenAction = 0xD;
 
 constexpr i32 kShopRepeatDelay = 7;  // ShopKeys: held frames before a key repeats every second frame
-constexpr u32 kEquipmentKinds = 0x700;
 constexpr i16 kFaceSlideMost = 0x10;
 constexpr i16 kFaceSlideLeast = 8;
 constexpr int kSellRate = 0x3C;  // percent of the price paid for what is sold
@@ -364,7 +359,7 @@ void Game::ShopRowChanged(bool sound, u16 arrows)
 
     if (sound)
     {
-        this->audio.PlaySound(kMoveSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::ShopMoveSound, this->config.soundVolume);
     }
 
     shop.scrollArrows = static_cast<u16>(shop.scrollArrows | arrows);
@@ -547,7 +542,7 @@ void Game::ShopLess()
 
                 if (item->workCount > 0)
                 {
-                    this->audio.PlaySound(kCountSound, this->config.soundVolume);
+                    this->audio.PlaySound(SoundEffects::ShopCountSound, this->config.soundVolume);
                 }
                 else
                 {
@@ -584,7 +579,7 @@ void Game::ShopFewest()
     if (item->workCount > 0)
     {
         item->workCount = 0;
-        this->audio.PlaySound(kCountSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::ShopCountSound, this->config.soundVolume);
     }
 
     this->battleState.lessPressed = kPressFrames;
@@ -632,7 +627,7 @@ void Game::ShopMost()
         return;
     }
 
-    this->audio.PlaySound(kCountSound, this->config.soundVolume);
+    this->audio.PlaySound(SoundEffects::ShopCountSound, this->config.soundVolume);
     shop.morePressed = kPressFrames;
 }
 
@@ -666,7 +661,7 @@ void Game::ShopMore()
 
                 if (static_cast<u16>(item->workCount) <= carried)
                 {
-                    this->audio.PlaySound(kCountSound, this->config.soundVolume);
+                    this->audio.PlaySound(SoundEffects::ShopCountSound, this->config.soundVolume);
                 }
                 else
                 {
@@ -693,7 +688,7 @@ void Game::ShopMore()
             }
             else
             {
-                this->audio.PlaySound(kCountSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::ShopCountSound, this->config.soundVolume);
             }
 
             shop.morePressed = kPressFrames;
@@ -732,7 +727,7 @@ void Game::ShopConfirm()
             {
                 ++shop.shopStage;
                 shop.mode &= ~kTotalCancel;
-                this->audio.PlaySound(kStageSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::MenuOpenSound, this->config.soundVolume);
             }
 
             break;
@@ -747,7 +742,7 @@ void Game::ShopConfirm()
             if ((shop.mode & kAnswerSkip) == 0 && (shop.mode & kEquipCancel) == 0)
             {
                 this->menuState = Game::MenuEntering | Game::MenuOnEquipment | Game::MainMenu;
-                this->audio.PlaySound(kCountSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::ShopCountSound, this->config.soundVolume);
             }
 
             break;
@@ -835,7 +830,7 @@ void Game::ShopOpenList()
 
     if ((shop.shopFlags & kListOpened) == 0)
     {
-        this->audio.PlaySound(kStageSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::MenuOpenSound, this->config.soundVolume);
         shop.shopFlags |= kListOpened;
     }
 
@@ -928,7 +923,7 @@ void Game::ShopSettle()
         return;
     }
 
-    this->audio.PlaySound(kCountSound, this->config.soundVolume);
+    this->audio.PlaySound(SoundEffects::ShopCountSound, this->config.soundVolume);
     shop.listTop = 0;
     shop.listRow = 0;
     shop.listB = shop.itemsHead.next.get();
@@ -962,7 +957,7 @@ void Game::ShopSettle()
 void Game::ShopAnswered()
 {
     this->battleState.mode &= ~kAnswerBits;
-    this->audio.PlaySound(kStageSound, this->config.soundVolume);
+    this->audio.PlaySound(SoundEffects::MenuOpenSound, this->config.soundVolume);
 }
 
 // swd3e.exe 0x00456F30: the keys of the shop: Escape or Right Ctrl back; the arrows and the page keys (held: every
@@ -1187,7 +1182,7 @@ void Game::ShopListMouse()
 
         if (row != static_cast<u32>(shop.listRow))
         {
-            this->audio.PlaySound(kMoveSound, this->config.soundVolume);
+            this->audio.PlaySound(SoundEffects::ShopMoveSound, this->config.soundVolume);
             shop.listRow = static_cast<i32>(row) - 1;
             this->ShopDown();
         }
@@ -1817,7 +1812,7 @@ void Game::DrawShopChosen(const ItemNode& item, Pixel color)
         slide = std::min<i16>(static_cast<i16>(slide + 1), kFaceSlideMost);
     }
 
-    if ((item.record.data.kind & kEquipmentKinds) == 0)
+    if ((item.record.data.kind & ObjectData::EquipmentKinds) == 0)
     {
         move();
         return;

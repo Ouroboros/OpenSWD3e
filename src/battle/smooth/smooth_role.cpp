@@ -33,20 +33,16 @@ constexpr i16 kSlotFadeStep = 4;
 constexpr i16 kBoomerangBack = 0x20;
 constexpr i16 kBoomerangOut = 0x1C;
 constexpr u16 kBoomerangShake = 7;
-constexpr u16 kBoomerangSound = 0x114;
 constexpr i32 kCastPose = 0x34;      // 0x00483B9A (swd32: 0x2D)
 constexpr i32 kCaughtAction = 1;     // CatchAct: the thrown act flying back
 constexpr i32 kChargeAction = 0x28;  // past magicAction
 constexpr int kDashLength = 150;
 constexpr i32 kGlowAction = 0x24;
-constexpr u16 kGlowEndSound = 0x6A;
 constexpr i16 kGlowPeak = 0x3E;
 constexpr u16 kHitCast = 0x8000;       // AttackPose: the cast act with bit 15 tells that the attack hits
 constexpr u32 kMirroredOnce = 0x8000;  // ActState::unknown1C: the act was mirrored already
 constexpr u16 kPoseDone = 2;
 constexpr int kShadowLeft = 5;
-constexpr u16 kStepBackSound = 0x2F;
-constexpr u16 kSwarmSound = 0x3E;
 constexpr int kTargetPan = 0x30;
 constexpr i32 kTargetPose = 0x32;  // swd3e (swd32: 0x2B)
 constexpr i32 kThrownAct = 0x186B;
@@ -813,8 +809,8 @@ int RoleFrame::StepBackAdvance(BattleServices& services, int mode, Scene& scene)
 
     if (role.fadeLevel == BattleUnit::Opaque && mode == 1)
     {
-        act.view = kStepBackSound;
-        services.audio.PlaySound(kStepBackSound, services.config.soundVolume);
+        act.view = SoundEffects::StepBackSound;
+        services.audio.PlaySound(SoundEffects::StepBackSound, services.config.soundVolume);
         services.audio.SetSoundPan(act.view, role.facing == 1 ? -kTargetPan : kTargetPan);
         act.view = 0;
     }
@@ -935,7 +931,7 @@ int RoleFrame::GlowActAdvance(BattleServices& services, int x, int y, Scene& sce
         return 0;
     }
 
-    services.audio.PlaySound(kGlowEndSound, services.config.soundVolume);
+    services.audio.PlaySound(SoundEffects::GlowEndSound, services.config.soundVolume);
     role.glowLevel = 0;
     role.glowFlags = 0;
     role.glowOffsetX = 0;
@@ -1914,7 +1910,7 @@ int RoleFrame::BoomerangFrameAdvance(BattleServices& services, BattleUnit& targe
         {
             role.queueIndex = 0;
             role.stage = kBoomerangBackHome;
-            services.audio.PlaySound(kBoomerangSound, services.config.soundVolume);
+            services.audio.PlaySound(SoundEffects::BoomerangSound, services.config.soundVolume);
         }
     }
 
@@ -2015,7 +2011,7 @@ int RoleFrame::SwarmSpellFrameAdvance(BattleServices& services, BattleUnit& targ
             0
         );
         role.TrailLastQueuedAction(0, 0, kTrailBlueTint);
-        services.audio.PlaySound(kSwarmSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::SwarmSound, services.config.soundVolume);
     }
 
     if (UnitFrame(role).Queued(services, target, role.queueIndex, scene) != 1)

@@ -571,8 +571,6 @@ void TurnFrame::DrawBattleDebugAdvance(Scene& scene)
     constexpr std::u8string_view kBlockExperience = u8"經驗:%d";            // 0x004BF418
     constexpr std::u8string_view kBlockNextExperience = u8"下一招經驗:%d";  // 0x004BF408
     constexpr std::u8string_view kBlockNextSpecial = u8"下一招號碼:%d";     // 0x004BF3F8
-    constexpr std::size_t kBlockExperienceAt = 1;                           // in RoleBattleBlock::values
-    constexpr std::size_t kBlockNextExperienceAt = 2;
     constexpr std::string_view kFrameDebugLine = "FRAME:%d";
 
     Game& game = this->game;
@@ -748,8 +746,8 @@ void TurnFrame::DrawBattleDebugAdvance(Scene& scene)
 
         for (const RoleBattleBlock& block : game.party.battleBlocks)
         {
-            text(x, kDebugTop, WinFormat(kBlockExperience, {block.values[kBlockExperienceAt]}));
-            text(x, kDebugFlagsY, WinFormat(kBlockNextExperience, {block.values[kBlockNextExperienceAt]}));
+            text(x, kDebugTop, WinFormat(kBlockExperience, {block.values[RoleBattleBlock::BattlesFought]}));
+            text(x, kDebugFlagsY, WinFormat(kBlockNextExperience, {block.values[RoleBattleBlock::NeededBattles]}));
             text(
                 x,
                 kDebugMenuY,

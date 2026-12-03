@@ -122,7 +122,6 @@ namespace
 {
 
 constexpr i32 kStandAction = 0x24;
-constexpr u16 kKnockBackSound = 5;
 constexpr int kKnockBackStep = 8;  // the unit slides 8 pixels a frame, six frames
 constexpr u16 kKnockBackSteps = 6;
 constexpr i16 kKnockBackTintBlue = 0xF;
@@ -166,9 +165,9 @@ int BattleUnit::KnockBackFrame(BattleServices& services)
 
     if (this->hurtStep == 0)
     {
-        services.audio.PlaySound(kKnockBackSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::KnockBackSound, services.config.soundVolume);
         services.audio.SetSoundPan(
-            kKnockBackSound,
+            SoundEffects::KnockBackSound,
             this->kind == BattleUnit::PartyRole ? BattleUnit::FadePan : -BattleUnit::FadePan
         );
     }

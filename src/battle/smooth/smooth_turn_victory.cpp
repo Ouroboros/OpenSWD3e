@@ -21,7 +21,6 @@ namespace
 {
 
 constexpr std::size_t kStatLines = 7;
-constexpr u16 kRollSound = 0x125;
 
 constexpr int kVictoryShadeExtra = 0x28;  // the 戰鬥勝利 panel
 
@@ -110,7 +109,7 @@ void TurnFrame::DrawVictoryPanelAdvance(Scene& scene)
         game.battleHud.ResetMeter();
         game.audio.Queue().Switch(MusicQueue::Silence, MusicQueue::RepeatList, 0);
         game.audio.StopAllSounds();
-        game.audio.PlaySound(BattleState::VictorySound, game.config.soundVolume);
+        game.audio.PlaySound(SoundEffects::VictorySound, game.config.soundVolume);
 
         for (u32 index = 0; index < battle.enemyCount && battle.allDefeatedByCast == 0; ++index)
         {
@@ -192,7 +191,7 @@ void TurnFrame::DrawVictoryPanelAdvance(Scene& scene)
 
                 if (block.values[RoleBattleBlock::NextSpecial] != RoleBattleBlock::NoSpecial)
                 {
-                    i32& battles = block.values[BattleState::BattlesFought];
+                    i32& battles = block.values[RoleBattleBlock::BattlesFought];
                     ++battles;
 
                     if (battle.enemyCount >= kManyEnemies)
@@ -348,7 +347,7 @@ void TurnFrame::DrawLearnedBoxAdvance(std::u8string_view line, bool sound, Scene
 
     if (sound && messages.panelHeight == 0)
     {
-        game.audio.PlaySound(BattleState::LearnedSound, game.config.soundVolume);
+        game.audio.PlaySound(SoundEffects::LearnedSound, game.config.soundVolume);
     }
 
     const auto role = static_cast<std::size_t>(battle.partyRoles[battle.levelUpRole]);
@@ -558,7 +557,7 @@ void TurnFrame::DrawLevelUpStatsAdvance(Scene& scene)
 
     auto tick = [&game]
     {
-        game.audio.PlaySound(kRollSound, game.config.soundVolume);
+        game.audio.PlaySound(SoundEffects::RollSound, game.config.soundVolume);
     };
 
     auto lineY = [](int line)

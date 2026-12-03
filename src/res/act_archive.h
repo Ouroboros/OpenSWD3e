@@ -40,7 +40,6 @@ public:
     static constexpr int Chains = 16;
     static constexpr u32 ChainMask = 0xF;
     static constexpr int MapAct = 0xFFFF;
-    static constexpr u16 FlagZoom = 0x80;  // ActState::flags: 'CS' set the zoom (Painter::ZoomModes)
 
     // Painter::SetZoom (0x00423630) called by 'CS': the state's x and y as the anchor and the opcode's value twice.
     using ZoomStart = std::function<void(i32 x, i32 y, i32 zoomX, i32 zoomY)>;

@@ -22,7 +22,6 @@ namespace
 
 constexpr i32 kRepeatAfter = 7;  // frames a key slot is held before it repeats
 
-constexpr int kMenuSound = 0xBB;
 constexpr int kSlideMaximum = 0x320;
 constexpr int kTabGlowMaximum = 0x10;
 
@@ -185,7 +184,6 @@ constexpr int kHiddenValueX = 0x2B;  // two characters and a narrow space
 constexpr std::size_t kSpecialPointsAt = 1;
 constexpr std::size_t kNeededPointsAt = 2;
 constexpr std::size_t kNextSpecialAt = 3;
-constexpr u16 kSpecialCategory = 0x14;  // ObjectData::category of a special skill
 
 constexpr std::u8string_view kGhostStrength = u8"力量   %d";  // 0x004BE6B4
 constexpr std::u8string_view kGhostSpirit = u8"靈力   %d";    // 0x004BE6A4
@@ -248,7 +246,7 @@ i32 SpecialNeeded(const Party& party, std::size_t role)
         for (const ItemNode* node = list != nullptr ? list->next.get() : nullptr; node != nullptr;
              node = node->next.get())
         {
-            if (node->record.data.category == kSpecialCategory)
+            if (node->record.data.category == ObjectData::SpecialCategory)
             {
                 special = node;
                 break;
@@ -336,7 +334,7 @@ void Menu::Run()
                 this->Open(Menu::FirstPageMode, Menu::MainCode);
             }
 
-            owner.audio.PlaySound(kMenuSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MenuOpenSound, owner.config.soundVolume);
         }
 
         if (menu == Game::TitleScreenMenu || menu == Game::NameEntryMenu)

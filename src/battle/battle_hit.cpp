@@ -55,7 +55,6 @@ constexpr u16 kCallCount = 0x7FFF;
 constexpr u16 kCallFrames = 0x19;
 constexpr i16 kSlideMiddle = 0x140;  // swd3e: slideX around an enemy's attack
 constexpr u32 kHoldingAilment = 0x400;
-constexpr u16 kEnemyStoleSound = 0x117;
 constexpr int kStealNoticeX = 0x118;
 constexpr int kStealNoticeY = 0xA;
 constexpr i16 kStealNoticeFrames = 0x32;
@@ -1834,7 +1833,7 @@ int Game::EnemyAttackAction(int enemy, BattleEnemy& unit, int target)
                 const std::size_t length = std::min(line.size(), battle.noticeText.size() - 1);
                 std::copy_n(line.begin(), length, battle.noticeText.begin());
                 battle.noticeText[length] = '\0';
-                this->audio.PlaySound(kEnemyStoleSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::ActionSucceededSound, this->config.soundVolume);
                 this->battleMessages.Add(
                     kStealNoticeX,
                     kStealNoticeY,

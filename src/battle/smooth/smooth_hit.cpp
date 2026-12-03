@@ -12,7 +12,6 @@ namespace
 constexpr i8 kHitFadeEnd = -0x20;
 constexpr i8 kHitFadeStep = 4;
 constexpr i32 kRippleHold = 0x28;
-constexpr u16 kRippleSound = 0x142;
 
 constexpr u16 kAllHitNudge = 0x1000;
 constexpr int kHitPan = 0x30;
@@ -405,7 +404,7 @@ void HitFrame::RippleHitFrameAdvance(BattleUnit& target, BattleUnit& attacker, i
                                           index
                                       ) == 1)
         {
-            game.audio.PlaySound(kRippleSound, game.config.soundVolume);
+            game.audio.PlaySound(SoundEffects::RippleSound, game.config.soundVolume);
             hit.target |= ActState::Strikes;
             frames = kRippleWalked;
         }
@@ -452,7 +451,7 @@ void HitFrame::RippleHitFrameAdvance(BattleUnit& target, BattleUnit& attacker, i
 
         if (frames == 0)
         {
-            game.audio.PlaySound(kRippleSound, game.config.soundVolume);
+            game.audio.PlaySound(SoundEffects::RippleSound, game.config.soundVolume);
         }
 
         const int splashY = static_cast<int>(game.random.Below(kSplashSpreadY)) + BattleUnit::RippleSplashY;

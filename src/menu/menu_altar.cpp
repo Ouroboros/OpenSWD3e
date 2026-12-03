@@ -53,7 +53,6 @@ constexpr i32 kNoBest = 0x7FFFFFFF;
 constexpr int kFirstResult = 0x65;
 constexpr int kLastMonster = 0x1F4;
 constexpr int kFirstLateObject = 0xBB9;  // the objects 0x1F5..0xBB8 are not loaded
-constexpr u32 kKeptKind = 0x800;         // AltarPage::kinds: a monster of 0x65..0x1F4 without it is never a result
 constexpr i32 kNeverResult = 1;          // AltarPage::altars
 
 // The tabs (0x00444950).
@@ -61,8 +60,6 @@ constexpr u16 kLastTabCategory = 0xE;  // categories 0..0xE and 0x15 are listed
 constexpr u16 kExtraTabCategory = 0x15;
 constexpr u32 kKindMask = 0x0FFF7FFF;
 constexpr u32 kFirstTabKinds = 0x101F;  // tested on the whole kind
-constexpr u32 kSecondTabKinds = 0x700;
-constexpr u32 kThirdTabKinds = 0x800;
 
 constexpr i32 kPageBackground = 0x3B;  // Menu::background actions
 constexpr i32 kOfferBackground = 0x39;
@@ -70,9 +67,6 @@ constexpr i32 kMorphBackground = 0x46;
 constexpr i32 kLeaveBackground = 0x37;
 constexpr i32 kFaceLeaveAction = 3;
 constexpr i32 kAltarAct = 0x232C;
-constexpr u16 kOpenSound = 0x2BF;
-constexpr u16 kMorphStartSound = 0x2BD;
-constexpr u16 kDoneSound = 0x208;
 
 // The morph (AltarMorph): the counter runs from -40.
 constexpr i32 kMorphStart = -0x28;
@@ -292,7 +286,7 @@ void Menu::AltarEnter()
     CountShown(altar.firstShown, altar.shown, AltarPage::Rows);
     altar.slotA.id = ItemNode::Empty;
     altar.slotB.id = ItemNode::Empty;
-    owner.audio.PlaySound(kOpenSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::AltarOpenSound, owner.config.soundVolume);
     altar.columnsA.assign(AltarPage::MorphColumns, 0);
     altar.columnsB.assign(AltarPage::MorphColumns, 0);
     altar.rowsA.assign(AltarPage::MorphRows, 0);
@@ -436,10 +430,10 @@ bool AltarTabTakes(const ItemNode& node, int tab)
             return (kind & kFirstTabKinds) != 0;
 
         case 1:
-            return (kind & kKindMask & kSecondTabKinds) != 0;
+            return (kind & kKindMask & ObjectData::EquipmentKinds) != 0;
 
         case 2:
-            return (kind & kKindMask & kThirdTabKinds) != 0;
+            return (kind & kKindMask & ObjectData::Absorbable) != 0;
 
         default:
             return false;
@@ -592,7 +586,7 @@ bool Menu::AltarCombine(const ItemNode& first, const ItemNode& second)
             nearer = gap >= 0 && gap < bestGap;
         }
 
-        if (id >= kFirstResult && id <= kLastMonster && (altar.kinds[at] & kKeptKind) == 0)
+        if (id >= kFirstResult && id <= kLastMonster && (altar.kinds[at] & ObjectData::Absorbable) == 0)
         {
             nearer = false;
         }
@@ -833,7 +827,7 @@ void Menu::AltarSelect()
             altar.stage = kMorphing;
             altar.counter = kMorphStart;
             this->AltarPrepareMorph();
-            owner.audio.PlaySound(kMorphStartSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::AltarMorphSound, owner.config.soundVolume);
             return;
 
         case kMorphing:
@@ -1580,7 +1574,7 @@ void Menu::AltarMorph()
 
             if (counter == kMixEnd)
             {
-                owner.audio.PlaySound(kDoneSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::AltarDoneSound, owner.config.soundVolume);
                 altar.pictureA = altar.resultPicture;
                 altar.pictureB = altar.resultPicture;
             }

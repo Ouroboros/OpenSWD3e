@@ -191,8 +191,7 @@ int Game::RemoveDefeated(int index, int role)
 {
     constexpr u16 kBossReward = 0x14;  // battleProficiency gained by an enemy of ObjectData::Boss
     constexpr u16 kEnemyReward = 3;
-    constexpr i16 kDefeatCount = 1;         // the bestiary count of a defeated enemy
-    constexpr u16 kItemsBackSound = 0x117;  // RemoveDefeated (swd3e): the stolen items back
+    constexpr i16 kDefeatCount = 1;  // the bestiary count of a defeated enemy
     constexpr i16 kItemsBackFrames = 0x32;
     static constexpr std::u8string_view kItemsBackText = u8"取回被偷的物品!!";  // 0x004BF3C4
     constexpr i16 kLastStandingCause = 2;  // the enrage causes of a defeat: the last enemy standing, a role down
@@ -258,7 +257,7 @@ int Game::RemoveDefeated(int index, int role)
 
             if (returned)
             {
-                this->audio.PlaySound(kItemsBackSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::ActionSucceededSound, this->config.soundVolume);
                 this->battleMessages.Add(
                     BattleState::NoticeX,
                     BattleState::NoticeY,
@@ -1468,7 +1467,7 @@ void Game::AnnounceMastery()
 }
 
 // swd3e.exe 0x00476200: the 戰鬥勝利 panel. The first time (the gold not yet given, bit 15 of battleGold): the meter is
-// reset, the music and the sounds stop, BattleState::VictorySound plays; unless allDefeatedByCast each enemy's drop is
+// reset, the music and the sounds stop, SoundEffects::VictorySound plays; unless allDefeatedByCast each enemy's drop is
 // added to the inventory as pending and to the loot list (a new object at the end, at most LootSlots of them); the
 // roulette's experienceBonus raises the experience and moneyTimes multiplies the gold; each party role (not auto,
 // guest, ghost or defeated) below the level cap (levelCap) and not turned to stone gains battleExperience experience,
@@ -1499,8 +1498,6 @@ void Game::DrawLevelUpPanel()
 // levelUpRole is BattleState::NoLevelUp. unk577A70 is set either way.
 void Game::CheckLevelUps()
 {
-    constexpr u16 kLevelUpSound = 0x12B;
-
     BattleState& battle = this->battleState;
 
     for (u32 index = 0; index < battle.roleCount; ++index)
@@ -1564,8 +1561,8 @@ void Game::CheckLevelUps()
         record.ailmentChance = static_cast<i16>(record.ailmentChance + after.ailmentChance - before.ailmentChance);
         record.evasion = static_cast<i16>(record.evasion + after.evasion - before.evasion);
         battle.levelUpRole = static_cast<u8>(index);
-        this->audio.StopSound(BattleState::VictorySound);
-        this->audio.PlaySound(kLevelUpSound, this->config.soundVolume);
+        this->audio.StopSound(SoundEffects::VictorySound);
+        this->audio.PlaySound(SoundEffects::LevelUpSound, this->config.soundVolume);
         break;
     }
 
@@ -1635,7 +1632,7 @@ void Game::DrawNewSpell()
     this->DrawLearnedBox(kNewSpellLine, false);
 }
 
-// swd3e.exe 0x00477850: the box of a new special skill (%s學到新絕技), with BattleState::LearnedSound as it opens
+// swd3e.exe 0x00477850: the box of a new special skill (%s學到新絕技), with SoundEffects::LearnedSound as it opens
 void Game::DrawNewSpecial()
 {
     static constexpr std::u8string_view kNewSpecialLine = u8"%s學到新絕技";  // 0x004BF840
@@ -1661,9 +1658,6 @@ void Game::DrawLearnedBox(std::u8string_view line, bool sound)
 // block restarted from it (-1 without a further one); no other role learns in the same call.
 void Game::LearnSpecials()
 {
-    constexpr std::size_t kNeededBattles = 2;  // RoleBattleBlock::unk00: the battles the next special needs
-    constexpr u16 kSpecialType = 0x14;         // the skill type LearnSpecials reads (swd3e; swd32 0x1F)
-
     BattleState& battle = this->battleState;
 
     for (u32 index = 0; index < battle.roleCount; ++index)
@@ -1682,19 +1676,20 @@ void Game::LearnSpecials()
 
         for (ItemNode* node = list->next.get(); node != nullptr; node = node->next.get())
         {
-            if (node->record.data.category != kSpecialType || block.values[RoleBattleBlock::NextSpecial] < 0)
+            if (node->record.data.category != ObjectData::SpecialCategory ||
+                block.values[RoleBattleBlock::NextSpecial] < 0)
             {
                 continue;
             }
 
             this->database.LoadObject(battle.lastObject, node->id);
             Database::FreeDescription(battle.lastObject);
-            block.values[kNeededBattles] = battle.lastObject.data.counterMax;
+            block.values[RoleBattleBlock::NeededBattles] = battle.lastObject.data.counterMax;
             block.values[RoleBattleBlock::NextSpecial] =
                 static_cast<i32>(battle.lastObject.data.masteryValue | RoleBattleBlock::SpecialMark);
         }
 
-        if (block.values[BattleState::BattlesFought] < block.values[kNeededBattles] ||
+        if (block.values[RoleBattleBlock::BattlesFought] < block.values[RoleBattleBlock::NeededBattles] ||
             (static_cast<u32>(block.values[RoleBattleBlock::NextSpecial]) & RoleBattleBlock::SpecialIdMask) == 0)
         {
             continue;
@@ -1717,8 +1712,8 @@ void Game::LearnSpecials()
         battle.learnedPending = 1;
         battle.lastLearned.name = ObjectName(learned.record);
         battle.levelUpRole = static_cast<u8>(index);
-        block.values[BattleState::BattlesFought] = 0;
-        block.values[kNeededBattles] = battle.lastObject.data.counterMax;
+        block.values[RoleBattleBlock::BattlesFought] = 0;
+        block.values[RoleBattleBlock::NeededBattles] = battle.lastObject.data.counterMax;
         block.values[RoleBattleBlock::NextSpecial] =
             static_cast<i32>(battle.lastObject.data.masteryValue | RoleBattleBlock::SpecialMark);
 
@@ -2260,7 +2255,7 @@ void Game::BattleEndFrame()
 
                 if (!noLevelRole())
                 {
-                    this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
+                    this->audio.PlaySound(SoundEffects::LearnedSound, this->config.soundVolume);
 
                     if (!levelRole().IsDefeated())
                     {
@@ -2287,7 +2282,7 @@ void Game::BattleEndFrame()
 
                 if (!noLevelRole())
                 {
-                    this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
+                    this->audio.PlaySound(SoundEffects::LearnedSound, this->config.soundVolume);
 
                     if (!levelRole().IsDefeated())
                     {
@@ -2302,7 +2297,7 @@ void Game::BattleEndFrame()
 
                     if (messages.lootCount != 0)
                     {
-                        this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
+                        this->audio.PlaySound(SoundEffects::LearnedSound, this->config.soundVolume);
                     }
 
                     return;
