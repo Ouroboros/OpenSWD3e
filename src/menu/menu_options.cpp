@@ -63,8 +63,6 @@ constexpr i32 kQuitFadeEnd = 0x3C;
 constexpr i32 kEndGame = 1;  // OptionsPage::quitKind
 constexpr i32 kRestart = 2;
 
-// The sounds.
-
 // The mouse areas.
 constexpr u32 kTabsLeft = 0xD4;
 constexpr u32 kTabsRight = 0x200;

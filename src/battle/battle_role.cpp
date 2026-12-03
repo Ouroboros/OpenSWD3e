@@ -144,8 +144,6 @@ constexpr u16 kStealRoll = 10;          // the roll is 0..9 less one per kStealS
 constexpr u16 kStealShare = 25;
 constexpr u16 kSureSteal = 100;  // a proficiency of 100 or more always steals
 
-// UseSelectedItem: bits of the item's object.
-
 // CancelCommand and AddFury.
 constexpr std::size_t kCancelledNameBytes = 0x10;  // only the start of the skill name is cleared
 constexpr float kFuryScale = 41.0F;                // 0x004AAE50
@@ -153,7 +151,7 @@ constexpr float kFuryScale = 41.0F;                // 0x004AAE50
 // Regenerate: the gains show 6 frames apart.
 constexpr u16 kRegenerateDelay = 6;
 
-// UseAccessorySkill: the accessoryCommands bit of each accessory kind (RepeatAttack is BattleRole::RepeatAttackBit).
+// UseAccessorySkill.
 constexpr u32 kStrikeBackArmed = 0x100;  // swd3e: BattleUnit::StrikeBackArmed
 constexpr u16 kAccessoryStep = 5;        // the proficiency steps of an accessory command
 constexpr u16 kDrainStep = 0xC;          // the proficiency the life-drain accessory gains from a drain
